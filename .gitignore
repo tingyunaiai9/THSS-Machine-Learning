@@ -114,5 +114,7 @@ fabric.properties
 *.pdf
 *.zip
 
+!ML2025_HW*.pdf
+
 .vscode/
 
