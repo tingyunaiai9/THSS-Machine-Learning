@@ -109,6 +109,12 @@ fabric.properties
 *.out
 *.app
 
+# latex
+*.aux
+*.log
+*.synctex.gz
+_minted/
+
 # homework and report
 *.docx
 *.pdf
