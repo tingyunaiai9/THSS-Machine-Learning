@@ -305,7 +305,7 @@
 
 #### 4.3.2
 
-<img src="./pic/4_3_2.png" style="zoom:80%;" />
+<img src="./pic/4_3_2.png" style="zoom: 55%;" />
 
 
 
