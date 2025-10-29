@@ -85,6 +85,15 @@ def compute_regularized_square_loss(X, y, theta, lambda_reg):
         loss - 损失函数，标量
     """
     # TODO 2.2.2
+    m = X.shape[0]  # 样本数量
+    predictions = X @ theta  # 预测值
+    errors = predictions - y  # 预测误差
+    mse_loss = (1 / m) * np.sum(errors ** 2)  # 均方误差损失
+
+    reg_term = lambda_reg * (theta @ theta)  # 正则化项
+
+    loss = mse_loss + reg_term  
+    return loss
 
 
 
@@ -102,6 +111,15 @@ def compute_regularized_square_loss_gradient(X, y, theta, lambda_reg):
         grad - 梯度向量，数组大小（num_features）
     """
     # TODO 2.2.4
+    m = X.shape[0]  # 样本数量
+    predictions = X @ theta  # 预测值
+    errors = predictions - y  # 预测误差
+    mse_grad = (2 / m) * (X.T @ errors)  # 均方误差梯度
+
+    reg_grad = 2 * lambda_reg * theta  # 正则化项梯度
+
+    grad = mse_grad + reg_grad
+    return grad
 
 
 

@@ -106,19 +106,56 @@
 
 <img src="./pic/2_2_1.png" style="zoom:80%;" />
 
-
+$$
+J(\theta) 
+&=& J_{MSE}(\theta) + \lambda R(\theta) = \frac{1}{m} \sum_{i=1}^{m} (h_{\theta}(x_i) - y_i)^2 + \lambda \theta^T \theta \\
+&=& \frac{1}{m} (X\theta - \mathbf{y})^T(X\theta - \mathbf{y}) + \lambda \theta^T \theta \\
+&=& \frac{1}{m} ||X\theta - \mathbf{y}||_2^2 + \lambda \theta^T \theta
+$$
 
 #### 2.2.2
 
 <img src="./pic/2_2_2.png" style="zoom:80%;" />
 
+* 在 `sgd/start_code.py` 的函数 `compute_regularized_square_loss` 中实现
 
+  ```python
+  def compute_regularized_square_loss(X, y, theta, lambda_reg):
+      """
+      给定一组 X, y, theta，计算用 X*theta 预测 y 的岭回归损失函数
+  
+      Args：
+          X - 特征向量，数组大小 (num_instances, num_features)
+          y - 标签向量，数组大小 (num_instances)
+          theta - 参数向量，数组大小 (num_features)
+          lambda_reg - 正则化系数
+  
+      Return：
+          loss - 损失函数，标量
+      """
+      # TODO 2.2.2
+      m = X.shape[0]  # 样本数量
+      predictions = X @ theta  # 预测值
+      errors = predictions - y  # 预测误差
+      mse_loss = (1 / m) * np.sum(errors ** 2)  # 均方误差损失
+  
+      reg_term = lambda_reg * (theta @ theta)  # 正则化项
+      
+      loss = mse_loss + reg_term  
+      return loss
+  ```
 
 #### 2.2.3
 
 <img src="./pic/2_2_3.png" style="zoom:80%;" />
 
-
+由 $J(\theta) = J_{MSE}(\theta) + \lambda R(\theta) = \frac{1}{m} ||X\theta - \mathbf{y}||_2^2 + \lambda \theta^T \theta$ ，得
+$$
+\nabla_{\theta} J(\theta) 
+&=& \nabla_{\theta} J_{MSE}(\theta) + \nabla_{\theta} \lambda R(\theta) \\
+&=& \nabla_{\theta} \left( \frac{1}{m} ||X\theta - \mathbf{y}||_2^2 \right)+ \nabla_{\theta} \left( \lambda \theta^T \theta \right) \\
+&=& \frac{2}{m} X^T (X\theta - y) + 2\lambda\theta
+$$
 
 #### 2.2.4
 
@@ -126,7 +163,35 @@
 
 <img src="./pic/2_2_4_2.png" style="zoom:80%;" />
 
+* 在 `sgd/start_code.py` 的函数 `compute_regularized_square_loss_gradient` 中实现
 
+  ```python
+  def compute_regularized_square_loss_gradient(X, y, theta, lambda_reg):
+      """
+      计算岭回归损失函数的梯度
+  
+      参数：
+          X - 特征向量，数组大小 (num_instances, num_features)
+          y - 标签向量，数组大小 (num_instances)
+          theta - 参数向量，数组大小（num_features）
+          lambda_reg - 正则化系数
+  
+      返回：
+          grad - 梯度向量，数组大小（num_features）
+      """
+      # TODO 2.2.4
+      m = X.shape[0]  # 样本数量
+      predictions = X @ theta  # 预测值
+      errors = predictions - y  # 预测误差
+      mse_grad = (2 / m) * (X.T @ errors)  # 均方误差梯度
+  
+      reg_grad = 2 * lambda_reg * theta  # 正则化项梯度
+  
+      grad = mse_grad + reg_grad
+      return grad
+  ```
+
+  
 
 ### 2.3 梯度下降
 
