@@ -195,23 +195,88 @@ $$
 
 ### 2.3 梯度下降
 
-#### 2.3.1
+#### 2.3.1 最速下降
 
 <img src="./pic/2_3_1.png" style="zoom:80%;" />
 
+对于一个可微函数 $J(\theta)$ ，在 $\theta$ 附近的一阶泰勒展开为
+$$
+J(\theta + \Delta\theta) \approx J(\theta) + (\nabla_{\theta}J(\theta))^T \Delta\theta
+$$
+取 $\Delta\theta = \eta h$ ，有
+$$
+J(\theta + \eta h) \approx J(\theta) + (\nabla_{\theta}J(\theta))^T \eta h
+$$
+得，目标函数值变化的近似表达式为
+$$
+J(\theta + \eta h) - J(\theta) \approx (\nabla_{\theta}J(\theta))^T \eta h
+$$
+其中 $\eta > 0$ ，由 $(\nabla_{\theta}J(\theta))^T h = ||\nabla_{\theta}J(\theta)|| \cdot ||h|| \cdot \cos \alpha$ ，其中 $\alpha$ 为向量 $\nabla_{\theta}J(\theta)$ 和 $h$ 的夹角，可得：
 
+当 $h$ 与 $\nabla_{\theta}J(\theta)$ 反向时，目标函数下降最快
 
-#### 2.3.2
+假设 $||h|| = 1$，则取 $h = - \frac{\nabla_{\theta}J(\theta)}{||\nabla_{\theta}J(\theta)||}$ ，梯度下降中更新 $\theta$ 的表达式为
+$$
+\theta_{t+1} = \theta_t - \eta \nabla_{\theta}J(\theta_t)
+$$
+
+#### 2.3.2 梯度下降实现
 
 <img src="./pic/2_3_2.png" style="zoom:80%;" />
 
+* 在 `sgd/start_code.py` 中函数 `grad_descent` 中实现
 
+  ```python
+  def grad_descent(X, y, lambda_reg, alpha=0.1, num_iter=1000, check_gradient=False):
+      """
+      全批量梯度下降算法
+  
+      Args：
+          X - 特征向量，数组大小 (num_instances, num_features)
+          y - 标签向量，数组大小 (num_instances)
+          lambda_reg - 正则化系数，可自行调整为默认值以外的值
+          alpha - 梯度下降的步长，可自行调整为默认值以外的值
+          num_iter - 要运行的迭代次数，可自行调整为默认值以外的值
+          check_gradient - 更新时是否检查梯度
+  
+      Return：
+          theta_hist - 存储迭代中参数向量的历史，大小为 (num_iter+1, num_features) 的二维 numpy 数组
+          loss_hist - 全批量损失函数的历史，大小为 (num_iter) 的一维 numpy 数组
+      """
+      num_instances, num_features = X.shape[0], X.shape[1]
+      theta_hist = np.zeros((num_iter + 1, num_features))  # Initialize theta_hist
+      theta_hist[0] = theta = np.zeros(num_features)  # Initialize theta
+      loss_hist = np.zeros(num_iter)  # Initialize loss_hist
+  
+      # TODO 2.3.2
+  
+      for i in range(num_iter):
+          if check_gradient:
+              assert grad_checker(X, y, theta, lambda_reg), "Gradient check failed!"
+          
+          grad = compute_regularized_square_loss_gradient(X, y, theta, lambda_reg)
+  
+          theta = theta - alpha * grad # 更新参数theta
+          theta_hist[i + 1] = theta  # 记录参数历史
+  
+          loss = compute_regularized_square_loss(X, y, theta, lambda_reg)
+          loss_hist[i] = loss  # 记录损失历史
+  
+      return theta_hist, loss_hist
+  ```
 
-#### 2.3.3
+#### 2.3.3 梯度下降步长选择
 
 <img src="./pic/2_3_3.png" style="zoom:80%;" />
 
+固定正则化系数 $\lambda = 0$ ，取步长 $\alpha \in \{0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1\}$ 。使用全梯度下降，训练步数设置为 1000。目标函数随训练迭代变化的曲线结果如下
 
+![](pic/2_3_3_GD_result.png)
+
+从该结果曲线中可以看出，在步长 $\alpha \in \{0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1\}$ 的范围内
+
+* $\alpha = 0.05$ 时，模型收敛最快
+* $\alpha \ge 0.1$ 时，模型会发散
 
 
 ### 2.4 模型选择

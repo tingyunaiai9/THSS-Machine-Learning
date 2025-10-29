@@ -172,7 +172,21 @@ def grad_descent(X, y, lambda_reg, alpha=0.1, num_iter=1000, check_gradient=Fals
     theta_hist[0] = theta = np.zeros(num_features)  # Initialize theta
     loss_hist = np.zeros(num_iter)  # Initialize loss_hist
 
-    # TODO 2.3.3
+    # TODO 2.3.2
+
+    for i in range(num_iter):
+        if check_gradient:
+            assert grad_checker(X, y, theta, lambda_reg), "Gradient check failed!"
+        
+        grad = compute_regularized_square_loss_gradient(X, y, theta, lambda_reg)
+
+        theta = theta - alpha * grad # 更新参数theta
+        theta_hist[i + 1] = theta  # 记录参数历史
+
+        loss = compute_regularized_square_loss(X, y, theta, lambda_reg)
+        loss_hist[i] = loss  # 记录损失历史
+
+    return theta_hist, loss_hist
 
 
 
@@ -295,6 +309,33 @@ def main():
     X_test = np.hstack((X_test, np.ones((X_test.shape[0], 1))))  # 增加偏置项
 
     # TODO
+    
+    print("\nRunning Gradient Descent Experiment...")
+
+    lambda_reg_gd = 0.0 # 固定正则化系数
+    num_iter_gd = 1000 # 迭代次数可以调整
+    alphas = [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1] # 尝试的步长列表
+
+    plt.figure(figsize=(10, 6)) # 创建图形
+
+    for alpha in alphas:
+        print(f"  Training with alpha = {alpha}")
+        theta_hist, loss_hist = grad_descent(X_train, y_train, lambda_reg_gd, alpha=alpha, num_iter=num_iter_gd)
+        plt.plot(range(num_iter_gd), loss_hist, label=f'alpha={alpha}')
+        
+        # 检查是否发散 (损失变得非常大或NaN)
+        if np.isnan(loss_hist[-1]) or loss_hist[-1] > 1e6: # 可以调整阈值
+            print(f"    Alpha = {alpha} likely diverged.")
+        else:
+            print(f"    Final loss with alpha = {alpha}: {loss_hist[-1]:.4f}")
+
+    plt.xlabel("Iteration")
+    plt.ylabel("Loss J(theta)")
+    plt.title("Gradient Descent Loss vs. Iteration for Different Step Sizes (lambda=0)")
+    plt.legend()
+    plt.grid(True)
+    plt.ylim(0, min(plt.ylim()[1], 10)) # 限制y轴范围以便观察收敛，如果发散可能需要调整
+    plt.show()
 
 
 if __name__ == "__main__":
