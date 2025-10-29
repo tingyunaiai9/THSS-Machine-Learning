@@ -14,7 +14,7 @@
 
 补全函数 `split_data`，将数据集划分为训练集与测试集。
 
-* 在 `sgd/start_code.py` 的函数 `split_data` 中实现
+* 在 `sgd/start_code.py` 中函数 `split_data` 中实现
 
 * 将数据集按照 `split_size` 划分为期望大小的几个集合，返回划分后的列表
 
@@ -59,7 +59,7 @@
 
 补全函数 `feature_normalization`，实现特征归一化。
 
-* 在 `sgd/start_code.py` 的函数 `feature_normalization` 中实现
+* 在 `sgd/start_code.py` 中函数 `feature_normalization` 中实现
 
 * 取训练集中，每个特征的最大值 $X_{\text{max},j}$ 和最小值 $X_{\text{min},j}$ ，对训练集和测试集中的数据做如下变换，实现特征归一化
   $$
@@ -102,7 +102,7 @@
 
 <img src="./pic/2_2.png" style="zoom:80%;" />
 
-#### 2.2.1
+#### 2.2.1 目标函数 $J(\theta)$ 矩阵形式
 
 <img src="./pic/2_2_1.png" style="zoom:80%;" />
 
@@ -113,7 +113,7 @@ J(\theta)
 &=& \frac{1}{m} ||X\theta - \mathbf{y}||_2^2 + \lambda \theta^T \theta
 $$
 
-#### 2.2.2
+#### 2.2.2 $J(\theta)$ 计算实现
 
 <img src="./pic/2_2_2.png" style="zoom:80%;" />
 
@@ -145,7 +145,7 @@ $$
       return loss
   ```
 
-#### 2.2.3
+#### 2.2.3 $\nabla_{\theta} J(\theta)$ 表达式
 
 <img src="./pic/2_2_3.png" style="zoom:80%;" />
 
@@ -157,13 +157,13 @@ $$
 &=& \frac{2}{m} X^T (X\theta - y) + 2\lambda\theta
 $$
 
-#### 2.2.4
+#### 2.2.4 $\nabla_{\theta} J(\theta)$ 计算实现
 
 <img src="./pic/2_2_4_1.png" style="zoom:80%;" />
 
 <img src="./pic/2_2_4_2.png" style="zoom:80%;" />
 
-* 在 `sgd/start_code.py` 的函数 `compute_regularized_square_loss_gradient` 中实现
+* 在 `sgd/start_code.py` 中函数 `compute_regularized_square_loss_gradient` 中实现
 
   ```python
   def compute_regularized_square_loss_gradient(X, y, theta, lambda_reg):
@@ -191,7 +191,7 @@ $$
       return grad
   ```
 
-  
+* 调用 `sgd/start_code.py` 中函数 `grad_checker` 进行检查，梯度计算函数实现正确
 
 ### 2.3 梯度下降
 
