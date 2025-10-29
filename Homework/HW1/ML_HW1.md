@@ -14,13 +14,89 @@
 
 补全函数 `split_data`，将数据集划分为训练集与测试集。
 
+* 在 `sgd/start_code.py` 的函数 `split_data` 中实现
 
+* 将数据集按照 `split_size` 划分为期望大小的几个集合，返回划分后的列表
+
+  ```python
+  def split_data(X, y, split_size=[0.8, 0.2], shuffle=False, random_seed=None):
+      """
+      对数据集进行划分
+  
+      Args：
+          X - 特征向量，一个大小为 (num_instances, num_features) 的二维 numpy 数组
+          y - 标签向量，一个大小为 (num_instances) 的一维 numpy 数组
+          split_size - 划分比例，期望为一个浮点数列表，如[0.8, 0.2]表示将数据集划分为两部分，比例为80%和20%
+          shuffle - 是否打乱数据集
+          random_seed - 随机种子
+          
+      Return：
+          X_list - 划分后的特征向量列表
+          y_list - 划分后的标签向量列表
+      """
+      assert sum(split_size) == 1
+      num_instances = X.shape[0]
+      if shuffle:
+          rng = np.random.RandomState(random_seed)
+          indices = rng.permutation(num_instances)
+          X = X[indices]
+          y = y[indices]
+      X_list = []
+      y_list = []
+      
+      # TODO 2.1.1
+      start_index = 0
+      for size in split_size: # 遍历每个划分比例
+          end_index = start_index + int(size * num_instances)
+          X_list.append(X[start_index:end_index]) # 划分特征向量
+          y_list.append(y[start_index:end_index]) # 划分标签向量
+          start_index = end_index
+      
+      return X_list, y_list
+  ```
 
 #### 2.1.2 特征归一化
 
 补全函数 `feature_normalization`，实现特征归一化。
 
+* 在 `sgd/start_code.py` 的函数 `feature_normalization` 中实现
 
+* 取训练集中，每个特征的最大值 $X_{\text{max},j}$ 和最小值 $X_{\text{min},j}$ ，对训练集和测试集中的数据做如下变换，实现特征归一化
+  $$
+  x_{ij}' = \frac{x_{ij} - X_{\text{min},j}}{X_{\text{max},j} - X_{\text{min},j}}
+  $$
+
+  ```python
+  def feature_normalization(train, test):
+      """将训练集中的所有特征值映射至[0,1]，对测试集上的每个特征也需要使用相同的仿射变换
+  
+      Args：
+          train - 训练集，一个大小为 (num_instances, num_features) 的二维 numpy 数组
+          test - 测试集，一个大小为 (num_instances, num_features) 的二维 numpy 数组
+      Return：
+          train_normalized - 特征归一化后的训练集
+          test_normalized - 特征归一化后的测试集
+  
+      """
+      # TODO 2.1.2
+  
+      # 根据训练集计算每个特征的最小值和最大值
+      feature_min = np.min(train, axis=0)
+      feature_max = np.max(train, axis=0)
+      
+      # 计算特征范围
+      feature_range = feature_max - feature_min
+      
+      # 处理范围为零的特征，避免除以零
+      # 将范围为零的特征范围设为1，以保持这些特征值不变
+      feature_range[feature_range == 0] = 1
+  
+      # 对训练集与测试集数据进行归一化
+      train_normalized = (train - feature_min) / feature_range
+      test_normalized = (test - feature_min) / feature_range
+  
+      return train_normalized, test_normalized
+  ```
 
 ### 2.2 目标函数与梯度
 

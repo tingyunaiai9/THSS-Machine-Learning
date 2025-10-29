@@ -28,6 +28,14 @@ def split_data(X, y, split_size=[0.8, 0.2], shuffle=False, random_seed=None):
     y_list = []
     
     # TODO 2.1.1
+    start_index = 0
+    for size in split_size: # 遍历每个划分比例
+        end_index = start_index + int(size * num_instances)
+        X_list.append(X[start_index:end_index]) # 划分特征向量
+        y_list.append(y[start_index:end_index]) # 划分标签向量
+        start_index = end_index
+    
+    return X_list, y_list
 
     
 
@@ -44,6 +52,23 @@ def feature_normalization(train, test):
     """
     # TODO 2.1.2
 
+    # 根据训练集计算每个特征的最小值和最大值
+    feature_min = np.min(train, axis=0)
+    feature_max = np.max(train, axis=0)
+    
+    # 计算特征范围
+    feature_range = feature_max - feature_min
+    
+    # 处理范围为零的特征，避免除以零
+    # 将范围为零的特征范围设为1，以保持这些特征值不变
+    feature_range[feature_range == 0] = 1
+
+    # 对训练集与测试集数据进行归一化
+    train_normalized = (train - feature_min) / feature_range
+    test_normalized = (test - feature_min) / feature_range
+
+    return train_normalized, test_normalized
+    
 
 
 def compute_regularized_square_loss(X, y, theta, lambda_reg):
