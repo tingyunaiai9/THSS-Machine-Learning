@@ -281,17 +281,84 @@ $$
 
 ### 2.4 模型选择
 
-#### 2.4.1
+#### 2.4.1 K 折划分数据集
 
 <img src="./pic/2_4_1.png" style="zoom:80%;" />
 
+* 在 `sgd/start_code.py` 中函数 `K_fold_split_data` 中实现
 
+  ```python
+  def K_fold_split_data(X, y, K=cross_validation_K, shuffle=False, random_seed=None):
+      """
+      K 折划分数据集
+  
+      Args：
+          X - 特征向量，一个大小为 (num_instances, num_features) 的二维 numpy 数组
+          y - 标签向量，一个大小为 (num_instances) 的一维 numpy 数组
+          K - 折数
+          shuffle - 是否打乱数据集
+          random_seed - 随机种子
+  
+      Return：
+          X_train_list - 划分后的训练集特征向量列表
+          y_train_list - 划分后的训练集标签向量列表
+          X_valid_list - 划分后的验证集特征向量列表
+          y_valid_list - 划分后的验证集标签向量列表
+      """
+      num_instances = X.shape[0]
+      if shuffle:
+          rng = np.random.RandomState(random_seed)
+          indices = rng.permutation(num_instances)
+          X = X[indices]
+          y = y[indices]
+      X_train_list, y_train_list = [], []
+      X_valid_list, y_valid_list = [], []
+      
+      # TODO 2.4.1
+      
+      # 使用 np.array_split 可以处理 num_instances 不能被 K 整除的情况
+      X_folds = np.array_split(X, K)
+      y_folds = np.array_split(y, K)
+  
+      for k in range(K):
+          # 第 k 折作为验证集
+          X_valid = X_folds[k]
+          y_valid = y_folds[k]
+          X_valid_list.append(X_valid)
+          y_valid_list.append(y_valid)
+  
+          # 其他 K-1 折合并作为训练集
+          X_train_parts = [X_folds[i] for i in range(K) if i != k]
+          y_train_parts = [y_folds[i] for i in range(K) if i != k]
+          
+          # 使用 np.concatenate 将各部分合并成一个数组
+          X_train = np.concatenate(X_train_parts, axis=0)
+          y_train = np.concatenate(y_train_parts, axis=0)
+          
+          X_train_list.append(X_train)
+          y_train_list.append(y_train)
+          
+      return X_train_list, y_train_list, X_valid_list, y_valid_list
+  ```
 
-#### 2.4.2
+#### 2.4.2 K 折交叉验证
 
 <img src="./pic/2_4_2.png" style="zoom:80%;" />
 
+取步长 $\alpha \in \{0.005, 0.01, 0.02, 0.03, 0.04, 0.05\}$ ，正则化系数 $\lambda \in \{ 10^{-7}, 10^{-5}, 10^{-3}, 10^{-1}, 1, 10, 100 \}$ 。使用全梯度下降，训练步数设置为 1000。不同超参数下模型在验证集上的均方误差结果表格如下
 
+| $\alpha$ \ $\lambda$ | $10^{-7}$ | $10^{-5}$ | $10^{-3}$ | $10^{-1}$ | $1$    | $10$   | $100$  |
+| -------------------- | --------- | --------- | --------- | --------- | ------ | ------ | ------ |
+| $0.005$              | 4.0429    | 4.0430    | 4.0508    | 4.7419    | 6.3560 | 6.8222 | 6.8840 |
+| $0.01$               | 3.3282    | 3.3284    | 3.3390    | 4.4478    | 6.3560 | 6.8222 | NaN    |
+| $0.02$               | 3.0342    | 3.0343    | 3.0408    | 4.3824    | 6.3560 | 6.8222 | NaN    |
+| $0.03$               | 2.9874    | 2.9874    | 2.9895    | 4.3794    | 6.3560 | 6.8222 | NaN    |
+| $0.04$               | 2.9792    | 2.9792    | 2.9775    | 4.3792    | 6.3560 | NaN    | NaN    |
+| $0.05$               | 2.9814    | 2.9813    | 2.9763    | 4.3792    | 6.3560 | NaN    | NaN    |
+
+得到最优超参数为步长 $\alpha = 0.05$ ，正则化系数 $\lambda = 10^{-3}$ 
+
+使用最佳超参数步长 $\alpha = 0.05$ ，正则化系数 $\lambda = 10^{-3}$ ，在完整训练集上重新训练，训练步数设置为 1000。在测试集上的均方误差为 2.407070。
 
 ### 2.5 随机梯度下降
 

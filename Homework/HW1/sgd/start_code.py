@@ -246,7 +246,31 @@ def K_fold_split_data(X, y, K=cross_validation_K, shuffle=False, random_seed=Non
     X_train_list, y_train_list = [], []
     X_valid_list, y_valid_list = [], []
     
-    # TODO 2.5.1
+    # TODO 2.4.1
+    
+    # 使用 np.array_split 可以处理 num_instances 不能被 K 整除的情况
+    X_folds = np.array_split(X, K)
+    y_folds = np.array_split(y, K)
+
+    for k in range(K):
+        # 第 k 折作为验证集
+        X_valid = X_folds[k]
+        y_valid = y_folds[k]
+        X_valid_list.append(X_valid)
+        y_valid_list.append(y_valid)
+
+        # 其他 K-1 折合并作为训练集
+        X_train_parts = [X_folds[i] for i in range(K) if i != k]
+        y_train_parts = [y_folds[i] for i in range(K) if i != k]
+        
+        # 使用 np.concatenate 将各部分合并成一个数组
+        X_train = np.concatenate(X_train_parts, axis=0)
+        y_train = np.concatenate(y_train_parts, axis=0)
+        
+        X_train_list.append(X_train)
+        y_train_list.append(y_train)
+        
+    return X_train_list, y_train_list, X_valid_list, y_valid_list
 
 
 
@@ -271,7 +295,45 @@ def K_fold_cross_validation(X, y, alphas, lambdas, num_iter=1000, K=cross_valida
     alpha_best, lambda_best = None, None
     X_train_list, y_train_list, X_valid_list, y_valid_list = K_fold_split_data(X, y, K, shuffle, random_seed)
     
-    # TODO 2.5.2
+    # TODO 2.4.2
+
+    min_avg_validation_loss = float('inf')
+
+    print(f"Performing {K}-fold cross-validation...")
+
+    # 遍历所有 alpha 和 lambda 的组合
+    for alpha in alphas:
+        for lambda_reg in lambdas:
+            total_validation_loss = 0
+            
+            # 在 K 个折上进行训练和验证
+            for k in range(K):
+                X_train_k, y_train_k = X_train_list[k], y_train_list[k]
+                X_valid_k, y_valid_k = X_valid_list[k], y_valid_list[k]
+
+                # 使用全梯度下降进行训练
+                theta_hist, _ = grad_descent(X_train_k, y_train_k, lambda_reg, alpha=alpha, num_iter=num_iter)
+                
+                # 获取最终的 theta
+                final_theta = theta_hist[-1]
+                
+                # 在验证集上计算均方误差（不带正则化项）
+                validation_loss = compute_regularized_square_loss(X_valid_k, y_valid_k, final_theta, lambda_reg=0)
+                total_validation_loss += validation_loss
+
+            # 计算当前超参数组合的平均验证损失
+            avg_validation_loss = total_validation_loss / K if K > 0 else float('inf')
+            
+            print(f"  Alpha: {alpha}, Lambda: {lambda_reg}, Avg. Validation Loss: {avg_validation_loss:.4f}")
+
+            # 如果找到了更好的超参数组合，则更新
+            if avg_validation_loss < min_avg_validation_loss:
+                min_avg_validation_loss = avg_validation_loss
+                alpha_best = alpha
+                lambda_best = lambda_reg
+
+    print(f"\nBest parameters found: Alpha={alpha_best}, Lambda={lambda_best} with avg. validation loss: {min_avg_validation_loss:.4f}")
+    return alpha_best, lambda_best
 
 
 
@@ -310,32 +372,23 @@ def main():
 
     # TODO
     
-    print("\nRunning Gradient Descent Experiment...")
+    print("\nRunning K-Fold Cross Validation for Model Selection...")
 
-    lambda_reg_gd = 0.0 # 固定正则化系数
-    num_iter_gd = 1000 # 迭代次数可以调整
-    alphas = [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1] # 尝试的步长列表
+    alphas_search = [0.005, 0.01, 0.02, 0.03, 0.04, 0.05]
+    lambdas_search = [1e-7, 1e-5, 1e-3, 1e-1, 1, 10, 100]
+    num_iter_cv = 1000
 
-    plt.figure(figsize=(10, 6)) # 创建图形
+    alpha_best, lambda_best = K_fold_cross_validation(X_train, y_train, alphas_search, lambdas_search, num_iter=num_iter_cv, K=cross_validation_K, shuffle=True, random_seed=1)
 
-    for alpha in alphas:
-        print(f"  Training with alpha = {alpha}")
-        theta_hist, loss_hist = grad_descent(X_train, y_train, lambda_reg_gd, alpha=alpha, num_iter=num_iter_gd)
-        plt.plot(range(num_iter_gd), loss_hist, label=f'alpha={alpha}')
-        
-        # 检查是否发散 (损失变得非常大或NaN)
-        if np.isnan(loss_hist[-1]) or loss_hist[-1] > 1e6: # 可以调整阈值
-            print(f"    Alpha = {alpha} likely diverged.")
-        else:
-            print(f"    Final loss with alpha = {alpha}: {loss_hist[-1]:.4f}")
+    # 使用最佳超参数在完整训练集上重新训练
+    print(f"\nRetraining with best hyperparameters: alpha={alpha_best}, lambda={lambda_best}")
+    num_iter_final = 1000 # 最终训练的迭代次数
+    theta_hist_final, loss_hist_final = grad_descent(X_train, y_train, lambda_best, alpha_best, num_iter=num_iter_final)
+    theta_final = theta_hist_final[-1]
 
-    plt.xlabel("Iteration")
-    plt.ylabel("Loss J(theta)")
-    plt.title("Gradient Descent Loss vs. Iteration for Different Step Sizes (lambda=0)")
-    plt.legend()
-    plt.grid(True)
-    plt.ylim(0, min(plt.ylim()[1], 10)) # 限制y轴范围以便观察收敛，如果发散可能需要调整
-    plt.show()
+    # 在测试集上评估
+    test_mse = compute_regularized_square_loss(X_test, y_test, theta_final, lambda_reg=0.0) # 测试误差不含正则项
+    print(f"\nFinal Test MSE with best hyperparameters: {test_mse:.6f}")
 
 
 if __name__ == "__main__":
