@@ -659,29 +659,108 @@ def analytical_solution(X, y, lambda_reg):
 
 **<img src="./pic/3_0.png" style="zoom:80%;" />**
 
-### **3.1**
+### **3.1** 梯度 $\frac{\partial \mathcal{L}}{\partial \mathbf{z}}$
 
 **<img src="./pic/3_1.png" style="zoom:80%;" />**
 
+由
+$$
+\frac{\partial \mathcal{L}}{\partial z_i}
+= -\frac{\partial \log \hat{y}_k}{\partial z_i} 
+= -\frac{1}{\hat{y}_k} \frac{\partial \hat{y}_k}{\partial z_i}
+$$
+当 $i \neq k$ 时，由 $\hat{y}_k = \frac{\exp(z_k)}{\sum_{j=1}^K \exp(z_j)}$ ，得
+$$
+\frac{\partial \mathcal{L}}{\partial z_i}
+&=& -\frac{1}{\hat{y}_k} \frac{\partial \hat{y}_k}{\partial z_i} \\
+&=& -\frac{1}{\hat{y}_k} \frac{- \exp(z_k) \cdot \exp(z_i)}{(\sum_{j=1}^K \exp(z_j))^2} \\
+&=& \frac{\exp(z_i)}{\sum_{j=1}^K \exp(z_j)} \\
+&=& \hat{y}_i
+$$
+当 $i = k$ 时，有
+$$
+\frac{\partial \mathcal{L}}{\partial z_k}
+&=& -\frac{1}{\hat{y}_k} \frac{\partial \hat{y}_k}{\partial z_k} \\
+&=& -\frac{1}{\hat{y}_k} \frac{\exp(z_k) \cdot (\sum_{j=1}^K \exp(z_j) - \exp(z_k))}{(\sum_{j=1}^K \exp(z_j))^2} \\
+&=& - \frac{\sum_{j=1}^K \exp(z_j) - \exp(z_k)}{\sum_{j=1}^K \exp(z_j)} \\
+&=& \hat{y}_k - 1
+$$
+综上，有
+$$
+\frac{\partial \mathcal{L}}{\partial \mathbf{z}} =  \hat{\mathbf{y}} - \mathbf{y}
+$$
 
-
-### **3.2**
+### 3.2 梯度 $\frac{\partial \mathcal{L}}{\partial \mathbf{W}}, \frac{\partial \mathcal{L}}{\partial \mathbf{b}}$
 
 **<img src="./pic/3_2.png" style="zoom:80%;" />**
 
+由
+$$
+\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}
+$$
+得
+$$
+\frac{\partial \mathcal{L}}{\partial \mathbf{W}}
+= \frac{\partial \mathcal{L}}{\partial \mathbf{z}}\cdot\frac{\partial \mathbf{z}}{\partial \mathbf{W}}
+= (\hat{\mathbf{y}} - \mathbf{y})\mathbf{x}^T \\
 
+\frac{\partial \mathcal{L}}{\partial \mathbf{b}}
+= \frac{\partial \mathcal{L}}{\partial \mathbf{z}}\cdot\frac{\partial \mathbf{z}}{\partial \mathbf{b}}
+= \hat{\mathbf{y}} - \mathbf{y} \\
+$$
 
-### **3.3**
+### **3.3** 海森矩阵 $\mathbf{H}$
 
 **<img src="./pic/3_3.png" style="zoom:80%;" />**
 
+由 3.1，有
+$$
+\frac{\partial \mathcal{L}}{\partial z_i} = \hat{y}_i - \mathbf{1}[i=k]
+$$
+求二阶偏导，有
+$$
+\frac{\partial^2 \mathcal{L}}{\partial z_j \partial z_i}
+=
+\begin{cases}
+- \dfrac{e^{z_i} e^{z_j}}{\big(\sum_{m=1}^K e^{z_m}\big)^2}
+= -\hat{y}_i \hat{y}_j, & j \ne i, \\[8pt]
+\dfrac{e^{z_i}\big(\sum_{m=1}^K e^{z_m} - e^{z_i}\big)}{\big(\sum_{m=1}^K e^{z_m}\big)^2}
+= \hat{y}_i(1-\hat{y}_i), & j = i.
+\end{cases}
+$$
+得，$\mathcal{L}$ 关于 $\mathbf{z}$ 的海森矩阵
+$$
+\mathbf{H} 
+= \frac{\partial^2 \mathcal{L}}{\partial^2 \mathbf{z}} 
+= \operatorname{diag}(\hat{\mathbf{y}}) - \hat{\mathbf{y}} \hat{\mathbf{y}}^{T}
+$$
 
-
-### **3.4**
+### **3.4** 海森矩阵 $\mathbf{H}$ 半正定性证明
 
 **<img src="./pic/3_4.png" style="zoom:80%;" />**
 
-
+取任意向量 $\mathbf{x} \in R^K$
+$$
+\mathbf{x}^T \mathbf{H} \mathbf{x}
+&=& \mathbf{x}^T \operatorname{diag}(\hat{\mathbf{y}}) \mathbf{x}
+- \mathbf{x}^T \hat{\mathbf{y}} \hat{\mathbf{y}}^T \mathbf{x} \\
+&=& \sum_{i=1}^n \hat{y}_i x_i^2
+- \left(\sum_{i=1}^n \hat{y}_i x_i\right)^2
+$$
+其中，由柯西-施瓦茨不等式，有
+$$
+\left(\sum_{i=1}^n \hat{y}_i x_i\right)^2 
+\le \left( \sum_{i=1}^n \hat{y}_i \right) \left( \sum_{i=1}^n \hat{y}_i x_i^2 \right)
+= \sum_{i=1}^n \hat{y}_i x_i^2
+$$
+从而，$\forall \mathbf{x} \in R^K$
+$$
+\mathbf{x}^T \mathbf{H} \mathbf{x}
+= \sum_{i=1}^n \hat{y}_i x_i^2
+- \left(\sum_{i=1}^n \hat{y}_i x_i\right)^2
+\ge 0
+$$
+即，$\mathbf{H}$ 是半正定的
 
 ## **4 支持向量机**
 
