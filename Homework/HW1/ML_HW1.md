@@ -360,7 +360,10 @@ $$
 
 ![](pic/2_4_2_k_fold_cross_validation_3d_bar_chart.png)
 
-得到最优超参数为步长 $\alpha = 0.05$ ，正则化系数 $\lambda = 10^{-3}$ 
+从以上结果中可以看出
+
+* 正则化系数过大时、步长过大时，会发生梯度爆炸
+* 最优超参数为步长 $\alpha = 0.05$ ，正则化系数 $\lambda = 10^{-3}$ 
 
 使用最佳超参数步长 $\alpha = 0.05$ ，正则化系数 $\lambda = 10^{-3}$ ，在完整训练集上重新训练，训练步数设置为 1000。在测试集上的均方误差为 2.407070。
 
@@ -370,29 +373,144 @@ $$
 
 <img src="./pic/2_5_0_2.png" style="zoom:80%;" />
 
-#### 2.5.1
+#### 2.5.1 $\nabla J_{SGD}(\theta)$ 表达式
 
 <img src="./pic/2_5_1.png" style="zoom:80%;" />
 
+$J_{SGD}(\theta)$ 的矩阵表示形式为
+$$
+J_{SGD}(\theta) 
+&=& \frac{1}{n} \sum_{k=1}^{n} f_{i_k}(\theta) + \lambda\theta^T\theta \\
+&=& \frac{1}{n} \sum_{k=1}^{n} (\theta^T x_{i_k} - y_{i_k})^2 + 2\lambda\theta^T\theta
+$$
+计算梯度 $\nabla J_{SGD}(\theta)$ ，有
+$$
+\nabla J_{SGD}(\theta) = \frac{2}{n} \sum_{k=1}^{n} (\theta^T x_{i_k} - y_{i_k})x_{i_k} + 2\lambda\theta
+$$
 
-
-#### 2.5.2
+#### 2.5.2 随机梯度的无偏性证明
 
 <img src="./pic/2_5_2.png" style="zoom:80%;" />
 
+由 2.2.3 和 2.5.1，有
+$$
+\nabla_{\theta} J(\theta) 
+= \frac{2}{m} X^T (X\theta - y) + 2\lambda\theta \\
 
+\nabla J_{SGD}(\theta) 
+= \frac{2}{n} \sum_{k=1}^{n} (\theta^T x_{i_k} - y_{i_k})x_{i_k} + 2\lambda\theta
+$$
+$\nabla J_{SGD}(\theta)$ 的期望可以表示为 
+$$
+\mathbb{E}_{i_1, i_2, ..., i_n}[\nabla J_{SGD}(\theta)] 
+&=& \mathbb{E}[\frac{2}{n} \sum_{k=1}^{n} (\theta^T x_{i_k} - y_{i_k})x_{i_k} + 2\lambda\theta] \\
+&=& \frac{2}{n} \sum_{k=1}^{n} \mathbb{E}[(\theta^T x_{i_k} - y_{i_k})x_{i_k}] + 2\lambda\theta
+$$
 
-#### 2.5.3
+假设 $i_k$ 从 $\{1, 2, \cdots, m\}$ 中独立同分布采样，且是均匀采样，即 $p(i_k = j) = \frac{1}{m}, \forall j \in \{1, 2, \cdots, m\}$ ，则有
+$$
+\mathbb{E}\big[(\theta^T x_{i_k} - y_{i_k}) x_{i_k}\big]
+= \sum_{j=1}^{m} (\theta^T x_j - y_j)\, x_j\, p(j)
+$$
+代入，得
+$$
+\mathbb{E}_{i_1,i_2,...,i_n}[\nabla J_{SGD}(\theta)] 
+&=& \frac{2}{n} \sum_{k=1}^{n} \sum_{j=1}^{m}  (\theta^T x_j - y_j) x_j p(j) + 2\lambda\theta \\
+&=& \frac{2}{n} \sum_{j=1}^{m} \sum_{k=1}^{n} (\theta^T x_j - y_j) x_j p(j) + 2\lambda\theta \\
+&=& \frac{2}{m} \sum_{j=1}^{m} (\theta^T x_j - y_j) x_j + 2\lambda\theta \\
+&=& \nabla J(\theta)
+$$
+即，$\mathbb{E}_{i_1,i_2,...,i_n}[\nabla J_{SGD}(\theta)] = \nabla J(\theta)$ ，得：随机梯度 $\nabla J_{SGD}(\theta)$ 是 $\nabla J(\theta)$ 的无偏估计
+
+#### 2.5.3 SGD算法实现
 
 <img src="./pic/2_5_3.png" style="zoom:80%;" />
 
+* 在 `sgd/start_code.py` 中函数 `stochastic_grad_descent` 中实现
 
+  ```python
+  def stochastic_grad_descent(X_train, y_train, X_val, y_val, lambda_reg, alpha=0.1, num_iter=1000, batch_size=1):
+      """
+      随机梯度下降，并随着训练过程在验证集上验证
+  
+      参数：
+          X_train - 训练集特征向量，数组大小 (num_instances, num_features)
+          y_train - 训练集标签向量，数组大小 (num_instances)
+          X_val - 验证集特征向量，数组大小 (num_instances, num_features)
+          y_val - 验证集标签向量，数组大小 (num_instances)
+          alpha - 梯度下降的步长，可自行调整为默认值以外的值
+          lambda_reg - 正则化系数，可自行调整为默认值以外的值
+          num_iter - 要运行的迭代次数，可自行调整为默认值以外的值
+          batch_size - 批大小，可自行调整为默认值以外的值
+  
+      返回：
+          theta_hist - 参数向量的历史，大小的 2D numpy 数组 (num_iter+1, num_features)
+          loss hist - 小批量正则化损失函数的历史，数组大小(num_iter)
+          validation hist - 验证集上全批量均方误差（不带正则化项）的历史，数组大小(num_iter)
+      """
+      num_instances, num_features = X_train.shape[0], X_train.shape[1]
+      theta_hist = np.zeros((num_iter + 1, num_features))  # Initialize theta_hist
+      theta_hist[0] = theta = np.zeros(num_features)  # Initialize theta
+      loss_hist = np.zeros(num_iter)  # Initialize loss_hist
+      validation_hist = np.zeros(num_iter)  # Initialize validation_hist
+  
+      # TODO 2.5.3
+  
+      for i in range(num_iter):
+          # 随机选择一个小批量
+          replace = batch_size > num_instances
+          if replace: # 如果批大小大于训练实例数，则允许重复采样
+              print(f"Warning: batch_size ({batch_size}) is greater than number of training instances ({num_instances}). Sampling with replacement.")
+          indices = np.random.choice(num_instances, batch_size, replace=replace)
+  
+          X_batch = X_train[indices]
+          y_batch = y_train[indices]
+  
+          # 计算小批量的梯度
+          grad = compute_regularized_square_loss_gradient(X_batch, y_batch, theta, lambda_reg)
+  
+          # 更新参数theta
+          theta = theta - alpha * grad
+          theta_hist[i + 1] = theta  # 记录参数历史
+  
+          # 计算并记录小批量损失
+          loss = compute_regularized_square_loss(X_batch, y_batch, theta, lambda_reg)
+          loss_hist[i] = loss  # 记录损失历史
+  
+          # 在验证集上计算并记录均方误差（不带正则化项）
+          val_loss = compute_regularized_square_loss(X_val, y_val, theta, lambda_reg=0)
+          validation_hist[i] = val_loss  # 记录验证损失历史
+  
+      return theta_hist, loss_hist, validation_hist
+  ```
 
-#### 2.5.4
+#### 2.5.4 SGD训练
 
 <img src="./pic/2_5_4.png" style="zoom:80%;" />
 
+固定 $\lambda = 0$ ，取步长 $\eta = 0.05$ ，迭代次数 1000，批大小 $B \in \{1, 4, 8, 16, 32, 64, 128, 256\}$。训练过程中，loss曲线变化如下
 
+<img src="pic/2_5_4_batch_1.png" style="zoom:67%;" />
+
+<img src="pic/2_5_4_batch_4.png" style="zoom:67%;" />
+
+<img src="pic/2_5_4_batch_8.png" style="zoom:67%;" />
+
+<img src="pic/2_5_4_batch_16.png" style="zoom:67%;" />
+
+<img src="pic/2_5_4_batch_32.png" style="zoom:67%;" />
+
+<img src="pic/2_5_4_batch_64.png" style="zoom:67%;" />
+
+<img src="pic/2_5_4_batch_128.png" style="zoom:67%;" />
+
+<img src="pic/2_5_4_batch_256.png" style="zoom:67%;" />
+
+从以上结果可以看出
+
+* $\text{Batch Size}$ 较小时，Loss 一直较大，且波动剧烈，模型不收敛
+  * 推断原因为：非常小批量的数据，随机性过大，不能代表整个数据集。模型每次都在极少的数据点上拟合，无法实现在整个数据集上拟合的效果
+* 在 $\text{Batch Size} \ge 32$ 时，模型开始收敛
 
 ### 2.6 解析解
 

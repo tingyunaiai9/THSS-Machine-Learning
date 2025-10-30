@@ -215,8 +215,34 @@ def stochastic_grad_descent(X_train, y_train, X_val, y_val, lambda_reg, alpha=0.
     loss_hist = np.zeros(num_iter)  # Initialize loss_hist
     validation_hist = np.zeros(num_iter)  # Initialize validation_hist
 
-    # TODO 2.4.3
+    # TODO 2.5.3
 
+    for i in range(num_iter):
+        # 随机选择一个小批量
+        replace = batch_size > num_instances
+        if replace: # 如果批大小大于训练实例数，则允许重复采样
+            print(f"Warning: batch_size ({batch_size}) is greater than number of training instances ({num_instances}). Sampling with replacement.")
+        indices = np.random.choice(num_instances, batch_size, replace=replace)
+
+        X_batch = X_train[indices]
+        y_batch = y_train[indices]
+
+        # 计算小批量的梯度
+        grad = compute_regularized_square_loss_gradient(X_batch, y_batch, theta, lambda_reg)
+
+        # 更新参数theta
+        theta = theta - alpha * grad
+        theta_hist[i + 1] = theta  # 记录参数历史
+
+        # 计算并记录小批量损失
+        loss = compute_regularized_square_loss(X_batch, y_batch, theta, lambda_reg)
+        loss_hist[i] = loss  # 记录损失历史
+
+        # 在验证集上计算并记录均方误差（不带正则化项）
+        val_loss = compute_regularized_square_loss(X_val, y_val, theta, lambda_reg=0)
+        validation_hist[i] = val_loss  # 记录验证损失历史
+
+    return theta_hist, loss_hist, validation_hist
 
 
 cross_validation_K = 5
@@ -372,24 +398,61 @@ def main():
 
     # TODO
     
-    print("\nRunning K-Fold Cross Validation for Model Selection...")
+    print("\nRunning Stochastic Gradient Descent Experiment...")
+    # 重新划分训练/验证集
+    (X_train_sgd, X_val_sgd), (y_train_sgd, y_val_sgd) = split_data(X_train, y_train, split_size=[0.7, 0.3], shuffle=True, random_seed=2)
 
-    alphas_search = [0.005, 0.01, 0.02, 0.03, 0.04, 0.05]
-    lambdas_search = [1e-7, 1e-5, 1e-3, 1e-1, 1, 10, 100]
-    num_iter_cv = 1000
+    lambda_reg_sgd = 0 # 固定正则化系数
+    alpha_sgd = 0.05 # 步长
+    num_iter_sgd = 1000 # 迭代次数
+    batch_sizes = [1, 4, 8, 16, 32, 64, 128, 256] # 尝试的批大小
 
-    alpha_best, lambda_best = K_fold_cross_validation(X_train, y_train, alphas_search, lambdas_search, num_iter=num_iter_cv, K=cross_validation_K, shuffle=True, random_seed=1)
+    for batch_size in batch_sizes:
+        print(f"  Training with batch_size = {batch_size}")
 
-    # 使用最佳超参数在完整训练集上重新训练
-    print(f"\nRetraining with best hyperparameters: alpha={alpha_best}, lambda={lambda_best}")
-    num_iter_final = 1000 # 最终训练的迭代次数
-    theta_hist_final, loss_hist_final = grad_descent(X_train, y_train, lambda_best, alpha_best, num_iter=num_iter_final)
-    theta_final = theta_hist_final[-1]
+        theta_hist_sgd, loss_hist_sgd, validation_hist_sgd = stochastic_grad_descent(
+            X_train_sgd, y_train_sgd, X_val_sgd, y_val_sgd,
+            lambda_reg_sgd, alpha_sgd, num_iter_sgd, batch_size
+        )
 
-    # 在测试集上评估
-    test_mse = compute_regularized_square_loss(X_test, y_test, theta_final, lambda_reg=0.0) # 测试误差不含正则项
-    print(f"\nFinal Test MSE with best hyperparameters: {test_mse:.6f}")
+        # 为当前的 batch_size 创建一个新的图形
+        plt.figure(figsize=(8, 5)) # 可以调整图形大小
 
+        # 绘制验证集损失曲线 (全批量MSE)
+        plt.plot(range(num_iter_sgd), validation_hist_sgd, label='Validation MSE (Full Batch)', color='blue', linewidth=2)
+
+        # 绘制训练集损失曲线 (小批量损失)
+        # 为了更好地可视化，可以对小批量损失进行平滑处理，例如使用移动平均
+        # 这里我们先直接绘制原始的小批量损失，但它可能会非常震荡
+        plt.plot(range(num_iter_sgd), loss_hist_sgd, label='Training Loss (Mini-batch)', color='red', alpha=0.6, linestyle='--')
+
+        plt.xlabel("Iteration")
+        plt.ylabel("Loss")
+        plt.title(f"SGD Loss vs. Iteration (Batch Size = {batch_size}, alpha={alpha_sgd}, lambda=0)")
+        plt.legend()
+        plt.grid(True)
+        
+        # 完全动态的 y 轴上限（使用所有有限值自动计算）
+        combined_losses = np.concatenate((validation_hist_sgd, loss_hist_sgd))
+        finite_losses = combined_losses[np.isfinite(combined_losses)]
+        if finite_losses.size > 0:
+            y_min = max(0.0, finite_losses.min() * 0.95)  # 保证下限非负并留一点余量
+            y_max = finite_losses.max() * 1.05            # 上限留 5% 余量
+            # 如果 y_max 与 y_min 非常接近，扩大范围以便可视化
+            if y_max <= y_min:
+                y_max = y_min + 1e-6
+            plt.ylim(y_min, y_max)
+        else:
+            # 如果全部为 NaN/Inf，使用默认范围
+            plt.ylim(0, 1)
+
+        plt.show() # 在循环内部显示每个 batch_size 的图
+
+        # 安全输出，避免索引异常
+        final_val = validation_hist_sgd[-1] if len(validation_hist_sgd) > 0 else float('nan')
+        final_train = loss_hist_sgd[-1] if len(loss_hist_sgd) > 0 else float('nan')
+        print(f"    Final validation MSE with batch_size = {batch_size}: {final_val:.6f}")
+        print(f"    Final training loss (last mini-batch) with batch_size = {batch_size}: {final_train:.6f}")
 
 if __name__ == "__main__":
     main()
