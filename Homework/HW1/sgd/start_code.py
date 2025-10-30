@@ -2,6 +2,8 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
+import time # 导入时间模块
+
 def split_data(X, y, split_size=[0.8, 0.2], shuffle=False, random_seed=None):
     """
     对数据集进行划分
@@ -378,6 +380,25 @@ def analytical_solution(X, y, lambda_reg):
     assert lambda_reg > 0
     # TODO 2.6.1
 
+    num_instances, num_features = X.shape
+    identity_matrix = np.identity(num_features)
+
+    # 计算 (X^T X + m * lambda * I)
+    term1 = X.T @ X + num_instances * lambda_reg * identity_matrix
+
+    # 计算 X^T y
+    term2 = X.T @ y
+
+    # 计算逆并求解 theta
+    try:
+        term1_inv = np.linalg.inv(term1)
+        theta = term1_inv @ term2
+    except np.linalg.LinAlgError:
+        print("Error: Matrix is singular and cannot be inverted.")
+        # 返回零向量
+        theta = np.zeros(num_features) 
+        
+    return theta
 
 
 def main():
@@ -398,61 +419,118 @@ def main():
 
     # TODO
     
-    print("\nRunning Stochastic Gradient Descent Experiment...")
-    # 重新划分训练/验证集
-    (X_train_sgd, X_val_sgd), (y_train_sgd, y_val_sgd) = split_data(X_train, y_train, split_size=[0.7, 0.3], shuffle=True, random_seed=2)
+    print("\nComparing Gradient Descent and Analytical Solution...")
 
-    lambda_reg_sgd = 0 # 固定正则化系数
-    alpha_sgd = 0.05 # 步长
-    num_iter_sgd = 1000 # 迭代次数
-    batch_sizes = [1, 4, 8, 16, 32, 64, 128, 256] # 尝试的批大小
+    # --- 设定超参数 ---
+    alpha_gd = 0.05
+    lambda_gd = 1e-3
+    lambda_analytical = 1e-3
+    num_iter_compare = 1000 # 梯度下降迭代次数
 
-    for batch_size in batch_sizes:
-        print(f"  Training with batch_size = {batch_size}")
+    # --- 1. 批量梯度下降法 (Batch GD) ---
+    print("\nRunning Gradient Descent...")
+    start_time_gd = time.time()
+    # 捕获 theta 历史和 训练损失 历史
+    theta_hist_gd_final, loss_hist_train_gd = grad_descent(X_train, y_train, lambda_gd, alpha_gd, num_iter=num_iter_compare)
+    theta_gd = theta_hist_gd_final[-1]
+    end_time_gd = time.time()
+    time_gd = end_time_gd - start_time_gd
 
-        theta_hist_sgd, loss_hist_sgd, validation_hist_sgd = stochastic_grad_descent(
-            X_train_sgd, y_train_sgd, X_val_sgd, y_val_sgd,
-            lambda_reg_sgd, alpha_sgd, num_iter_sgd, batch_size
-        )
+    # 计算批量GD在 *测试集* 上的损失历史
+    # theta_hist_gd_final 的长度是 num_iter + 1 (包含初始 theta)
+    print("  Calculating test loss history for Batch GD...")
+    test_loss_hist_gd = [compute_regularized_square_loss(X_test, y_test, theta, lambda_reg=0.0) for theta in theta_hist_gd_final]
+    test_mse_gd = test_loss_hist_gd[-1] # 最终的测试 MSE
 
-        # 为当前的 batch_size 创建一个新的图形
-        plt.figure(figsize=(8, 5)) # 可以调整图形大小
+    print(f"  Gradient Descent completed in {time_gd:.4f} seconds.")
+    print(f"  Gradient Descent Test MSE: {test_mse_gd:.6f}")
 
-        # 绘制验证集损失曲线 (全批量MSE)
-        plt.plot(range(num_iter_sgd), validation_hist_sgd, label='Validation MSE (Full Batch)', color='blue', linewidth=2)
 
-        # 绘制训练集损失曲线 (小批量损失)
-        # 为了更好地可视化，可以对小批量损失进行平滑处理，例如使用移动平均
-        # 这里我们先直接绘制原始的小批量损失，但它可能会非常震荡
-        plt.plot(range(num_iter_sgd), loss_hist_sgd, label='Training Loss (Mini-batch)', color='red', alpha=0.6, linestyle='--')
-
-        plt.xlabel("Iteration")
-        plt.ylabel("Loss")
-        plt.title(f"SGD Loss vs. Iteration (Batch Size = {batch_size}, alpha={alpha_sgd}, lambda=0)")
-        plt.legend()
-        plt.grid(True)
+    # --- 2. 解析解 ---
+    print("\nRunning Analytical Solution...")
+    if lambda_analytical <= 0:
+        print("Error: lambda_reg must be positive for analytical_solution.")
+        lambda_analytical = 1e-9
+        print(f"Using a small lambda: {lambda_analytical}")
         
-        # 完全动态的 y 轴上限（使用所有有限值自动计算）
-        combined_losses = np.concatenate((validation_hist_sgd, loss_hist_sgd))
-        finite_losses = combined_losses[np.isfinite(combined_losses)]
-        if finite_losses.size > 0:
-            y_min = max(0.0, finite_losses.min() * 0.95)  # 保证下限非负并留一点余量
-            y_max = finite_losses.max() * 1.05            # 上限留 5% 余量
-            # 如果 y_max 与 y_min 非常接近，扩大范围以便可视化
-            if y_max <= y_min:
-                y_max = y_min + 1e-6
-            plt.ylim(y_min, y_max)
-        else:
-            # 如果全部为 NaN/Inf，使用默认范围
-            plt.ylim(0, 1)
+    start_time_analytical = time.time()
+    theta_analytical = analytical_solution(X_train, y_train, lambda_analytical)
+    end_time_analytical = time.time()
+    time_analytical = end_time_analytical - start_time_analytical
+    # 计算解析解在 *测试集* 上的 MSE
+    test_mse_analytical = compute_regularized_square_loss(X_test, y_test, theta_analytical, lambda_reg=0.0)
 
-        plt.show() # 在循环内部显示每个 batch_size 的图
+    print(f"  Analytical Solution completed in {time_analytical:.4f} seconds.")
+    print(f"  Analytical Solution Test MSE: {test_mse_analytical:.6f}")
 
-        # 安全输出，避免索引异常
-        final_val = validation_hist_sgd[-1] if len(validation_hist_sgd) > 0 else float('nan')
-        final_train = loss_hist_sgd[-1] if len(loss_hist_sgd) > 0 else float('nan')
-        print(f"    Final validation MSE with batch_size = {batch_size}: {final_val:.6f}")
-        print(f"    Final training loss (last mini-batch) with batch_size = {batch_size}: {final_train:.6f}")
+
+    # --- 3. 随机梯度下降法 (SGD) ---
+    print("\nRunning Stochastic Gradient Descent...")
+    alpha_sgd_compare = 0.05
+    lambda_sgd_compare = lambda_gd
+    batch_size_sgd_compare = 128
+    num_iter_sgd_compare = 1000 # 保持与 GD 迭代次数一致以便比较
+    (X_train_sgd_c, _), (y_train_sgd_c, _) = split_data(X_train, y_train, split_size=[1.0, 0.0]) # 使用全部训练数据
+
+    start_time_sgd = time.time()
+    # 捕获 theta 历史, 训练损失 历史, 和 测试损失 历史
+    theta_hist_sgd_c, loss_hist_train_sgd, test_loss_hist_sgd = stochastic_grad_descent(
+        X_train_sgd_c, y_train_sgd_c, X_test, y_test, # 直接用测试集作为"验证集"
+        lambda_sgd_compare, alpha_sgd_compare, num_iter_sgd_compare, batch_size_sgd_compare
+    )
+    theta_sgd = theta_hist_sgd_c[-1]
+    end_time_sgd = time.time()
+    time_sgd = end_time_sgd - start_time_sgd
+
+    # test_loss_hist_sgd 的长度是 num_iter。我们需要添加迭代 0 时的损失
+    test_loss_0_sgd = compute_regularized_square_loss(X_test, y_test, theta_hist_sgd_c[0], lambda_reg=0.0)
+    # 将初始损失添加到数组开头
+    test_loss_hist_sgd_full = np.insert(test_loss_hist_sgd, 0, test_loss_0_sgd)
+    test_mse_sgd = test_loss_hist_sgd_full[-1]
+
+    print(f"  Stochastic Gradient Descent completed in {time_sgd:.4f} seconds.")
+    print(f"  Stochastic Gradient Descent Test MSE: {test_mse_sgd:.6f}")
+
+
+    # --- 4. 绘图对比 ---
+    print("\nPlotting comparison graph...")
+    plt.figure(figsize=(12, 7))
+
+    # 绘制 Batch GD 的测试损失曲线 (长度 num_iter + 1)
+    plt.plot(range(num_iter_compare + 1), test_loss_hist_gd, label='Batch GD (Test Loss)', color='blue', linewidth=2)
+
+    # 绘制 SGD 的测试损失曲线 (长度 num_iter + 1)
+    plt.plot(range(num_iter_sgd_compare + 1), test_loss_hist_sgd_full, label=f'SGD (Test Loss, batch_size={batch_size_sgd_compare})', color='red', linestyle='--', alpha=0.8)
+
+    # 绘制解析解的测试 MSE 水平线
+    plt.axhline(y=test_mse_analytical, color='green', linestyle=':', linewidth=2, label=f'Analytical Solution (Test MSE = {test_mse_analytical:.6f})')
+
+    plt.xlabel("Iteration")
+    plt.ylabel("Test MSE (Full Batch)")
+    plt.title("Comparison of Optimization Methods on Test Set (lambda=1e-3)")
+    plt.legend()
+    plt.grid(True)
+
+    # 设定 Y 轴范围，以便更好地观察收敛
+    all_losses = np.concatenate((test_loss_hist_gd, test_loss_hist_sgd_full, [test_mse_analytical]))
+    finite_losses = all_losses[np.isfinite(all_losses)]
+    if finite_losses.size > 0:
+        y_min = max(0.0, finite_losses.min() * 0.95)
+        y_max = min(finite_losses.max() * 1.05, np.percentile(finite_losses, 99) * 2) # 避免早期极端值拉高 Y 轴
+        if y_max <= y_min:
+            y_max = y_min + 1e-6
+        plt.ylim(y_min, y_max)
+    else:
+        plt.ylim(0, 1) # 默认
+
+    plt.show()
+
+
+    # --- 结果分析 (写入 Markdown) ---
+    print(f"\nDataset dimensions: m (samples) = {X_train.shape[0]}, d+1 (features) = {X_train.shape[1]}")
+
+
+
 
 if __name__ == "__main__":
     main()

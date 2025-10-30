@@ -514,152 +514,275 @@ $$
 
 ### 2.6 解析解
 
-#### 2.6.1
+#### 2.6.1 岭回归解析解
 
 <img src="./pic/2_6_1.png" style="zoom:80%;" />
 
+岭回归目标函数的梯度
+$$
+\nabla_{\theta} J(\theta) 
+= \frac{2}{m} X^T (X\theta - y) + 2\lambda\theta
+$$
+令 $\nabla_{\theta} J(\theta) = 0$ ，可以得到解析解
+$$
+\theta^* = \big(X^{T}X + m\lambda I\big)^{-1} X^{T} y
+$$
+在 `sgd/start_code.py` 中函数 `analytical_solution` 中实现
 
+```python
+def analytical_solution(X, y, lambda_reg):
+    """
+    岭回归解析解
 
-#### 2.6.2
+    Args：
+        X - 特征向量，一个大小为 (num_instances, num_features) 的二维 numpy 数组
+        y - 标签向量，一个大小为 (num_instances) 的一维 numpy 数组
+        lambda_reg - 正则化系数
+
+    Return：
+        theta - 参数向量
+    """
+    assert lambda_reg > 0
+    # TODO 2.6.1
+
+    num_instances, num_features = X.shape
+    identity_matrix = np.identity(num_features)
+
+    # 计算 (X^T X + m * lambda * I)
+    term1 = X.T @ X + num_instances * lambda_reg * identity_matrix
+
+    # 计算 X^T y
+    term2 = X.T @ y
+
+    # 计算逆并求解 theta
+    try:
+        term1_inv = np.linalg.inv(term1)
+        theta = term1_inv @ term2
+    except np.linalg.LinAlgError:
+        print("Error: Matrix is singular and cannot be inverted.")
+        # 返回零向量
+        theta = np.zeros(num_features) 
+        
+    return theta
+```
+
+#### 2.6.2 正则化
 
 <img src="./pic/2_6_2.png" style="zoom:80%;" />
 
+取正则化系数 $\lambda \in \{10^{-9}, 10^{-7}, 10^{-5}, 10^{-3}, 10^{-1}, 0.5, 1, 5, 10, 50, 100\}$ ，求得对应的岭回归模型解析解 $\theta^*$ ，计算解析解在测试集上的均方误差，得到以下表格
 
+| **$\lambda$** | $10^{-9}$ | $10^{-7}$ | $10^{-5}$ | $10^{-3}$ | $10^{-1}$ | $0.5$ | $1$   | $5$   | $10$  | $50$  | $100$ |
+| ------------- | --------- | --------- | --------- | --------- | --------- | ----- | ----- | ----- | ----- | ----- | ----- |
+| **MSE**       | 2.572     | 2.537     | 2.487     | 2.410     | 2.921     | 3.928 | 4.236 | 4.665 | 4.775 | 4.953 | 4.999 |
 
-#### 2.6.3
+从以上结果可以看出，随着正则化系数 $\lambda$ 的增大，解析解在测试集上的 MSE 先减小再增大。
+
+* 正则化系数 $\lambda$ 过小时，岭回归接近于普通的最小二乘线性回归，此时模型可能会过拟合训练数据，模型过于复杂，学习到了数据中的噪声
+
+- 正则化系数 $\lambda$ 合适时，模型在拟合训练数据和控制模型复杂度之间，取得了较好的平衡。适度的正则化惩罚了过大的模型参数，降低了模型对方差（噪声）的敏感度，从而提高了模型在测试集上的泛化能力，使得 MSE 降低
+- 正则化系数 $\lambda$ 过大时，对模型参数的惩罚过强，迫使参数 $\theta$ 的值趋近于零，这使得模型过于简单，导致欠拟合
+- 总结来说，正则化是避免过拟合的有效手段；正则化系数 $\lambda$ 是一个重要的超参数，需要选择合适的值，其过小或过大都可能导致模型性能下降
+
+#### **2.6.3** 对比梯度下降与解析解
 
 <img src="./pic/2_6_3.png" style="zoom:80%;" />
 
+**理论时间复杂度分析**
 
+* 梯度下降法 GD
 
-## 3 Softmax 回归
+  * 计算梯度，更新参数
+    $$
+    \nabla_{\theta} J(\theta) 
+    = \frac{2}{m} X^T (X\theta - y) + 2\lambda\theta \\
+    \theta_{t+1} = \theta_t - \eta \nabla_{\theta}J(\theta_t)
+    $$
 
-<img src="./pic/3_0.png" style="zoom:80%;" />
+  - 单次迭代复杂度： $O(m(d+1))$
 
-### 3.1
+  - 总复杂度： 设需要 $T$ 次迭代才能收敛，总复杂度约为 $O(T m (d+1))$，其中$T$ 的大小依赖于数据、步长选择和收敛标准
 
-<img src="./pic/3_1.png" style="zoom:80%;" />
+* 随机梯度下降法 SGD
 
+  * 计算梯度，更新参数
+    $$
+    \nabla J_{SGD}(\theta) = \frac{2}{n} \sum_{k=1}^{n} (\theta^T x_{i_k} - y_{i_k})x_{i_k} + 2\lambda\theta \\
+    \theta_{t+1} = \theta_t - \eta \nabla J_{SGD}(\theta)
+    $$
 
+  * 单词迭代复杂度：$O(n(d+1))$ ，其中 $n$ 为 $\text{Batch Size}$
 
-### 3.2
+  * 总复杂度： 设需要 $T'$ 次迭代才能收敛，总复杂度约为 $O(T' n (d+1))$
 
-<img src="./pic/3_2.png" style="zoom:80%;" />
+* 解析解
 
+  * 计算解析解表达式
+    $$
+    \theta^* = \big(X^{T}X + m\lambda I\big)^{-1} X^{T} y
+    $$
 
+  * 复杂度约为 $O(m(d+1)^2 + (d+1)^3)$
 
-### 3.3
+**理论对比**
 
-<img src="./pic/3_3.png" style="zoom:80%;" />
+- 梯度下降 GD
+  - 优点：避免了直接求逆，对于 $d$ 巨大的情况比解析解更可行；每次迭代成本相对固定
+  - 缺点：需要选择合适的步长 $\alpha$ 并进行足够次数的迭代 $T$ 才能收敛，收敛速度可能较慢；需要加载整个数据集计算梯度，当 $m$ 非常大时内存和计算开销大
+- 随机梯度下降 SGD
+  - 优点：单次迭代计算成本低（只依赖于 batch size $n$），对内存要求低，适合处理超大规模数据集 ($m$ 巨大)；其噪声有时有助于跳出局部最优
+  - 缺点：收敛过程有噪声，通常需要更多次迭代才能达到较高精度，对步长选择和衰减策略更敏感；需要仔细调整超参数
+- 解析解
+  - 优点：一步到位得到精确解，无需选择步长和迭代次数
+  - 缺点：计算成本高，特别是当特征维度 $d$ 非常大时，或者当 $m$ 巨大时，消耗时间长、内存占用大；当 $X^TX + m\lambda I$ 接近奇异时可能存在数值稳定性问题
 
+**实验**
 
+取步长 $\alpha = 0.05$ ，正则化系数 $\lambda = 10^{-3}$ ，GD与SGD的训练轮次设置为1000，得到如下结果
 
-### 3.4
+|  方法  | 计算时间 (s) | 测试集MSE |
+| :----: | ------------ | --------- |
+|   GD   | 0.0198       | 2.407070  |
+|  SGD   | 0.0584       | 2.308502  |
+| 解析解 | 0.0003       | 2.410365  |
 
-<img src="./pic/3_4.png" style="zoom:80%;" />
+绘制出训练过程中，在测试集上的loss曲线
 
+![](pic/2_6_3_result.png)
 
+从以上结果中可以看出，在当前任务（$m=160, d+1=49$）中
 
-## 4 支持向量机
+* 解析解方法的计算时间优于梯度下降
+* 梯度下降方法在对数据的拟合上，优于解析解
 
-<img src="./pic/4_0.png" style="zoom:80%;" />
+## **3 Softmax 回归**
 
-### 4.1 硬间隔支持向量机
+**<img src="./pic/3_0.png" style="zoom:80%;" />**
 
-<img src="./pic/4_1_0.png" style="zoom:80%;" />
+### **3.1**
 
-#### 4.1.1
+**<img src="./pic/3_1.png" style="zoom:80%;" />**
 
-<img src="./pic/4_1_1.png" style="zoom:80%;" />
 
 
+### **3.2**
 
-#### 4.1.2
+**<img src="./pic/3_2.png" style="zoom:80%;" />**
 
-<img src="./pic/4_1_2.png" style="zoom:80%;" />
 
 
+### **3.3**
 
-#### 4.1.3
+**<img src="./pic/3_3.png" style="zoom:80%;" />**
 
-<img src="./pic/4_1_3.png" style="zoom:80%;" />
 
 
+### **3.4**
 
+**<img src="./pic/3_4.png" style="zoom:80%;" />**
 
 
-### 4.2 软间隔支持向量机
 
-<img src="./pic/4_2_0.png" style="zoom:80%;" />
+## **4 支持向量机**
 
-#### 4.2.1
+**<img src="./pic/4_0.png" style="zoom:80%;" />**
 
-<img src="./pic/4_2_1.png" style="zoom:80%;" />
+### **4.1 硬间隔支持向量机**
 
+**<img src="./pic/4_1_0.png" style="zoom:80%;" />**
 
+#### **4.1.1**
 
-#### 4.2.2
+**<img src="./pic/4_1_1.png" style="zoom:80%;" />**
 
-<img src="./pic/4_2_2.png" style="zoom:80%;" />
 
 
+#### **4.1.2**
 
-#### 4.2.3
+**<img src="./pic/4_1_2.png" style="zoom:80%;" />**
 
-<img src="./pic/4_2_3.png" style="zoom:80%;" />
 
 
+#### **4.1.3**
 
+**<img src="./pic/4_1_3.png" style="zoom:80%;" />**
 
 
-### 4.3 核方法
 
-<img src="./pic/4_3_0.png" style="zoom:80%;" />
 
-#### 4.3.1
 
-<img src="./pic/4_3_1.png" style="zoom:80%;" />
+### **4.2 软间隔支持向量机**
 
+**<img src="./pic/4_2_0.png" style="zoom:80%;" />**
 
+#### **4.2.1**
 
-#### 4.3.2
+**<img src="./pic/4_2_1.png" style="zoom:80%;" />**
 
-<img src="./pic/4_3_2.png" style="zoom: 55%;" />
 
 
+#### **4.2.2**
 
-### 4.4 情绪检测
+**<img src="./pic/4_2_2.png" style="zoom:80%;" />**
 
-<img src="./pic/4_4_0.png" style="zoom:80%;" />
 
-#### 4.4.1
 
-<img src="./pic/4_4_1.png" style="zoom:80%;" />
+#### **4.2.3**
 
+**<img src="./pic/4_2_3.png" style="zoom:80%;" />**
 
 
-#### 4.4.2
 
-<img src="./pic/4_4_2.png" style="zoom:80%;" />
 
 
+### **4.3 核方法**
 
-#### 4.4.3
+**<img src="./pic/4_3_0.png" style="zoom:80%;" />**
 
-<img src="./pic/4_4_3.png" style="zoom:80%;" />
+#### **4.3.1**
 
+**<img src="./pic/4_3_1.png" style="zoom:80%;" />**
 
 
-#### 4.4.4
 
-<img src="./pic/4_4_4.png" style="zoom:80%;" />
+#### **4.3.2**
 
+**<img src="./pic/4_3_2.png" style="zoom: 55%;" />**
 
 
-#### 4.4.5
 
-<img src="./pic/4_4_5.png" style="zoom:80%;" />
+### **4.4 情绪检测**
 
+**<img src="./pic/4_4_0.png" style="zoom:80%;" />**
 
+#### **4.4.1**
 
-## 5 声明
+**<img src="./pic/4_4_1.png" style="zoom:80%;" />**
+
+
+
+#### **4.4.2**
+
+**<img src="./pic/4_4_2.png" style="zoom:80%;" />**
+
+
+
+#### **4.4.3**
+
+**<img src="./pic/4_4_3.png" style="zoom:80%;" />**
+
+
+
+#### **4.4.4**
+
+**<img src="./pic/4_4_4.png" style="zoom:80%;" />**
+
+
+
+#### **4.4.5**
+
+**<img src="./pic/4_4_5.png" style="zoom:80%;" />**
+
+
+
+## **5 声明**
