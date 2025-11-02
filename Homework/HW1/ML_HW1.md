@@ -852,7 +852,22 @@ $$
 
 **<img src="./pic/4_2_1.png" style="zoom:80%;" />**
 
+该优化问题的约束条件为
+$$
+\text{分类间隔约束} \quad 
+y_i\big(w^T x_i + b\big)\ge 1-\xi_i \\
+\text{松弛变量非负约束} \quad 
+\xi_i \ge 0,\quad i=1,\dots,m
+$$
+引入两组拉格朗日乘子：$\alpha_i \ge 0,\quad \mu_i \ge 0,\quad i=1,\dots,m$
 
+得到拉格朗日函数
+$$
+L(w,b,\alpha,\xi,\mu)
+= \frac{\lambda}{2}\|w\|_2^2 + \frac{1}{m}\sum_{i=1}^n \xi_i^p
++ \sum_{i=1}^n \alpha_i\big((1 - \xi_i) - y_i(w^T x_i + b)\big)
+- \sum_{i=1}^n \mu_i \xi_i
+$$
 
 #### **4.2.2**
 
