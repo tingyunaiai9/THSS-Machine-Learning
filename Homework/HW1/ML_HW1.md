@@ -788,7 +788,7 @@ $$
 
 此时，$\gamma = \frac{y_i(w^T x_i + b)}{||w||_2} = \frac{1}{||w||_2}$
 
-最大化间隔 $2 \gamma$ ，即最大化 $\frac{2}{||w||_2}$ ，等价于最小化  $\frac{1}{2}||w||_2^2$
+最大化间隔 $2 \gamma$ ，即最大化 $\frac{2}{||w||_2}$ ，等价于最小化  $\frac{1}{2}||w||_2$，等价于最小化  $\frac{1}{2}||w||_2^2$
 
 综上，原问题等价于带约束二次优化问题
 $$
@@ -801,7 +801,27 @@ $$
 
 **<img src="./pic/4_1_2.png" style="zoom:80%;" />**
 
-
+**原始可行性 Primal feasibility**
+$$
+y_i(w^T x_i + b) \ge 1, \quad \quad 1 \le i \le m
+$$
+**对偶可行性 Dual feasibility**
+$$
+\mu_i \ge 0, \quad \quad 1 \le i \le m
+$$
+**互补松弛条件 Complementary slackness**
+$$
+\mu_i (y_i(w^T x_i + b)-1)= 0, \quad \quad 1 \le i \le m
+$$
+**驻点条件 Stationarity**
+$$
+\nabla_w L(w,b,\mu)=w-\sum_{i=1}^m \mu_i y_i x_i=0
+&\quad \Rightarrow \quad&
+w=\sum_{i=1}^m \mu_i y_i x_i \\
+\nabla_b L(w,b,\mu)=-\sum_{i=1}^m \mu_i y_i=0
+&\quad \Rightarrow \quad&
+\sum_{i=1}^m \mu_i y_i=0
+$$
 
 #### **4.1.3**
 
