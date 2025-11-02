@@ -827,9 +827,22 @@ $$
 
 **<img src="./pic/4_1_3.png" style="zoom:80%;" />**
 
-
-
-
+由驻点条件，得
+$$
+w=\sum_{i=1}^m \alpha_i y_i x_i, \quad \alpha_i = \mu_i \ge 0
+$$
+由互补松弛条件，得
+$$
+\alpha_i (y_i(w^T x_i + b)-1)= 0, \quad \quad 1 \le i \le m
+$$
+当 $\alpha_i \neq 0$ 时，对应的支持向量 $ x_i$ 满足
+$$
+y_i(w^T x_i + b)-1 = 0
+$$
+可得，所有支持向量均位于以下分隔边界上
+$$
+w^T x + b = \pm 1
+$$
 
 ### **4.2 软间隔支持向量机**
 
