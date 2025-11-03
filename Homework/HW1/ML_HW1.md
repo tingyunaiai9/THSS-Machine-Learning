@@ -967,7 +967,41 @@ $$
 
 **<img src="./pic/4_3_1.png" style="zoom:80%;" />**
 
+根据函数 $k(\mathbf{x}_i, \mathbf{x}_j)$ 的定义
+$$
+k(\mathbf{x}_i, \mathbf{x}_j) = \cos \angle(\mathbf{x}_i, \mathbf{x}_j) = \frac{\mathbf{x}_i \cdot \mathbf{x}_j}{\|\mathbf{x}_i\| \|\mathbf{x}_j\|}
+$$
+由向量内积的交换律，有
+$$
+k(\mathbf{x}_i, \mathbf{x}_j) = k(\mathbf{x}_j, \mathbf{x}_i)
+$$
+从而，由该函数构成的核矩阵 $\mathbf{K} = [k(\mathbf{x}_i, \mathbf{x}_j)]_{i,j}$ 满足
+$$
+\mathbf{K}_{ij} = \mathbf{K}_{ji}
+$$
+因此，$\mathbf{K}$ 是对称矩阵
 
+
+
+对于任意向量 $\boldsymbol{\alpha} =  (\alpha_1, \alpha_2, \ldots, \alpha_m)^T \in \mathbb{R}^m$
+$$
+\boldsymbol{\alpha}^T \mathbf{K} \boldsymbol{\alpha} 
+&=& \sum_{i=1}^{m} \sum_{j=1}^{m} \alpha_i \alpha_j k(\mathbf{x}_i, \mathbf{x}_j) \\
+&=& \sum_{i=1}^{m} \sum_{j=1}^{m} \alpha_i \alpha_j \left( \frac{\mathbf{x}_i \cdot \mathbf{x}_j}{\|\mathbf{x}_i\| \|\mathbf{x}_j\|} \right) \\
+&=& \sum_{i=1}^{m} \sum_{j=1}^{m} \left( \alpha_i \frac{\mathbf{x}_i }{\|\mathbf{x}_i\|} \right) \cdot \left( \alpha_j \frac{\mathbf{x}_j }{\|\mathbf{x}_j\|}\right) \\
+&=& \left( \sum_{i=1}^{m} \alpha_i \frac{\mathbf{x}_i }{\|\mathbf{x}_i\|} \right) \cdot \left( \sum_{j=1}^{m} \alpha_j \frac{\mathbf{x}_j }{\|\mathbf{x}_j\|}\right) \\
+&=& \| \sum_{i=1}^{m} \alpha_i \frac{\mathbf{x}_i }{\|\mathbf{x}_i\|} \|^2 \ge 0
+$$
+得，$\mathbf{K}$ 是半正定矩阵
+
+综上，由该函数构成的核矩阵 $\mathbf{K} = [k(\mathbf{x}_i, \mathbf{x}_j)]_{i,j}$ 对称半正定
+
+
+
+取基函数映射 $\Phi(\mathbf{x})$ 为
+$$
+\Phi(\mathbf{x}) = \frac{\mathbf{x}}{\|\mathbf{x}\|}
+$$
 
 #### **4.3.2**
 
