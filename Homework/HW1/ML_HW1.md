@@ -914,7 +914,7 @@ $$
 
 因此，对偶问题为
 $$
-\max_{\alpha} \sum_{i=1}^m \alpha_i - \frac{1}{2\lambda} \sum_{i=1}^m \sum_{j=1}^m \alpha_i \alpha_j y_i y_j x_i^T x_j \\
+\max_{\alpha} \left( \sum_{i=1}^m \alpha_i - \frac{1}{2\lambda} \sum_{i=1}^m \sum_{j=1}^m \alpha_i \alpha_j y_i y_j x_i^T x_j \right)\\
 \text{s.t.} \quad \sum_{i=1}^{m} \alpha_i y_i = 0, \quad 0 \leq \alpha_i \leq \frac{1}{m}, \quad 1 \leq i \leq m
 $$
 
@@ -1007,7 +1007,28 @@ $$
 
 **<img src="./pic/4_3_2.png" style="zoom: 55%;" />**
 
-
+上一节的软间隔支持向量机（$p=1$）的对偶问题形式为
+$$
+\max_{\alpha} \left( \sum_{i=1}^m \alpha_i - \frac{1}{2\lambda} \sum_{i=1}^m \sum_{j=1}^m \alpha_i \alpha_j y_i y_j x_i^T x_j \right)\\
+\text{s.t.} \quad \sum_{i=1}^{m} \alpha_i y_i = 0, \quad 0 \leq \alpha_i \leq \frac{1}{m}, \quad 1 \leq i \leq m
+$$
+引入非线性映射 $\Phi$ 和其对应的核函数 $k(\cdot, \cdot)$，转换为
+$$
+\max_{\alpha} \left( \sum_{i=1}^m \alpha_i - \frac{1}{2\lambda} \sum_{i=1}^m \sum_{j=1}^m \alpha_i \alpha_j y_i y_j k(\mathbf{x}_i, \mathbf{x}_j) \right)\\
+\text{s.t.} \quad \sum_{i=1}^{m} \alpha_i y_i = 0, \quad 0 \leq \alpha_i \leq \frac{1}{m}, \quad 1 \leq i \leq m
+$$
+此时，最优 $w^*$ 满足
+$$
+w^* = \frac{1}{\lambda} \sum_{i=1}^m \alpha_i y_i \Phi(\mathbf{x}_i)
+$$
+对于任意测试样本 $\mathbf{x}_{\text{test}}$ ，其分类结果可以表示为
+$$
+f(\mathbf{x}_{\text{test}}) 
+&=& \text{sign}\left( w^{*T} \Phi(\mathbf{x}_\text{test}) + b \right) \\
+&=& \text{sign}\left( \left( \frac{1}{\lambda} \sum_{i=1}^m \alpha_i y_i \Phi(\mathbf{x}_i) \right)^T \Phi(\mathbf{x}_\text{test}) + b \right) \\
+&=& \text{sign}\left( \frac{1}{\lambda} \sum_{i=1}^{m} \alpha_i y_i \Phi(\mathbf{x}_i)^T \Phi(\mathbf{x}_\text{test}) + b \right) \\
+&=& \text{sign}\left( \frac{1}{\lambda} \sum_{i=1}^{m} \alpha_i y_i k(\mathbf{x}_i, \mathbf{x}_{\text{test}}) + b \right)
+$$
 
 ### **4.4 情绪检测**
 
