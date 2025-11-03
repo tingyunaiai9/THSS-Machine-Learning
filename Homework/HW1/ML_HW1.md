@@ -358,7 +358,7 @@ $$
 
 上述结果表格可视化结果如下
 
-![](pic/2_4_2_k_fold_cross_validation_3d_bar_chart.png)
+<img src="pic/2_4_2_k_fold_cross_validation_3d_bar_chart.png" style="zoom:50%;" />
 
 从以上结果中可以看出
 
@@ -657,11 +657,11 @@ def analytical_solution(X, y, lambda_reg):
 
 ## **3 Softmax 回归**
 
-**<img src="./pic/3_0.png" style="zoom:80%;" />**
+<img src="./pic/3_0.png" style="zoom:80%;" />
 
 ### **3.1** 梯度 $\frac{\partial \mathcal{L}}{\partial \mathbf{z}}$
 
-**<img src="./pic/3_1.png" style="zoom:80%;" />**
+<img src="./pic/3_1.png" style="zoom:80%;" />
 
 由
 $$
@@ -692,7 +692,7 @@ $$
 
 ### 3.2 梯度 $\frac{\partial \mathcal{L}}{\partial \mathbf{W}}, \frac{\partial \mathcal{L}}{\partial \mathbf{b}}$
 
-**<img src="./pic/3_2.png" style="zoom:80%;" />**
+<img src="./pic/3_2.png" style="zoom:80%;" />
 
 由
 $$
@@ -711,7 +711,7 @@ $$
 
 ### **3.3** 海森矩阵 $\mathbf{H}$
 
-**<img src="./pic/3_3.png" style="zoom:80%;" />**
+<img src="./pic/3_3.png" style="zoom:80%;" />
 
 由 3.1，有
 $$
@@ -737,7 +737,7 @@ $$
 
 ### **3.4** 海森矩阵 $\mathbf{H}$ 半正定性证明
 
-**<img src="./pic/3_4.png" style="zoom:80%;" />**
+<img src="./pic/3_4.png" style="zoom:80%;" />
 
 取任意向量 $\mathbf{x} \in R^K$
 $$
@@ -764,15 +764,15 @@ $$
 
 ## **4 支持向量机**
 
-**<img src="./pic/4_0.png" style="zoom:80%;" />**
+<img src="./pic/4_0.png" style="zoom:80%;" />
 
 ### **4.1 硬间隔支持向量机**
 
-**<img src="./pic/4_1_0.png" style="zoom:80%;" />**
+<img src="./pic/4_1_0.png" style="zoom:80%;" />
 
 #### **4.1.1** 最大间隔问题与优化问题的等价性
 
-**<img src="./pic/4_1_1.png" style="zoom:80%;" />**
+<img src="./pic/4_1_1.png" style="zoom:80%;" />
 
 对于最大间隔问题，希望最大化间隔 $2 \gamma$ ，其中 $\gamma$ 是分类超平面 $w^T x + b = 0$ 到最近样本点的距离
 
@@ -797,9 +797,9 @@ $$
 y_i\big(w^T x_i + b\big)\ge 1, \quad 1 \le i \le m
 $$
 
-#### **4.1.2**
+#### **4.1.2** 硬间隔 SVM 的 KKT 条件
 
-**<img src="./pic/4_1_2.png" style="zoom:80%;" />**
+<img src="./pic/4_1_2.png" style="zoom:80%;" />
 
 **原始可行性 Primal feasibility**
 $$
@@ -823,9 +823,9 @@ w=\sum_{i=1}^m \mu_i y_i x_i \\
 \sum_{i=1}^m \mu_i y_i=0
 $$
 
-#### **4.1.3**
+#### **4.1.3** 最优解 $w$
 
-**<img src="./pic/4_1_3.png" style="zoom:80%;" />**
+<img src="./pic/4_1_3.png" style="zoom:80%;" />
 
 由驻点条件，得
 $$
@@ -846,11 +846,11 @@ $$
 
 ### **4.2 软间隔支持向量机**
 
-**<img src="./pic/4_2_0.png" style="zoom:80%;" />**
+<img src="./pic/4_2_0.png" style="zoom:80%;" />
 
-#### **4.2.1**
+#### **4.2.1** 拉格朗日函数
 
-**<img src="./pic/4_2_1.png" style="zoom:80%;" />**
+<img src="./pic/4_2_1.png" style="zoom:80%;" />
 
 该优化问题的约束条件为
 $$
@@ -869,9 +869,9 @@ L(w,b,\alpha,\xi,\mu)
 - \sum_{i=1}^m \mu_i \xi_i
 $$
 
-#### **4.2.2**
+#### **4.2.2** 对偶形式
 
-**<img src="./pic/4_2_2.png" style="zoom:80%;" />**
+<img src="./pic/4_2_2.png" style="zoom:80%;" />
 
 $p=1$ 时，拉格朗日函数为
 $$
@@ -919,9 +919,9 @@ $$
 $$
 
 
-#### **4.2.3**
+#### **4.2.3** 次梯度下降
 
-**<img src="./pic/4_2_3.png" style="zoom:80%;" />**
+<img src="./pic/4_2_3.png" style="zoom:80%;" />
 
 对单样本损失函数
 $$
@@ -961,11 +961,11 @@ $$
 
 ### **4.3 核方法**
 
-**<img src="./pic/4_3_0.png" style="zoom:80%;" />**
+<img src="./pic/4_3_0.png" style="zoom:80%;" />
 
-#### **4.3.1**
+#### **4.3.1** 核矩阵半正定性证明
 
-**<img src="./pic/4_3_1.png" style="zoom:80%;" />**
+<img src="./pic/4_3_1.png" style="zoom:80%;" />
 
 根据函数 $k(\mathbf{x}_i, \mathbf{x}_j)$ 的定义
 $$
@@ -1003,9 +1003,9 @@ $$
 \Phi(\mathbf{x}) = \frac{\mathbf{x}}{\|\mathbf{x}\|}
 $$
 
-#### **4.3.2**
+#### **4.3.2** 对偶问题形式
 
-**<img src="./pic/4_3_2.png" style="zoom: 55%;" />**
+<img src="./pic/4_3_2.png" style="zoom: 55%;" />
 
 上一节的软间隔支持向量机（$p=1$）的对偶问题形式为
 $$
@@ -1032,35 +1032,115 @@ $$
 
 ### **4.4 情绪检测**
 
-**<img src="./pic/4_4_0.png" style="zoom:80%;" />**
+<img src="./pic/4_4_0.png" style="zoom:80%;" />
 
-#### **4.4.1**
+#### **4.4.1** 随机次梯度下降算法实现
 
-**<img src="./pic/4_4_1.png" style="zoom:80%;" />**
+<img src="./pic/4_4_1.png" style="zoom:80%;" />
 
+* 在 `svm/start_code.py` 中函数 `linear_svm_subgrad_descent` 中实现
 
+  ```python
+  def linear_svm_subgrad_descent(X, y, alpha=0.05, lambda_reg=0.0001, num_iter=60000, batch_size=1):
+      """
+      线性SVM的随机次梯度下降
+  
+      参数：
+          X - 特征向量，数组大小 (num_instances, num_features)
+          y - 标签向量，数组大小 (num_instances)
+          alpha - 浮点数。梯度下降步长，可自行调整为默认值以外的值或扩展为步长策略
+          lambda_reg - 正则化系数，可自行调整为默认值以外的值
+          num_iter - 要运行的迭代次数，可自行调整为默认值以外的值
+          batch_size - 批大小，可自行调整为默认值以外的值
+  
+      返回：
+          theta_hist - 参数向量的历史，大小的 2D numpy 数组 (num_iter+1, num_features)
+          loss hist - 小批量损失函数的历史，数组大小(num_iter)
+      """
+      num_instances, num_features = X.shape[0], X.shape[1]
+      theta_hist = np.zeros((num_iter + 1, num_features))  # Initialize theta_hist
+      theta_hist[0] = theta = np.zeros(num_features)  # Initialize theta
+      loss_hist = np.zeros(num_iter)  # Initialize loss_hist
+  
+      # TODO 4.4.1
+      for i in trange(num_iter):
+          # 随机选择批次
+          batch_indices = np.random.choice(num_instances, size=batch_size, replace=False)
+          X_batch = X[batch_indices]
+          y_batch = y[batch_indices]
+          
+          # 计算损失和次梯度
+          scores = X_batch.dot(theta)  # 预测分数
+          margins = y_batch * scores  # 间隔
+          
+          # SVM损失：max(0, 1 - y*theta^T*x) + lambda/2 * ||theta||^2
+          hinge_loss = np.maximum(0, 1 - margins)
+          loss = np.mean(hinge_loss) + lambda_reg * 0.5 * np.dot(theta, theta)
+          loss_hist[i] = loss
+          
+          # 计算次梯度
+          subgrad = lambda_reg * theta  # 正则化项的梯度
+          
+          # 对于每个样本，如果margin < 1，则添加 -y*x 到次梯度
+          for j in range(batch_size):
+              if margins[j] < 1:
+                  subgrad -= y_batch[j] * X_batch[j] / batch_size
+          
+          # 更新参数
+          theta = theta - alpha * subgrad
+          theta_hist[i + 1] = theta
+      
+      return theta_hist, loss_hist
+  ```
 
-#### **4.4.2**
+#### **4.4.2** 超参数调整
 
-**<img src="./pic/4_4_2.png" style="zoom:80%;" />**
+<img src="./pic/4_4_2.png" style="zoom:80%;" />
 
+取学习率 $\alpha \in \{0.01, 0.05\}$ ，正则化系数 $\lambda \in \{0.0001, 0.001\}$ ，批大小 $\text{Batch Size} \in \{32, 64\}$
 
+训练过程中的各数据，可视化结果如下
+
+<img src="pic/4_4_2_training_accuracy.png" style="zoom: 25%;" />
+
+<img src="pic/4_4_2_validation_accuracy.png" style="zoom:25%;" />
+
+<img src="pic/4_4_2_training_loss.png" style="zoom:25%;" />
+
+<img src="pic/4_4_2_final_accuracy_comparison.png" style="zoom:25%;" />
+
+在以上参数配置中，最优的参数配置为 $\alpha = 0.05, \quad \lambda = 0.0001, \quad \text{Batch Size} = 32$
+
+学习率 $\alpha$
+
+* 学习率 $\alpha = 0.05$ 时，相比于 $\alpha = 0.01$ 收敛速度更快，且达到了更高的最终验证准确率
+
+正则化参数 $\lambda$
+
+* $\lambda=0.0001$ 的配置获得了更高的验证准确率
+
+- $\lambda=0.001$ 可能造成了过度正则化，限制了模型的学习能力，导致最终性能下降约2-8个百分点
+
+批大小 $\text{Batch Size}$
+
+- 发现小批量更有优势 $\text{Batch Size} = 32$ 的配置在大多数情况下表现优于 $\text{Batch Size} = 64$ ，验证准确率更高且更稳定
+- 小批量的梯度噪声可能起到了隐式正则化作用，提高了模型的泛化能力
 
 #### **4.4.3**
 
-**<img src="./pic/4_4_3.png" style="zoom:80%;" />**
+<img src="./pic/4_4_3.png" style="zoom:80%;" />
 
 
 
 #### **4.4.4**
 
-**<img src="./pic/4_4_4.png" style="zoom:80%;" />**
+<img src="./pic/4_4_4.png" style="zoom:80%;" />
 
 
 
 #### **4.4.5**
 
-**<img src="./pic/4_4_5.png" style="zoom:80%;" />**
+<img src="./pic/4_4_5.png" style="zoom:80%;" />
 
 
 
