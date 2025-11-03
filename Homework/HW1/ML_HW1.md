@@ -923,9 +923,41 @@ $$
 
 **<img src="./pic/4_2_3.png" style="zoom:80%;" />**
 
-
-
-
+对单样本损失函数
+$$
+J_i(w,b) = \frac{\lambda}{2}\|w\|^2 + \max\{0, 1 - y_i(w^T x_i + b)\}
+$$
+当 $y_i(w^T x_i + b) < 1$ 时，可以表示为
+$$
+J_i(w,b) = \frac{\lambda}{2}\|w\|^2 + 1 - y_i(w^T x_i + b)
+$$
+此时，有
+$$
+\frac{\partial J_i}{\partial w} = \lambda w - y_i x_i \\
+\frac{\partial J_i}{\partial b} = - y_i
+$$
+当 $y_i(w^T x_i + b) \ge 1$ 时，可以表示为
+$$
+J_i(w,b) = \frac{\lambda}{2}\|w\|^2
+$$
+此时，有
+$$
+\frac{\partial J_i}{\partial w} = \lambda w \\
+\frac{\partial J_i}{\partial b} = 0
+$$
+综上，单样本损失函数 $J_i(w,b)$ 关于参数 $w$ 和 $b$ 的次梯度可分别表示为
+$$
+\frac{\partial J_i}{\partial w} &=& 
+\begin{cases}
+\lambda w - y_i x_i, & \text{若} \; y_i(w^T x_i + b) < 1 \\
+\lambda w, & \text{若} \; y_i(w^T x_i + b) \geq 1
+\end{cases} \\
+\frac{\partial J_i}{\partial b} &=& 
+\begin{cases}
+-y_i, & \text{若} \; y_i(w^T x_i + b) < 1 \\
+0, & \text{若} \; y_i(w^T x_i + b) \geq 1
+\end{cases}
+$$
 
 ### **4.3 核方法**
 
