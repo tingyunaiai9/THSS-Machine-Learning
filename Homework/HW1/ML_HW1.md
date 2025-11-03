@@ -864,15 +864,59 @@ $$
 得到拉格朗日函数
 $$
 L(w,b,\alpha,\xi,\mu)
-= \frac{\lambda}{2}\|w\|_2^2 + \frac{1}{m}\sum_{i=1}^n \xi_i^p
-+ \sum_{i=1}^n \alpha_i\big((1 - \xi_i) - y_i(w^T x_i + b)\big)
-- \sum_{i=1}^n \mu_i \xi_i
+= \frac{\lambda}{2}\|w\|_2^2 + \frac{1}{m}\sum_{i=1}^m \xi_i^p
++ \sum_{i=1}^m \alpha_i\big((1 - \xi_i) - y_i(w^T x_i + b)\big)
+- \sum_{i=1}^m \mu_i \xi_i
 $$
 
 #### **4.2.2**
 
 **<img src="./pic/4_2_2.png" style="zoom:80%;" />**
 
+$p=1$ 时，拉格朗日函数为
+$$
+L(w,b,\xi,\alpha,\mu)
+= \frac{\lambda}{2}\|w\|_2^2 + \frac{1}{m}\sum_{i=1}^m \xi_i
++ \sum_{i=1}^m \alpha_i\big((1 - \xi_i) - y_i(w^T x_i + b)\big)
+- \sum_{i=1}^m \mu_i \xi_i \\
+\alpha_i \ge 0,\quad \mu_i \ge 0,\quad i=1,\dots,m
+$$
+对偶目标为
+$$
+\Gamma(\alpha, \beta) = \inf_{w,b,\xi} L(w,b,\xi,\alpha,\beta)
+$$
+对 $w$ 求偏导，有
+$$
+\nabla_w L(w,b,\xi,\alpha,\mu)
+= \lambda w - \sum_{i=1}^m \alpha_i y_i x_i=0
+\quad \Rightarrow \quad
+w= \frac{1}{\lambda} \sum_{i=1}^m \alpha_i y_i x_i
+$$
+对 $b$ 求偏导，有
+$$
+\nabla_b L(w,b,\xi,\alpha,\mu)
+= -\sum_{i=1}^m \alpha_i y_i = 0
+\quad \Rightarrow \quad
+\sum_{i=1}^m \alpha_i y_i = 0
+$$
+对 $\xi_i$ 求偏导，有
+$$
+\nabla_{\xi_i} L(w,b,\xi,\alpha,\mu)
+= \frac{1}{m} - \alpha_i - \mu_i = 0
+\quad \Rightarrow \quad
+\alpha_i + \mu_i = \frac{1}{m}
+$$
+将以上式子带入拉格朗日函数表达式，有
+$$
+\Gamma(\alpha, \beta) = 
+\sum_{i=1}^m \alpha_i - \frac{1}{2\lambda} \sum_{i=1}^m \sum_{j=1}^m \alpha_i \alpha_j y_i y_j x_i^T x_j
+$$
+
+因此，对偶问题为
+$$
+\max_{\alpha} \sum_{i=1}^m \alpha_i - \frac{1}{2\lambda} \sum_{i=1}^m \sum_{j=1}^m \alpha_i \alpha_j y_i y_j x_i^T x_j \\
+\text{s.t.} \quad \sum_{i=1}^{m} \alpha_i y_i = 0, \quad 0 \leq \alpha_i \leq \frac{1}{m}, \quad 1 \leq i \leq m
+$$
 
 
 #### **4.2.3**
