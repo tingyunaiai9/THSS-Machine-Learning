@@ -1312,6 +1312,27 @@ num_iter = 60000
 
 <img src="./pic/4_4_4.png" style="zoom:80%;" />
 
+使用线性 SVM，超参数配置如下
+
+```python
+best_alpha = 0.05
+best_lambda = 0.0001
+best_batch_size = 16
+num_iter = 60000
+```
+
+得到训练结果
+
+* 准确率 (Accuracy)：0.8655
+
+* F1 值 (F1-Score)：0.8685
+
+* 混淆矩阵 (Confusion Matrix)
+
+    | 实际 \ 预测 | Joy  | Sadness |
+    | ----------- | ---- | ------- |
+    | Joy         | 614  | 93      |
+    | Sadness     | 83   | 583     |
 
 
 #### **4.4.5**
