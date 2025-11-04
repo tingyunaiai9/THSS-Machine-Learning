@@ -1335,10 +1335,144 @@ num_iter = 60000
     | Sadness     | 83   | 583     |
 
 
-#### **4.4.5**
+#### **4.4.5** 逻辑斯特回归
 
 <img src="./pic/4_4_5.png" style="zoom:80%;" />
 
+目标函数
+$$
+J(\theta) = \frac{1}{m} \sum_{i=1}^{m} \log(1 + e^{-y_i \theta^T x_i}) + \frac{\lambda}{2} \|\theta\|^2
+$$
+梯度
+$$
+\frac{\partial J}{\partial \theta} = \frac{1}{m} \sum_{i=1}^{m} -y_i x_i \sigma(-y_i \theta^T x_i) + \lambda \theta
+$$
+其中 $\sigma(z) = \frac{1}{1+e^{-z}}$ 是 sigmoid 函数
 
+在 `svm/start_code.py` 中函数 `logistic_regression_gradient_descent` 中实现
+
+```python
+def logistic_regression_gradient_descent(X, y, alpha, lambda_reg, num_iter, batch_size):
+    """
+    逻辑斯特回归的随机梯度下降
+
+    参数：
+        X - 特征向量，数组大小 (num_instances, num_features)
+        y - 标签向量，数组大小 (num_instances)
+        alpha - 浮点数。梯度下降步长，可自行调整为默认值以外的值或扩展为步长策略
+        lambda_reg - 正则化系数，可自行调整为默认值以外的值
+        num_iter - 要运行的迭代次数，可自行调整为默认值以外的值
+        batch_size - 批大小，可自行调整为默认值以外的值
+    返回：
+        theta_hist - 参数向量的历史，大小的 2D numpy 数组 (num_iter+1, num_features)
+        loss hist - 小批量损失函数的历史，数组大小(num_iter)
+    """
+    num_instances, num_features = X.shape[0], X.shape[1]
+    theta_hist = np.zeros((num_iter + 1, num_features))  # Initialize theta_hist
+    theta_hist[0] = theta = np.zeros(num_features)  # Initialize theta
+    loss_hist = np.zeros(num_iter)  # Initialize loss_hist
+
+    # TODO 4.4.5
+    for i in trange(num_iter):
+        # 随机选择批次
+        batch_indices = np.random.choice(num_instances, size=batch_size, replace=False)
+        X_batch = X[batch_indices]
+        y_batch = y[batch_indices]
+        
+        # 计算预测分数
+        scores = X_batch.dot(theta)  # theta^T * x_i for each sample
+        
+        # 计算逻辑回归损失
+        # 使用数值稳定的方式计算 log(1 + exp(-y * theta^T * x))
+        # 对于每个样本 i: log(1 + exp(-y_i * scores_i))
+        margins = y_batch * scores  # y_i * theta^T * x_i
+        
+        # 数值稳定的损失计算：log(1 + exp(-margins))
+        # 当 margins 很大时，exp(-margins) 接近0，log(1 + exp(-margins)) ≈ 0
+        # 当 margins 很小时，使用 log(1 + exp(-margins)) = -margins + log(1 + exp(margins))
+        loss_per_sample = np.zeros(batch_size)
+        for j in range(batch_size):
+            if margins[j] > 0:
+                loss_per_sample[j] = np.log(1 + np.exp(-margins[j]))
+            else:
+                loss_per_sample[j] = -margins[j] + np.log(1 + np.exp(margins[j]))
+        
+        # 总损失：平均逻辑损失 + L2正则化
+        logistic_loss = np.mean(loss_per_sample)
+        regularization_loss = lambda_reg * 0.5 * np.dot(theta, theta)
+        total_loss = logistic_loss + regularization_loss
+        loss_hist[i] = total_loss
+        
+        # 计算梯度
+        # 对于逻辑回归，梯度为：-y_i * x_i * sigmoid(-y_i * theta^T * x_i)
+        # sigmoid(-z) = 1 / (1 + exp(z))
+        
+        # 计算 sigmoid(-y_i * theta^T * x_i) for each sample
+        sigmoid_values = np.zeros(batch_size)
+        for j in range(batch_size):
+            # sigmoid(-margins[j]) = 1 / (1 + exp(margins[j]))
+            if margins[j] > 0:
+                sigmoid_values[j] = np.exp(-margins[j]) / (1 + np.exp(-margins[j]))
+            else:
+                sigmoid_values[j] = 1 / (1 + np.exp(margins[j]))
+        
+        # 计算梯度：1/batch_size * sum(-y_i * x_i * sigmoid(-y_i * theta^T * x_i)) + lambda * theta
+        gradient = lambda_reg * theta  # 正则化项的梯度
+        
+        for j in range(batch_size):
+            gradient -= y_batch[j] * X_batch[j] * sigmoid_values[j] / batch_size
+        
+        # 更新参数
+        theta = theta - alpha * gradient
+        theta_hist[i + 1] = theta
+    
+    return theta_hist, loss_hist
+```
+
+取如下超参数
+
+```python
+alphas = [0.05, 0.1]
+lambdas = [0.0001, 0.001]
+batch_sizes = [16, 32, 64]
+num_iter = 60000
+```
+
+得到训练结果，如下
+
+| Method | $\alpha$ | $\lambda$ | Batch | Val_Acc | Final_Loss |
+|--------|-------|--------|-------|---------|------------|
+| Linear SVM | 0.05 | 0.0001 | 16 | 0.8641 | 0.235999 |
+| Logistic Reg | 0.05 | 0.0001 | 16 | 0.8438 | 0.433608 |
+| Linear SVM | 0.05 | 0.0001 | 32 | 0.8641 | 0.261416 |
+| Logistic Reg | 0.05 | 0.0001 | 32 | 0.8482 | 0.428069 |
+| Linear SVM | 0.05 | 0.0001 | 64 | 0.8662 | 0.154967 |
+| Logistic Reg | 0.05 | 0.0001 | 64 | 0.8460 | 0.415083 |
+| Linear SVM | 0.05 | 0.001 | 16 | 0.8460 | 0.507945 |
+| Logistic Reg | 0.05 | 0.001 | 16 | 0.8388 | 0.587502 |
+| Linear SVM | 0.05 | 0.001 | 32 | 0.8496 | 0.649303 |
+| Logistic Reg | 0.05 | 0.001 | 32 | 0.8380 | 0.622054 |
+| Linear SVM | 0.05 | 0.001 | 64 | 0.8496 | 0.589780 |
+| Logistic Reg | 0.05 | 0.001 | 64 | 0.8366 | 0.602855 |
+| Linear SVM | 0.1 | 0.0001 | 16 | 0.8633 | 0.094936 |
+| Logistic Reg | 0.1 | 0.0001 | 16 | 0.8583 | 0.291074 |
+| Linear SVM | 0.1 | 0.0001 | 32 | 0.8612 | 0.130239 |
+| Logistic Reg | 0.1 | 0.0001 | 32 | 0.8568 | 0.378546 |
+| Linear SVM | 0.1 | 0.0001 | 64 | 0.8633 | 0.110384 |
+| Logistic Reg | 0.1 | 0.0001 | 64 | 0.8583 | 0.396545 |
+| Linear SVM | 0.1 | 0.001 | 16 | 0.8532 | 0.514520 |
+| Logistic Reg | 0.1 | 0.001 | 16 | 0.8380 | 0.564450 |
+| Linear SVM | 0.1 | 0.001 | 32 | 0.8489 | 0.491532 |
+| Logistic Reg | 0.1 | 0.001 | 32 | 0.8388 | 0.566088 |
+| Linear SVM | 0.1 | 0.001 | 64 | 0.8460 | 0.583580 |
+| Logistic Reg | 0.1 | 0.001 | 64 | 0.8395 | 0.601358 |
+
+从以上结果中，可以看出，对于当前任务，Linear SVM 的最终验证集准确率平均比 Logistic Regression 高出约 2-3 个百分点
+
+对于当前任务的TF-IDF特征维度，其维度是22801维，是一种高维稀疏的特征；而 Linear SVM 在高维空间中线性分离效果较好
+
+对于损失函数来说，Hinge Loss (SVM)  对于明确分类边界的任务更有效，Cross-entropy Loss (LR) 提供概率输出，但在此二分类任务中优势不明显
 
 ## **5 声明**
+
+* 使用了 Gemini 辅助理解相关概念，使用了 Copilot 辅助代码的编写

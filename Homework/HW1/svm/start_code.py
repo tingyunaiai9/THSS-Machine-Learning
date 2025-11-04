@@ -171,7 +171,61 @@ def logistic_regression_gradient_descent(X, y, alpha, lambda_reg, num_iter, batc
     theta_hist[0] = theta = np.zeros(num_features)  # Initialize theta
     loss_hist = np.zeros(num_iter)  # Initialize loss_hist
 
-    # TODO 4.5.5
+    # TODO 4.4.5
+    for i in trange(num_iter):
+        # 随机选择批次
+        batch_indices = np.random.choice(num_instances, size=batch_size, replace=False)
+        X_batch = X[batch_indices]
+        y_batch = y[batch_indices]
+        
+        # 计算预测分数
+        scores = X_batch.dot(theta)  # theta^T * x_i for each sample
+        
+        # 计算逻辑回归损失
+        # 使用数值稳定的方式计算 log(1 + exp(-y * theta^T * x))
+        # 对于每个样本 i: log(1 + exp(-y_i * scores_i))
+        margins = y_batch * scores  # y_i * theta^T * x_i
+        
+        # 数值稳定的损失计算：log(1 + exp(-margins))
+        # 当 margins 很大时，exp(-margins) 接近0，log(1 + exp(-margins)) ≈ 0
+        # 当 margins 很小时，使用 log(1 + exp(-margins)) = -margins + log(1 + exp(margins))
+        loss_per_sample = np.zeros(batch_size)
+        for j in range(batch_size):
+            if margins[j] > 0:
+                loss_per_sample[j] = np.log(1 + np.exp(-margins[j]))
+            else:
+                loss_per_sample[j] = -margins[j] + np.log(1 + np.exp(margins[j]))
+        
+        # 总损失：平均逻辑损失 + L2正则化
+        logistic_loss = np.mean(loss_per_sample)
+        regularization_loss = lambda_reg * 0.5 * np.dot(theta, theta)
+        total_loss = logistic_loss + regularization_loss
+        loss_hist[i] = total_loss
+        
+        # 计算梯度
+        # 对于逻辑回归，梯度为：-y_i * x_i * sigmoid(-y_i * theta^T * x_i)
+        # sigmoid(-z) = 1 / (1 + exp(z))
+        
+        # 计算 sigmoid(-y_i * theta^T * x_i) for each sample
+        sigmoid_values = np.zeros(batch_size)
+        for j in range(batch_size):
+            # sigmoid(-margins[j]) = 1 / (1 + exp(margins[j]))
+            if margins[j] > 0:
+                sigmoid_values[j] = np.exp(-margins[j]) / (1 + np.exp(-margins[j]))
+            else:
+                sigmoid_values[j] = 1 / (1 + np.exp(margins[j]))
+        
+        # 计算梯度：1/batch_size * sum(-y_i * x_i * sigmoid(-y_i * theta^T * x_i)) + lambda * theta
+        gradient = lambda_reg * theta  # 正则化项的梯度
+        
+        for j in range(batch_size):
+            gradient -= y_batch[j] * X_batch[j] * sigmoid_values[j] / batch_size
+        
+        # 更新参数
+        theta = theta - alpha * gradient
+        theta_hist[i + 1] = theta
+    
+    return theta_hist, loss_hist
 
 
 def main():
@@ -185,83 +239,86 @@ def main():
     X_train_vect = np.hstack((X_train_vect, np.ones((X_train_vect.shape[0], 1))))  # 增加偏置项
     X_val_vect = np.hstack((X_val_vect, np.ones((X_val_vect.shape[0], 1))))  # 增加偏置项
 
-    # 使用最佳配置训练Linear SVM
-    print("\n" + "="*60)
-    print("训练 Linear SVM 模型 (最佳配置)")
-    print("="*60)
-    print("超参数配置: α=0.05, λ=0.0001, batch_size=16")
-    
-    # 最佳超参数
-    best_alpha = 0.05
-    best_lambda = 0.0001
-    best_batch_size = 16
+    # 网格搜索参数
+    alphas = [0.05, 0.1]
+    lambdas = [0.0001, 0.001]
+    batch_sizes = [16, 32, 64]
     num_iter = 60000
     
-    # 训练模型
-    print("开始训练...")
-    theta_hist, loss_hist = linear_svm_subgrad_descent(
-        X_train_vect, y_train,
-        alpha=best_alpha,
-        lambda_reg=best_lambda,
-        num_iter=num_iter,
-        batch_size=best_batch_size
-    )
+    # 创建结果文件
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    results_file = f"comparison_results_{timestamp}.txt"
     
-    # 获取最终模型参数
-    final_theta = theta_hist[-1]
+    print("\n" + "="*80)
+    print("网格搜索: Linear SVM vs Logistic Regression")
+    print("="*80)
+    print(f"参数组合: {len(alphas)} α × {len(lambdas)} λ × {len(batch_sizes)} batch = {len(alphas) * len(lambdas) * len(batch_sizes)} 组合")
+    print(f"每组合训练2个模型 (SVM + LR)，共 {len(alphas) * len(lambdas) * len(batch_sizes) * 2} 个模型")
     
-    # 在验证集上进行预测
-    val_scores = X_val_vect.dot(final_theta)
-    val_predictions = np.sign(val_scores)
-    val_predictions[val_predictions == 0] = 1  # 处理得分为0的情况
+    # 初始化结果文件
+    with open(results_file, 'w', encoding='utf-8') as f:
+        f.write("Linear SVM vs Logistic Regression Comparison\n")
+        f.write("="*80 + "\n")
+        f.write(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write(f"Dataset: Joy vs Sadness, Train: {len(X_train)}, Val: {len(X_val)}\n")
+        f.write(f"Iterations: {num_iter}\n\n")
+        f.write(f"{'Method':<15} {'Alpha':<8} {'Lambda':<10} {'Batch':<8} {'Val_Acc':<10} {'Final_Loss':<12}\n")
+        f.write("-"*80 + "\n")
     
-    # 计算性能指标
-    print("\n" + "="*60)
-    print("模型在验证集上的分类表现")
-    print("="*60)
+    experiment_count = 0
+    total_experiments = len(alphas) * len(lambdas) * len(batch_sizes) * 2
     
-    # 1. 准确率 (Accuracy)
-    accuracy = np.mean(val_predictions == y_val)
-    print(f"准确率 (Accuracy): {accuracy:.4f} ({accuracy*100:.2f}%)")
+    # 网格搜索
+    for alpha in alphas:
+        for lambda_reg in lambdas:
+            for batch_size in batch_sizes:
+                
+                # 训练 Linear SVM
+                experiment_count += 1
+                print(f"\n[{experiment_count}/{total_experiments}] Linear SVM: α={alpha}, λ={lambda_reg}, batch={batch_size}")
+                
+                svm_theta_hist, svm_loss_hist = linear_svm_subgrad_descent(
+                    X_train_vect, y_train, alpha=alpha, lambda_reg=lambda_reg, 
+                    num_iter=num_iter, batch_size=batch_size
+                )
+                
+                # SVM预测
+                svm_val_scores = X_val_vect.dot(svm_theta_hist[-1])
+                svm_val_preds = np.sign(svm_val_scores)
+                svm_val_preds[svm_val_preds == 0] = 1
+                svm_accuracy = np.mean(svm_val_preds == y_val)
+                
+                print(f"SVM 验证准确率: {svm_accuracy:.4f}, 最终损失: {svm_loss_hist[-1]:.6f}")
+                
+                # 记录SVM结果
+                with open(results_file, 'a', encoding='utf-8') as f:
+                    f.write(f"{'Linear SVM':<15} {alpha:<8} {lambda_reg:<10} {batch_size:<8} {svm_accuracy:<10.4f} {svm_loss_hist[-1]:<12.6f}\n")
+                
+                # 训练 Logistic Regression
+                experiment_count += 1
+                print(f"[{experiment_count}/{total_experiments}] Logistic Reg: α={alpha}, λ={lambda_reg}, batch={batch_size}")
+                
+                lr_theta_hist, lr_loss_hist = logistic_regression_gradient_descent(
+                    X_train_vect, y_train, alpha=alpha, lambda_reg=lambda_reg,
+                    num_iter=num_iter, batch_size=batch_size
+                )
+                
+                # LR预测
+                lr_val_scores = X_val_vect.dot(lr_theta_hist[-1])
+                lr_val_probs = 1 / (1 + np.exp(-lr_val_scores))
+                lr_val_preds = np.where(lr_val_probs > 0.5, 1, -1)
+                lr_accuracy = np.mean(lr_val_preds == y_val)
+                
+                print(f"LR  验证准确率: {lr_accuracy:.4f}, 最终损失: {lr_loss_hist[-1]:.6f}")
+                
+                # 记录LR结果
+                with open(results_file, 'a', encoding='utf-8') as f:
+                    f.write(f"{'Logistic Reg':<15} {alpha:<8} {lambda_reg:<10} {batch_size:<8} {lr_accuracy:<10.4f} {lr_loss_hist[-1]:<12.6f}\n")
     
-    # 2. 计算混淆矩阵
-    # 将标签转换为0,1便于计算 (1->1, -1->0)
-    y_val_binary = (y_val + 1) // 2  # joy: 1->1, sadness: -1->0
-    pred_binary = (val_predictions + 1) // 2  # joy: 1->1, sadness: -1->0
-    
-    # 混淆矩阵计算
-    tp = np.sum((y_val_binary == 1) & (pred_binary == 1))  # True Positive (正确预测为joy)
-    tn = np.sum((y_val_binary == 0) & (pred_binary == 0))  # True Negative (正确预测为sadness)
-    fp = np.sum((y_val_binary == 0) & (pred_binary == 1))  # False Positive (错误预测为joy)
-    fn = np.sum((y_val_binary == 1) & (pred_binary == 0))  # False Negative (错误预测为sadness)
-    
-    print("\n混淆矩阵 (Confusion Matrix):")
-    print("               预测")
-    print("实际    Joy    Sadness")
-    print(f"Joy     {tp:<6} {fn:<6}")
-    print(f"Sadness {fp:<6} {tn:<6}")
-    
-    # 3. 计算精确率、召回率和F1值
-    precision = tp / (tp + fp) if (tp + fp) > 0 else 0
-    recall = tp / (tp + fn) if (tp + fn) > 0 else 0
-    f1_score = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0
-    
-    print("\n详细性能指标:")
-    print(f"精确率 (Precision): {precision:.4f}")
-    print(f"召回率 (Recall): {recall:.4f}")
-    print(f"F1 值 (F1-Score): {f1_score:.4f}")
-    
-    # 4. 额外信息
-    print("\n额外信息:")
-    print(f"总样本数: {len(y_val)}")
-    print(f"Joy 样本数: {np.sum(y_val == 1)}")
-    print(f"Sadness 样本数: {np.sum(y_val == -1)}")
-    print(f"最终训练损失: {loss_hist[-1]:.6f}")
-    
-    print("="*60)
-
-    # 逻辑斯特回归的随机梯度下降训练
-    # TODO
+    print("\n" + "="*80)
+    print("网格搜索完成!")
+    print(f"结果已保存到: {results_file}")
+    print("="*80)
 
 
 if __name__ == '__main__':
