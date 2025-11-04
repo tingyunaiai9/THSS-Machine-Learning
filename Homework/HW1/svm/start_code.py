@@ -108,7 +108,47 @@ def kernel_svm_subgrad_descent(X, y, alpha=0.05, lambda_reg=0.0001, num_iter=600
     theta_hist[0] = theta = np.zeros(num_instances)  # Initialize theta
     loss_hist = np.zeros(num_iter)  # Initialize loss_hist
 
-    # TODO 4.5.3
+    # TODO 4.4.3
+    # 预计算核矩阵 K，使用线性核 K(x_i, x_j) = x_i^T * x_j
+    K = X.dot(X.T)  # 核矩阵，大小 (num_instances, num_instances)
+    
+    for i in trange(num_iter):
+        # 随机选择批次
+        batch_indices = np.random.choice(num_instances, size=batch_size, replace=False)
+        y_batch = y[batch_indices]
+        
+        # 计算预测分数：对于批次中的每个样本 j，分数为 sum_i(theta_i * K(x_i, x_j))
+        scores = np.zeros(batch_size)
+        for j, batch_idx in enumerate(batch_indices):
+            scores[j] = np.sum(theta * K[:, batch_idx])
+        
+        # 计算间隔
+        margins = y_batch * scores
+        
+        # 计算 Hinge 损失
+        hinge_loss = np.maximum(0, 1 - margins)
+        
+        # 计算总损失：平均 Hinge 损失 + 正则化项
+        # 对于核SVM，正则化项是 lambda/2 * theta^T * K * theta
+        regularization_loss = lambda_reg * 0.5 * theta.dot(K.dot(theta))
+        loss = np.mean(hinge_loss) + regularization_loss
+        loss_hist[i] = loss
+        
+        # 计算次梯度
+        # 正则化项的梯度：lambda * K * theta
+        subgrad = lambda_reg * K.dot(theta)
+        
+        # 对于每个批次样本，如果 margin < 1，则添加相应的次梯度
+        for j, batch_idx in enumerate(batch_indices):
+            if margins[j] < 1:
+                # 对于核SVM，次梯度中每个 theta_k 的贡献是 -y_j * K(x_k, x_j) / batch_size
+                subgrad -= y_batch[j] * K[:, batch_idx] / batch_size
+        
+        # 更新参数
+        theta = theta - alpha * subgrad
+        theta_hist[i + 1] = theta
+    
+    return theta_hist, loss_hist
 
 
 def logistic_regression_gradient_descent(X, y, alpha, lambda_reg, num_iter, batch_size):
@@ -139,249 +179,182 @@ def main():
     X_train, y_train = load_text_dataset("data_train.csv", "joy", "sadness")
     X_val, y_val = load_text_dataset("data_val.csv")
     print("Training Set Size: {} Validation Set Size: {}".format(len(X_train), len(X_val)))
-    print("Training Set Text:", X_train, sep='\n')
 
     # 将训练集和验证集中的文本转成向量表示
     X_train_vect, X_val_vect = vectorize(X_train, X_val)
     X_train_vect = np.hstack((X_train_vect, np.ones((X_train_vect.shape[0], 1))))  # 增加偏置项
     X_val_vect = np.hstack((X_val_vect, np.ones((X_val_vect.shape[0], 1))))  # 增加偏置项
 
-    # SVM的随机次梯度下降训练
-    # TODO 4.4.2
-    print("\nStarting SVM Training with Accuracy Tracking...")
-
-    # 创建输出目录
-    output_dir = "svm_results"
-    if not os.path.exists(output_dir):
-        os.makedirs(output_dir)
+    # 网格搜索参数
+    alphas = [0.01, 0.05, 0.1]
+    lambdas = [0.0001, 0.001, 0.01]
+    batch_sizes = [4, 8, 16, 32, 64]
+    num_iter = 60000  # 固定迭代次数
     
-    # 时间戳
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    print("Starting Grid Search...")
+    print(f"Alpha values: {alphas}")
+    print(f"Lambda values: {lambdas}")
+    print(f"Batch sizes: {batch_sizes}")
+    print(f"Iterations: {num_iter}")
+    print("="*80)
     
-    # 定义SVM超参数 - 方便调整和保存
-    svm_hyperparams = {
-        'alpha': 0.05,           # 学习率
-        'lambda_reg': 0.001,    # 正则化系数
-        'num_iter': 60000,       # 迭代次数
-        'batch_size': 64,        # 批大小
-        'positive_class': 'joy', # 正类标签
-        'negative_class': 'sadness' # 负类标签
-    }
+    # 存储结果
+    results = []
     
-    # 训练过程中的评估间隔（每多少次迭代评估一次）
-    eval_interval = 1000  # 可调整
+    # 网格搜索
+    total_experiments = len(alphas) * len(lambdas) * len(batch_sizes) * 2  # 2种SVM
+    current_experiment = 0
     
-    print(f"Training with evaluation every {eval_interval} iterations...")
-    
-    # 修改SVM训练函数以支持训练过程中的准确率计算
-    def linear_svm_with_accuracy_tracking(X_train, y_train, X_val, y_val, alpha=0.05, lambda_reg=0.0001, 
-                                        num_iter=60000, batch_size=1, eval_interval=1000):
-        """
-        带准确率跟踪的线性SVM训练
-        """
-        num_instances, num_features = X_train.shape[0], X_train.shape[1]
-        theta_hist = np.zeros((num_iter + 1, num_features))
-        theta_hist[0] = theta = np.zeros(num_features)
-        loss_hist = np.zeros(num_iter)
-        
-        # 存储准确率历史
-        train_acc_hist = []
-        val_acc_hist = []
-        eval_iterations = []
-        
-        def calculate_accuracy(X, y, theta):
-            """计算准确率"""
-            scores = X.dot(theta)
-            predictions = np.sign(scores)
-            predictions[predictions == 0] = 1  # 处理边界情况
-            accuracy = np.mean(predictions == y)
-            return accuracy
-        
-        # 初始准确率
-        train_acc = calculate_accuracy(X_train, y_train, theta)
-        val_acc = calculate_accuracy(X_val, y_val, theta)
-        train_acc_hist.append(train_acc)
-        val_acc_hist.append(val_acc)
-        eval_iterations.append(0)
-        
-        print(f"Initial - Train Acc: {train_acc:.4f}, Val Acc: {val_acc:.4f}")
-        
-        for i in trange(num_iter):
-            # 随机选择批次
-            batch_indices = np.random.choice(num_instances, size=batch_size, replace=False)
-            X_batch = X_train[batch_indices]
-            y_batch = y_train[batch_indices]
-            
-            # 计算损失和次梯度
-            scores = X_batch.dot(theta)
-            margins = y_batch * scores
-            
-            # SVM损失
-            hinge_loss = np.maximum(0, 1 - margins)
-            loss = np.mean(hinge_loss) + lambda_reg * 0.5 * np.dot(theta, theta)
-            loss_hist[i] = loss
-            
-            # 计算次梯度
-            subgrad = lambda_reg * theta
-            
-            for j in range(batch_size):
-                if margins[j] < 1:
-                    subgrad -= y_batch[j] * X_batch[j] / batch_size
-            
-            # 更新参数
-            theta = theta - alpha * subgrad
-            theta_hist[i + 1] = theta
-            
-            # 定期评估准确率
-            if (i + 1) % eval_interval == 0:
-                train_acc = calculate_accuracy(X_train, y_train, theta)
-                val_acc = calculate_accuracy(X_val, y_val, theta)
-                train_acc_hist.append(train_acc)
-                val_acc_hist.append(val_acc)
-                eval_iterations.append(i + 1)
+    for alpha in alphas:
+        for lambda_reg in lambdas:
+            for batch_size in batch_sizes:
+                current_experiment += 1
                 
-                print(f"Iter {i+1:6d} - Train Acc: {train_acc:.4f}, Val Acc: {val_acc:.4f}, Loss: {loss:.6f}")
+                print(f"\nExperiment {current_experiment}/{total_experiments//2} (Linear SVM)")
+                print(f"Hyperparameters: α={alpha}, λ={lambda_reg}, batch={batch_size}")
+                print("-" * 50)
+                
+                # 训练线性SVM
+                print("Training Linear SVM...")
+                linear_theta_hist, linear_loss_hist = linear_svm_subgrad_descent(
+                    X_train_vect, y_train,
+                    alpha=alpha,
+                    lambda_reg=lambda_reg,
+                    num_iter=num_iter,
+                    batch_size=batch_size
+                )
+                
+                # 线性SVM预测
+                linear_final_theta = linear_theta_hist[-1]
+                linear_val_scores = X_val_vect.dot(linear_final_theta)
+                linear_val_predictions = np.sign(linear_val_scores)
+                linear_val_predictions[linear_val_predictions == 0] = 1
+                
+                linear_val_acc = np.mean(linear_val_predictions == y_val)
+                
+                print(f"Linear SVM Validation Accuracy: {linear_val_acc:.4f}")
+                
+                # 存储线性SVM结果
+                results.append({
+                    'method': 'Linear SVM',
+                    'alpha': alpha,
+                    'lambda_reg': lambda_reg,
+                    'batch_size': batch_size,
+                    'val_accuracy': linear_val_acc,
+                    'final_loss': linear_loss_hist[-1]
+                })
+                
+                # 训练核SVM
+                current_experiment += 1
+                print(f"\nExperiment {current_experiment}/{total_experiments//2} (Kernel SVM)")
+                print(f"Hyperparameters: α={alpha}, λ={lambda_reg}, batch={batch_size}")
+                print("-" * 50)
+                
+                print("Training Kernel SVM...")
+                kernel_theta_hist, kernel_loss_hist = kernel_svm_subgrad_descent(
+                    X_train_vect, y_train,
+                    alpha=alpha,
+                    lambda_reg=lambda_reg,
+                    num_iter=num_iter,
+                    batch_size=batch_size
+                )
+                
+                # 核SVM预测函数
+                def kernel_svm_predict(X_test, X_train, theta):
+                    """使用训练好的核SVM模型进行预测"""
+                    K_test = X_test.dot(X_train.T)
+                    scores = K_test.dot(theta)
+                    predictions = np.sign(scores)
+                    predictions[predictions == 0] = 1
+                    return predictions, scores
+                
+                # 核SVM预测
+                kernel_final_theta = kernel_theta_hist[-1]
+                kernel_val_predictions, kernel_val_scores = kernel_svm_predict(X_val_vect, X_train_vect, kernel_final_theta)
+                
+                kernel_val_acc = np.mean(kernel_val_predictions == y_val)
+                
+                print(f"Kernel SVM Validation Accuracy: {kernel_val_acc:.4f}")
+                
+                # 存储核SVM结果
+                results.append({
+                    'method': 'Kernel SVM',
+                    'alpha': alpha,
+                    'lambda_reg': lambda_reg,
+                    'batch_size': batch_size,
+                    'val_accuracy': kernel_val_acc,
+                    'final_loss': kernel_loss_hist[-1]
+                })
+    
+    # 保存结果到文件
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    results_file = f"grid_search_results_{timestamp}.txt"
+    
+    with open(results_file, 'w', encoding='utf-8') as f:
+        f.write("SVM Grid Search Results\n")
+        f.write("="*80 + "\n")
+        f.write(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write("Dataset: Joy vs Sadness emotion classification\n")
+        f.write(f"Training Size: {len(X_train)}, Validation Size: {len(X_val)}\n")
+        f.write(f"Feature Dimension: {X_train_vect.shape[1]}\n")
+        f.write(f"Iterations: {num_iter}\n\n")
         
-        return theta_hist, loss_hist, train_acc_hist, val_acc_hist, eval_iterations
-    
-    # 训练SVM并跟踪准确率
-    theta_hist, loss_hist, train_acc_hist, val_acc_hist, eval_iterations = linear_svm_with_accuracy_tracking(
-        X_train_vect, y_train, X_val_vect, y_val,
-        alpha=svm_hyperparams['alpha'], 
-        lambda_reg=svm_hyperparams['lambda_reg'], 
-        num_iter=svm_hyperparams['num_iter'], 
-        batch_size=svm_hyperparams['batch_size'],
-        eval_interval=eval_interval
-    )
-    
-    print(f"SVM training completed.")
-    
-    # 保存准确率历史
-    accuracy_file = os.path.join(output_dir, f"svm_accuracy_history_{timestamp}.csv")
-    with open(accuracy_file, 'w') as f:
-        f.write("iteration,train_accuracy,val_accuracy\n")
-        for i, (iter_num, train_acc, val_acc) in enumerate(zip(eval_iterations, train_acc_hist, val_acc_hist)):
-            f.write(f"{iter_num},{train_acc:.6f},{val_acc:.6f}\n")
-    
-    print(f"Accuracy history saved to {accuracy_file}")
-    
-    # 保存损失历史
-    loss_file = os.path.join(output_dir, f"svm_loss_history_{timestamp}.csv")
-    with open(loss_file, 'w') as f:
-        f.write("iteration,loss\n")
-        for i, loss in enumerate(loss_hist):
-            f.write(f"{i},{loss:.6f}\n")
-    
-    print(f"Loss history saved to {loss_file}")
-    
-    # 获取最终模型参数
-    final_theta = theta_hist[-1]
-
-    # 计算SVM模型在验证集上的准确率，F1-Score以及混淆矩阵
-    # TODO
-    print("\nFinal Evaluation...")
-    
-    # 最终预测
-    train_scores = X_train_vect.dot(final_theta)
-    train_predictions = np.sign(train_scores)
-    train_predictions[train_predictions == 0] = 1
-    
-    val_scores = X_val_vect.dot(final_theta)
-    val_predictions = np.sign(val_scores)
-    val_predictions[val_predictions == 0] = 1
-    
-    # 计算最终准确率
-    final_train_acc = np.mean(train_predictions == y_train)
-    final_val_acc = np.mean(val_predictions == y_val)
-    
-    print(f"Final Train Accuracy: {final_train_acc:.4f}")
-    print(f"Final Validation Accuracy: {final_val_acc:.4f}")
-    
-    # 保存训练结果摘要
-    summary_file = os.path.join(output_dir, f"svm_training_summary_{timestamp}.txt")
-    with open(summary_file, 'w', encoding='utf-8') as f:
-        f.write("SVM Training Summary\n")
-        f.write("="*50 + "\n")
-        f.write(f"Experiment ID: {timestamp}\n")
-        f.write(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
+        f.write("Grid Search Parameters:\n")
+        f.write(f"Alpha: {alphas}\n")
+        f.write(f"Lambda: {lambdas}\n")
+        f.write(f"Batch Size: {batch_sizes}\n\n")
         
-        f.write("Training Configuration:\n")
-        f.write("-" * 30 + "\n")
-        for key, value in svm_hyperparams.items():
-            f.write(f"{key:12}: {value}\n")
-        f.write(f"eval_interval: {eval_interval}\n\n")
+        f.write("Detailed Results:\n")
+        f.write("-"*80 + "\n")
+        f.write(f"{'Method':<12} {'Alpha':<8} {'Lambda':<10} {'Batch':<8} {'Val Acc':<10} {'Final Loss':<12}\n")
+        f.write("-"*80 + "\n")
         
-        f.write("Dataset Information:\n")
-        f.write("-" * 30 + "\n")
-        f.write(f"Training Set Size: {len(X_train)}\n")
-        f.write(f"Validation Set Size: {len(X_val)}\n")
-        f.write(f"Feature Dimension: {X_train_vect.shape[1]}\n\n")
+        # 按验证准确率降序排序
+        results_sorted = sorted(results, key=lambda x: x['val_accuracy'], reverse=True)
         
-        f.write("Training Results:\n")
-        f.write("-" * 30 + "\n")
-        f.write(f"Initial Train Accuracy: {train_acc_hist[0]:.6f}\n")
-        f.write(f"Initial Val Accuracy:   {val_acc_hist[0]:.6f}\n")
-        f.write(f"Final Train Accuracy:   {final_train_acc:.6f}\n")
-        f.write(f"Final Val Accuracy:     {final_val_acc:.6f}\n\n")
+        for result in results_sorted:
+            f.write(f"{result['method']:<12} {result['alpha']:<8} {result['lambda_reg']:<10} "
+                   f"{result['batch_size']:<8} {result['val_accuracy']:<10.4f} {result['final_loss']:<12.6f}\n")
         
-        f.write(f"Best Train Accuracy:    {max(train_acc_hist):.6f}\n")
-        f.write(f"Best Val Accuracy:      {max(val_acc_hist):.6f}\n\n")
+        f.write("\n" + "="*80 + "\n")
+        f.write("Best Results Summary:\n")
+        f.write("="*80 + "\n")
         
-        f.write("Loss Statistics:\n")
-        f.write("-" * 30 + "\n")
-        f.write(f"Initial Loss: {loss_hist[0]:.6f}\n")
-        f.write(f"Final Loss:   {loss_hist[-1]:.6f}\n")
-        f.write(f"Min Loss:     {np.min(loss_hist):.6f}\n")
+        # 找到最佳结果
+        best_overall = results_sorted[0]
+        best_linear = next(r for r in results_sorted if r['method'] == 'Linear SVM')
+        best_kernel = next(r for r in results_sorted if r['method'] == 'Kernel SVM')
         
-        # 计算准确率改进
-        train_improvement = final_train_acc - train_acc_hist[0]
-        val_improvement = final_val_acc - val_acc_hist[0]
-        f.write(f"\nAccuracy Improvement:\n")
-        f.write(f"Train: {train_improvement:+.6f}\n")
-        f.write(f"Val:   {val_improvement:+.6f}\n")
+        f.write("\nBest Overall:\n")
+        f.write(f"Method: {best_overall['method']}\n")
+        f.write(f"Hyperparameters: α={best_overall['alpha']}, λ={best_overall['lambda_reg']}, batch={best_overall['batch_size']}\n")
+        f.write(f"Validation Accuracy: {best_overall['val_accuracy']:.4f}\n")
+        f.write(f"Final Loss: {best_overall['final_loss']:.6f}\n")
         
-        f.write(f"\nFiles Generated:\n")
-        f.write(f"• Accuracy History: svm_accuracy_history_{timestamp}.csv\n")
-        f.write(f"• Loss History: svm_loss_history_{timestamp}.csv\n")
-        f.write(f"• Training Summary: svm_training_summary_{timestamp}.txt\n")
+        f.write("\nBest Linear SVM:\n")
+        f.write(f"Hyperparameters: α={best_linear['alpha']}, λ={best_linear['lambda_reg']}, batch={best_linear['batch_size']}\n")
+        f.write(f"Validation Accuracy: {best_linear['val_accuracy']:.4f}\n")
+        f.write(f"Final Loss: {best_linear['final_loss']:.6f}\n")
+        
+        f.write("\nBest Kernel SVM:\n")
+        f.write(f"Hyperparameters: α={best_kernel['alpha']}, λ={best_kernel['lambda_reg']}, batch={best_kernel['batch_size']}\n")
+        f.write(f"Validation Accuracy: {best_kernel['val_accuracy']:.4f}\n")
+        f.write(f"Final Loss: {best_kernel['final_loss']:.6f}\n")
+        
+        f.write("\nMethod Comparison:\n")
+        f.write(f"Linear SVM Best:  {best_linear['val_accuracy']:.4f}\n")
+        f.write(f"Kernel SVM Best:  {best_kernel['val_accuracy']:.4f}\n")
+        f.write(f"Improvement:      {best_kernel['val_accuracy'] - best_linear['val_accuracy']:+.4f}\n")
     
-    print(f"Training summary saved to {summary_file}")
-    
-    # 可选：创建简单的可视化文本报告
-    try:
-        import matplotlib.pyplot as plt
-        
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 10))
-        
-        # 绘制准确率曲线
-        ax1.plot(eval_iterations, train_acc_hist, 'b-', label='Train Accuracy', linewidth=2)
-        ax1.plot(eval_iterations, val_acc_hist, 'r-', label='Validation Accuracy', linewidth=2)
-        ax1.set_xlabel('Iteration')
-        ax1.set_ylabel('Accuracy')
-        ax1.set_title('Training and Validation Accuracy Over Time')
-        ax1.legend()
-        ax1.grid(True, alpha=0.3)
-        
-        # 绘制损失曲线
-        ax2.plot(loss_hist)
-        ax2.set_xlabel('Iteration')
-        ax2.set_ylabel('Loss')
-        ax2.set_title('Training Loss Over Time')
-        ax2.grid(True, alpha=0.3)
-        
-        plt.tight_layout()
-        
-        # 保存图片
-        plot_file = os.path.join(output_dir, f"svm_training_curves_{timestamp}.png")
-        plt.savefig(plot_file, dpi=300, bbox_inches='tight')
-        print(f"Training curves saved to {plot_file}")
-        plt.show()
-        
-    except ImportError:
-        print("Matplotlib not available, skipping visualization")
-    
-    print(f"\nAll files saved with experiment ID: {timestamp}")
-    print(f"Training completed with final validation accuracy: {final_val_acc:.4f}")
+    print("\n" + "="*80)
+    print("GRID SEARCH COMPLETED!")
+    print("="*80)
+    print(f"Results saved to: {results_file}")
+    print("\nBest Overall Result:")
+    print(f"Method: {best_overall['method']}")
+    print(f"Hyperparameters: α={best_overall['alpha']}, λ={best_overall['lambda_reg']}, batch={best_overall['batch_size']}")
+    print(f"Validation Accuracy: {best_overall['val_accuracy']:.4f}")
+    print("="*80)
 
     # 逻辑斯特回归的随机梯度下降训练
     # TODO

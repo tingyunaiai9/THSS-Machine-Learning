@@ -1126,13 +1126,189 @@ $$
 - 发现小批量更有优势 $\text{Batch Size} = 32$ 的配置在大多数情况下表现优于 $\text{Batch Size} = 64$ ，验证准确率更高且更稳定
 - 小批量的梯度噪声可能起到了隐式正则化作用，提高了模型的泛化能力
 
-#### **4.4.3**
+#### **4.4.3** 核 SVM
 
 <img src="./pic/4_4_3.png" style="zoom:80%;" />
 
+* 在 `svm/start_code.py` 中函数 `kernel_svm_subgrad_descent` 中实现，使用线性核
 
+  ```python
+  def kernel_svm_subgrad_descent(X, y, alpha=0.05, lambda_reg=0.0001, num_iter=60000, batch_size=1):
+      """
+      Kernel SVM的随机次梯度下降
+  
+      参数：
+          X - 特征向量，数组大小 (num_instances, num_features)
+          y - 标签向量，数组大小 (num_instances)
+          alpha - 浮点数。梯度下降步长，可自行调整为默认值以外的值或扩展为步长策略
+          lambda_reg - 正则化系数，可自行调整为默认值以外的值
+          num_iter - 要运行的迭代次数，可自行调整为默认值以外的值
+          batch_size - 批大小，可自行调整为默认值以外的值
+  
+      返回：
+          theta_hist - 参数向量的历史，大小的 2D numpy 数组 (num_iter+1, num_instances)
+          loss hist - 小批量损失函数的历史，数组大小(num_iter)
+      """
+      num_instances, num_features = X.shape[0], X.shape[1]
+      theta_hist = np.zeros((num_iter+1, num_instances))  # Initialize theta_hist
+      theta_hist[0] = theta = np.zeros(num_instances)  # Initialize theta
+      loss_hist = np.zeros(num_iter)  # Initialize loss_hist
+  
+      # TODO 4.4.3
+      # 预计算核矩阵 K，使用线性核 K(x_i, x_j) = x_i^T * x_j
+      K = X.dot(X.T)  # 核矩阵，大小 (num_instances, num_instances)
+      
+      for i in trange(num_iter):
+          # 随机选择批次
+          batch_indices = np.random.choice(num_instances, size=batch_size, replace=False)
+          y_batch = y[batch_indices]
+          
+          # 计算预测分数：对于批次中的每个样本 j，分数为 sum_i(theta_i * K(x_i, x_j))
+          scores = np.zeros(batch_size)
+          for j, batch_idx in enumerate(batch_indices):
+              scores[j] = np.sum(theta * K[:, batch_idx])
+          
+          # 计算间隔
+          margins = y_batch * scores
+          
+          # 计算 Hinge 损失
+          hinge_loss = np.maximum(0, 1 - margins)
+          
+          # 计算总损失：平均 Hinge 损失 + 正则化项
+          # 对于核SVM，正则化项是 lambda/2 * theta^T * K * theta
+          regularization_loss = lambda_reg * 0.5 * theta.dot(K.dot(theta))
+          loss = np.mean(hinge_loss) + regularization_loss
+          loss_hist[i] = loss
+          
+          # 计算次梯度
+          # 正则化项的梯度：lambda * K * theta
+          subgrad = lambda_reg * K.dot(theta)
+          
+          # 对于每个批次样本，如果 margin < 1，则添加相应的次梯度
+          for j, batch_idx in enumerate(batch_indices):
+              if margins[j] < 1:
+                  # 对于核SVM，次梯度中每个 theta_k 的贡献是 -y_j * K(x_k, x_j) / batch_size
+                  subgrad -= y_batch[j] * K[:, batch_idx] / batch_size
+          
+          # 更新参数
+          theta = theta - alpha * subgrad
+          theta_hist[i + 1] = theta
+      
+      return theta_hist, loss_hist
+  ```
 
-#### **4.4.4**
+尝试参数
+
+```python
+alphas = [0.01, 0.05, 0.1]
+lambdas = [0.0001, 0.001, 0.01]
+batch_sizes = [4, 8, 16, 32, 64]
+num_iter = 60000
+```
+
+得到最终测试集上的准确率如下，与相同配置的线性SVM进行对比，结果按准确率降序排列
+
+| Method         | $\alpha$ | $\lambda$  | Batch  | Accuracy   | Final Loss   |
+| -------------- | -------- | ---------- | ------ | ---------- | ------------ |
+| **Linear SVM** | **0.05** | **0.0001** | **16** | **0.8691** | **0.126476** |
+| Linear SVM     | 0.05     | 0.0001     | 64     | 0.8670     | 0.114747     |
+| Linear SVM     | 0.05     | 0.0001     | 32     | 0.8662     | 0.152652     |
+| Linear SVM     | 0.1      | 0.0001     | 8      | 0.8655     | 0.096686     |
+| Linear SVM     | 0.1      | 0.0001     | 16     | 0.8648     | 0.096193     |
+| Linear SVM     | 0.1      | 0.0001     | 32     | 0.8648     | 0.131593     |
+| Linear SVM     | 0.05     | 0.0001     | 8      | 0.8641     | 0.338652     |
+| Linear SVM     | 0.1      | 0.0001     | 64     | 0.8633     | 0.133986     |
+| Linear SVM     | 0.05     | 0.0001     | 4      | 0.8612     | 0.191816     |
+| Linear SVM     | 0.1      | 0.0001     | 4      | 0.8597     | 0.095976     |
+| Linear SVM     | 0.1      | 0.001      | 64     | 0.8503     | 0.716376     |
+| Linear SVM     | 0.05     | 0.001      | 32     | 0.8489     | 0.593130     |
+| Linear SVM     | 0.1      | 0.001      | 16     | 0.8482     | 0.730794     |
+| Linear SVM     | 0.05     | 0.001      | 64     | 0.8467     | 0.591900     |
+| Linear SVM     | 0.1      | 0.001      | 32     | 0.8460     | 0.546860     |
+| Linear SVM     | 0.05     | 0.001      | 4      | 0.8445     | 0.901283     |
+| Linear SVM     | 0.05     | 0.001      | 16     | 0.8438     | 0.464843     |
+| Linear SVM     | 0.1      | 0.001      | 8      | 0.8438     | 0.607426     |
+| Linear SVM     | 0.05     | 0.001      | 8      | 0.8424     | 0.577118     |
+| Linear SVM     | 0.1      | 0.001      | 4      | 0.8250     | 0.431254     |
+| Linear SVM     | 0.01     | 0.0001     | 16     | 0.8149     | 0.720680     |
+| Linear SVM     | 0.01     | 0.0001     | 32     | 0.8149     | 0.571391     |
+| Linear SVM     | 0.01     | 0.0001     | 8      | 0.8098     | 0.351899     |
+| Linear SVM     | 0.01     | 0.0001     | 64     | 0.8098     | 0.497983     |
+| Linear SVM     | 0.01     | 0.0001     | 4      | 0.8084     | 0.571739     |
+| Linear SVM     | 0.01     | 0.001      | 16     | 0.8012     | 0.606195     |
+| Linear SVM     | 0.01     | 0.001      | 8      | 0.7975     | 0.739508     |
+| Linear SVM     | 0.01     | 0.001      | 64     | 0.7932     | 0.630096     |
+| Linear SVM     | 0.01     | 0.001      | 32     | 0.7918     | 0.537335     |
+| **Kernel SVM** | **0.01** | **0.0001** | **16** | **0.7852** | **4.795204** |
+| Linear SVM     | 0.01     | 0.001      | 4      | 0.7838     | 0.885632     |
+| Linear SVM     | 0.01     | 0.01       | 8      | 0.7737     | 0.989022     |
+| Linear SVM     | 0.05     | 0.01       | 16     | 0.7296     | 0.944785     |
+| Kernel SVM     | 0.05     | 0.0001     | 64     | 0.6970     | 37.075523    |
+| Kernel SVM     | 0.01     | 0.0001     | 32     | 0.6819     | 8.470912     |
+| Linear SVM     | 0.01     | 0.01       | 16     | 0.6602     | 0.912168     |
+| Kernel SVM     | 0.01     | 0.001      | 4      | 0.6435     | 9.112387     |
+| Kernel SVM     | 0.1      | 0.0001     | 64     | 0.6406     | 70.734721    |
+| Linear SVM     | 0.05     | 0.01       | 4      | 0.5965     | 0.976832     |
+| Kernel SVM     | 0.01     | 0.0001     | 64     | 0.5539     | 5.307255     |
+| Kernel SVM     | 0.05     | 0.0001     | 4      | 0.5365     | 30.250033    |
+| Kernel SVM     | 0.01     | 0.001      | 64     | 0.5351     | 3.823934     |
+| Kernel SVM     | 0.01     | 0.0001     | 4      | 0.5329     | 2.171994     |
+| Linear SVM     | 0.01     | 0.01       | 4      | 0.5170     | 0.746813     |
+| Kernel SVM     | 0.01     | 0.001      | 16     | 0.5127     | 8.042440     |
+| Kernel SVM     | 0.05     | 0.001      | 16     | 0.5127     | 38.257481    |
+| Kernel SVM     | 0.01     | 0.001      | 8      | 0.5112     | 4.312067     |
+| Kernel SVM     | 0.01     | 0.01       | 16     | 0.5112     | 5.577467     |
+| Kernel SVM     | 0.05     | 0.0001     | 8      | 0.5112     | 5.560262     |
+| Kernel SVM     | 0.05     | 0.0001     | 16     | 0.5112     | 21.081367    |
+| Kernel SVM     | 0.05     | 0.001      | 8      | 0.5112     | 8.422961     |
+| Kernel SVM     | 0.05     | 0.001      | 32     | 0.5112     | 17.220264    |
+| Kernel SVM     | 0.05     | 0.01       | 64     | 0.5112     | 371.950789   |
+| Kernel SVM     | 0.1      | 0.0001     | 8      | 0.5112     | 39.914535    |
+| Kernel SVM     | 0.1      | 0.001      | 8      | 0.5112     | 93.599753    |
+| Kernel SVM     | 0.1      | 0.001      | 32     | 0.5112     | 60.020863    |
+| Linear SVM     | 0.1      | 0.01       | 16     | 0.5076     | 1.158231     |
+| Linear SVM     | 0.05     | 0.01       | 32     | 0.5069     | 0.975233     |
+| Kernel SVM     | 0.01     | 0.0001     | 8      | 0.5033     | 4.866456     |
+| Linear SVM     | 0.01     | 0.01       | 64     | 0.5018     | 0.920086     |
+| Linear SVM     | 0.05     | 0.01       | 8      | 0.4953     | 1.040476     |
+| Linear SVM     | 0.01     | 0.01       | 32     | 0.4917     | 0.957022     |
+| Linear SVM     | 0.05     | 0.01       | 64     | 0.4895     | 0.915112     |
+| Linear SVM     | 0.1      | 0.01       | 4      | 0.4895     | 0.932769     |
+| Linear SVM     | 0.1      | 0.01       | 32     | 0.4895     | 0.887603     |
+| Kernel SVM     | 0.01     | 0.001      | 32     | 0.4888     | 4.000165     |
+| Kernel SVM     | 0.01     | 0.01       | 4      | 0.4888     | 8.070079     |
+| Kernel SVM     | 0.01     | 0.01       | 8      | 0.4888     | 6.238523     |
+| Kernel SVM     | 0.01     | 0.01       | 32     | 0.4888     | 7.295914     |
+| Kernel SVM     | 0.01     | 0.01       | 64     | 0.4888     | 3.277654     |
+| Kernel SVM     | 0.05     | 0.0001     | 32     | 0.4888     | 10.622795    |
+| Kernel SVM     | 0.05     | 0.001      | 4      | 0.4888     | 20.378089    |
+| Kernel SVM     | 0.05     | 0.001      | 64     | 0.4888     | 31.713491    |
+| Kernel SVM     | 0.05     | 0.01       | 4      | 0.4888     | 505.159926   |
+| Kernel SVM     | 0.05     | 0.01       | 8      | 0.4888     | 338.609068   |
+| Kernel SVM     | 0.05     | 0.01       | 16     | 0.4888     | 428.552735   |
+| Kernel SVM     | 0.05     | 0.01       | 32     | 0.4888     | 376.076802   |
+| Kernel SVM     | 0.1      | 0.0001     | 4      | 0.4888     | 19.430731    |
+| Kernel SVM     | 0.1      | 0.0001     | 16     | 0.4888     | 76.859507    |
+| Kernel SVM     | 0.1      | 0.0001     | 32     | 0.4888     | 43.761824    |
+| Kernel SVM     | 0.1      | 0.001      | 4      | 0.4888     | 65.682210    |
+| Kernel SVM     | 0.1      | 0.001      | 16     | 0.4888     | 86.519367    |
+| Kernel SVM     | 0.1      | 0.001      | 64     | 0.4888     | 51.986181    |
+| Linear SVM     | 0.1      | 0.01       | 8      | 0.4888     | 0.768233     |
+| Linear SVM     | 0.1      | 0.01       | 64     | 0.4888     | 1.039834     |
+| Kernel SVM     | 0.1      | 0.01       | 4      | 0.0000     | nan          |
+| Kernel SVM     | 0.1      | 0.01       | 8      | 0.0000     | nan          |
+| Kernel SVM     | 0.1      | 0.01       | 16     | 0.0000     | nan          |
+| Kernel SVM     | 0.1      | 0.01       | 32     | 0.0000     | nan          |
+| Kernel SVM     | 0.1      | 0.01       | 64     | 0.0000     | nan          |
+
+- Linear SVM 最佳准确率： 86.91%
+- Kernel SVM 最佳准确率： 78.52%
+
+从以上结果可以看出，核函数的引入并没有提高当前模型的准确率。
+
+可能原因为，当前数据在高维空间中线性可分，线性模型就能很好地拟合数据，引入核函数后增加了模型的复杂度，容易出现数值不稳定、过拟合的现象
+
+#### **4.4.4** SVM 分类表现
 
 <img src="./pic/4_4_4.png" style="zoom:80%;" />
 
