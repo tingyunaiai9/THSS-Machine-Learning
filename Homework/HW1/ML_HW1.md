@@ -1346,16 +1346,24 @@ num_iter = 60000
 
 <img src="./pic/4_4_5.png" style="zoom:80%;" />
 
-目标函数
+**目标函数**
 $$
 J(\theta) = \frac{1}{m} \sum_{i=1}^{m} \log(1 + e^{-y_i \theta^T x_i}) + \frac{\lambda}{2} \|\theta\|^2
 $$
-梯度
+目标函数的矩阵形式
 $$
-\frac{\partial J}{\partial \theta} = \frac{1}{m} \sum_{i=1}^{m} -y_i x_i \sigma(-y_i \theta^T x_i) + \lambda \theta
+J(\theta) = \frac{1}{m} \mathbf{1}^T \cdot \log(\mathbf{1} + \exp(-y \odot (X\theta))) + \frac{\lambda}{2} \theta^T \theta
 $$
-其中 $\sigma(z) = \frac{1}{1+e^{-z}}$ 是 sigmoid 函数
+**梯度**
+$$
+\nabla J(\theta) = \frac{1}{m} \sum_{i=1}^{m} -y_i x_i \sigma(-y_i \theta^T x_i) + \lambda \theta
+$$
+* 其中 $\sigma(z) = \frac{1}{1+e^{-z}}$ 是 sigmoid 函数
 
+梯度的矩阵形式
+$$
+\nabla J(\theta) = \frac{1}{m} X^T \left( \sigma(-y \odot (X\theta)) \odot (-y) \right) + \lambda \theta
+$$
 在 `svm/start_code.py` 中函数 `logistic_regression_gradient_descent` 中实现
 
 ```python
@@ -1453,7 +1461,7 @@ num_iter = 60000
 | Logistic Reg | 0.05 | 0.0001 | 16 | 0.8438 | 0.433608 |
 | Linear SVM | 0.05 | 0.0001 | 32 | 0.8641 | 0.261416 |
 | Logistic Reg | 0.05 | 0.0001 | 32 | 0.8482 | 0.428069 |
-| Linear SVM | 0.05 | 0.0001 | 64 | 0.8662 | 0.154967 |
+| Linear SVM | 0.05 | 0.0001 | 64 | **0.8662** | 0.154967 |
 | Logistic Reg | 0.05 | 0.0001 | 64 | 0.8460 | 0.415083 |
 | Linear SVM | 0.05 | 0.001 | 16 | 0.8460 | 0.507945 |
 | Logistic Reg | 0.05 | 0.001 | 16 | 0.8388 | 0.587502 |
@@ -1461,7 +1469,7 @@ num_iter = 60000
 | Logistic Reg | 0.05 | 0.001 | 32 | 0.8380 | 0.622054 |
 | Linear SVM | 0.05 | 0.001 | 64 | 0.8496 | 0.589780 |
 | Logistic Reg | 0.05 | 0.001 | 64 | 0.8366 | 0.602855 |
-| Linear SVM | 0.1 | 0.0001 | 16 | 0.8633 | 0.094936 |
+| Linear SVM | 0.1 | 0.0001 | 16 | 0.8633 | **0.094936** |
 | Logistic Reg | 0.1 | 0.0001 | 16 | 0.8583 | 0.291074 |
 | Linear SVM | 0.1 | 0.0001 | 32 | 0.8612 | 0.130239 |
 | Logistic Reg | 0.1 | 0.0001 | 32 | 0.8568 | 0.378546 |
