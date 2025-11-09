@@ -157,6 +157,13 @@ $$
 &=& \frac{2}{m} X^T (X\theta - y) + 2\lambda\theta
 $$
 
+梯度 $\nabla_{\theta} J(\theta)$ 是一个向量，其含义为
+
+* 方向：损失函数 $J(\theta)$ 在当前参数点 $\theta$ 处上升最快（即变化率最大）的方向
+* 梯度的模长（大小）表示该方向上损失函数的变化速率
+* 机器学习优化中，目标是最小化损失函数 $J(\theta)$ ，而梯度的相反方向（即负梯度方向 $-\nabla J(\theta)$ ），是损失函数在当前点下降最快的方向
+* 梯度下降算法使用梯度，迭代更新参数 $\theta \leftarrow \theta - \eta \nabla J(\theta)$ ，逐步降低loss
+
 #### 2.2.4 $\nabla_{\theta} J(\theta)$ 计算实现
 
 <img src="./pic/2_2_4_1.png" style="zoom:80%;" />
