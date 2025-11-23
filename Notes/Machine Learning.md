@@ -946,6 +946,8 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 ## 4 Learning Theory
 
+> 核心目标：探讨什么样的任务是可以被有效学习的，以及是否存在学习保证
+
 ### 4.1 Probably Approximately Correct (PAC)
 
 概率近似正确
@@ -954,7 +956,8 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 <img src="pic/image-20251027162308826.png" alt="image-20251027162308826" style="zoom:33%;" />
 
-* 独立同分布假设
+* 统计视角：随机变量 + 概率分布；假设真实世界中，存在一个真实的分布 $D$ 
+* 独立同分布假设 IID：训练集和测试集的数据都是独立同分布（Independent and Identically Distributed）地从同一个潜在分布 $D$ 中采样的
 * 有限样本假设：$n$ 条样本，作为数据集
 
 **IID and OOD**
@@ -978,21 +981,52 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 **Expected Error vs. Empirical Error**
 
-<img src="pic/image-20251027163545088.png" alt="image-20251027163545088" style="zoom:33%;" />
+* **期望误差 Expected Error** $\mathcal{E}(h)$
 
-* **期望误差 Expected Error**，定义在分布 $D$ 上
-* 泛化：期望误差小
-* 分布 $D$ 未知，期望误差有定义，但无法计算
+  <img src="pic/image-20251027163545088.png" alt="image-20251027163545088" style="zoom:33%;" />
 
-<img src="pic/image-20251027163713256.png" alt="image-20251027163713256" style="zoom:33%;" />
+  * 定义：模型 $h$ 在整个数据分布 $D$ 上的平均误差
 
-* **经验误差 Empirical Error**：随机变量的实例化过程，定义在数据集 $D_n$ 上
-* 只有经验误差是可以计算的，期望误差是无法计算的
-* 训练误差、验证误差、测试误差
-  * 都是经验误差，都是在数据集上计算的
-  * 其中，测试误差是为了观察、逼近期望误差
-* 经验误差的期望是期望误差，经验误差是期望误差的无偏估计
+    * 定义在分布 $D$ 上
+
+  * 数学表达：它是损失函数 $l(h(x), y)$ 在联合分布 $D(x, y)$ 上的数学期望
+    $$
+    \mathcal{E}(h) = \mathbb{E}_{(x,y) \sim D} [l(h(x), y)]
+    $$
+  * 特点
+
+    * 泛化：期望误差 $\mathcal{E}(h)$ 小
+      * 期望误差 $\mathcal{E}(h)$ 是模型在未见过的测试数据上的真实表现，是我们最终真正想要最小化的目标
+    * 不可知性：分布 $D$ 未知，期望误差 $\mathcal{E}(h)$ 有定义，但无法计算
+
+* **经验误差 Empirical Error** $\hat{\mathcal{E}}_{\mathcal{D}_n}(h)$
+
+  <img src="./pic/image-20251123111724322.png" alt="image-20251123111724322" style="zoom: 50%;" />
+
+  * 定义：模型 $h$ 在训练数据集 $\mathcal{D}_n$ 上的平均误差
+
+    * 随机变量的实例化过程，定义在数据集 $D_n$ 上
+  * 数学表达：它是 $n$ 个训练样本上的平均损失
+    $$
+    \hat{\mathcal{E}}_{\mathcal{D}_n}(h) = \frac{1}{n} \sum_{i=1}^n l(h(x_i), y_i)
+    $$
+  * 特点
+
+    * 完全可知的，可以计算
+    * 是期望误差的无偏估计
+* 期望误差与经验误差的关系
+
+  * 只有经验误差 $\hat{\mathcal{E}}_{\mathcal{D}_n}(h)$ 是可以计算的，期望误差 $\mathcal{E}(h)$ 是无法计算的
+  * 训练误差、验证误差、测试误差
+    * 都是经验误差，都是在数据集上计算的
+    * 其中，测试误差是为了观察、逼近期望误差
+
+  * 经验误差的期望是期望误差，经验误差是期望误差的无偏估计
+
 * **贝叶斯误差 Bayes error**
+
+  <img src="./pic/image-20251123111751020.png" alt="image-20251123111751020" style="zoom:50%;" />
+
   * 基于期望误差定义的
   * 可测度的函数 $h$ 中，找到一个函数，使得期望误差最小 -> 最小误差
     * 在所有可能的（可测量的）假设（hypothesis）$h$ 中，所能达到的最小期望误差
@@ -1005,59 +1039,412 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 <img src="pic/image-20251027164919406.png" alt="image-20251027164919406" style="zoom: 50%;" />
 
-* 使用平方误差作为损失函数的回归问题中，期望误差可以写成：不确定性+偏差^2+方差
+* 使用平方误差作为损失函数的回归问题中，期望误差 $\mathcal{E}(h)$ 可以写成：不确定性+偏差^2+方差
+  $$
+  \mathcal{E}_{L2}(x) = \text{Noise} + \text{Bias}^2 + \text{Variance}
+  $$
+
+  * 模型越复杂，偏差越小但方差越大，容易过拟合；模型越简单，偏差越大但方差越小，容易欠拟合
 * 数据集 $D$ 也有随机性，不同的数据集训练出来的模型不一样，$h_D$ 是一个估计量，可以对 $h_D$ 求方差、期望
 * 三部分含义
-  1. **不可约减的误差 (Irreducible error): $Var(y|x)$** 
-     - 也被称为**贝叶斯误差 (Bayes Error)** 
-     - 它是由数据本身的**固有噪声**或模糊性所决定的
-     - 这是任何模型都无法消除的理论最小误差
-  2. **偏差 (Bias) 的平方: $Bias[h_{\mathcal{D}}(x)|x]^{2}$**
+  1. 噪声 (Noise) / 不可约误差 (Irreducible Error)：$Var(y|\boldsymbol{x}) = \mathbb{E}_y [ ( f^*(\boldsymbol{x}) - y )^2 \mid \boldsymbol{x} ]$
+     - 也被称为贝叶斯误差 (Bayes Error) 
+     - 这是数据本身的噪声，来源于数据分布内在的随机性
+     - 特点：这是误差的下界
+       - 即使是完美的模型（贝叶斯最优分类器或回归函数 $f^*$）也无法消除这部分误差
+  2. 偏差 (Bias) 的平方: $\text{Bias}[h_{\mathcal{D}}(\boldsymbol{x})|\boldsymbol{x}]^{2} = (\mathbb{E}_{\mathcal{D}}[h_{\mathcal{D}}(\boldsymbol{x})] - f^*(\boldsymbol{x}))^2$
      - 它度量的是：在所有可能的训练数据集上训练出的模型的“平均预测值”（$\mathbb{E}_{\mathcal{D}}[h_{\mathcal{D}}(x)]$）与“真实最优函数”（$f^{*}(x)$）之间的差距
-     - 高偏差（High Bias）意味着模型本身过于简单，无法捕捉数据的真实规律，导致**欠拟合 (Underfitting)**
-  3. **方差 (Variance): $Var_{\mathcal{D}}[h_{\mathcal{D}}(x)|x]$**
-     - 它度量的是：当训练数据集 $\mathcal{D}_n$ 发生变化时，模型的预测值 $h_{\mathcal{D}_n}(x)$ 自身的波动程度（即模型对训练数据的敏感度）
-     - 高方差（High Variance）意味着模型过于复杂，过度拟合了训练数据中的随机噪声，导致**过拟合 (Overfitting)** 
+     - 含义：偏差反映了模型的拟合能力
+       - 高偏差通常意味着模型太简单，捕捉不到数据的真实规律，导致欠拟合 (Underfitting)
+  3. 方差 (Variance): $Var_{\mathcal{D}}[h_{\mathcal{D}}(\boldsymbol{x})|\boldsymbol{x}] = \mathbb{E}_{\mathcal{D}}[(h_{\mathcal{D}}(\boldsymbol{x}) - \mathbb{E}_{\mathcal{D}}[h_{\mathcal{D}}(\boldsymbol{x})])^2 \mid \boldsymbol{x}]$
+     - 定义：它衡量了模型预测值在不同训练集上的波动程度（离散程度）
+       - 当训练数据集 $\mathcal{D}_n$ 发生变化时，模型的预测值 $h_{\mathcal{D}_n}(x)$ 自身的波动程度
+       - 即模型对训练数据的敏感度
+     - 含义：方差反映了模型的稳定性
+       - 高方差意味着模型对训练数据非常敏感，换一组训练数据，预测结果就会大变
+       - 高方差意味着模型过于复杂，过度拟合了训练数据中的随机噪声，导致过拟合 (Overfitting) 
 
 <img src="pic/image-20251027164944365.png" alt="image-20251027164944365" style="zoom:33%;" />
 
-* 模型复杂度 (Model complexity)  与这两类误差（偏差和方差）之间的权衡（Trade-off）
-  - **低复杂度**模型（如简单线性模型）：通常具有**高偏差**和**低方差**，导致欠拟合
-  - **高复杂度**模型（如高阶多项式或深度神经网络）：通常具有**低偏差**和**高方差**，导致过拟合
-* 机器学习的目标就是在这两者之间找到一个“最佳拟合”（Best Fit），选择一个合适的模型复杂度，使得偏差的平方和方差之和最小 ，从而获得最低的（除贝叶斯误差外的）总泛化误差。
+* 偏差-方差权衡 (Bias-Variance Tradeoff)
+  - **低复杂度**模型（如简单线性模型）：通常具有**高偏差**（拟合能力差）和**低方差**（模型稳定，不容易受特定数据影响），容易导致欠拟合
+  - **高复杂度**模型（如高阶多项式或深度神经网络）：通常具有**低偏差**（拟合能力强，平均预测准）和**高方差**（模型不稳定，对数据扰动敏感），容易导致过拟合
+  - 机器学习的目标就是在这两者之间找到一个“最佳拟合”（Best Fit），选择一个合适的模型复杂度，使得偏差的平方和方差之和最小，从而获得最低的（除贝叶斯误差外的）总泛化误差
 
 **Approximation Error vs. Estimation Error**  估计误差、近似误差
 
 <img src="pic/image-20251027165426756.png" alt="image-20251027165426756" style="zoom:33%;" />
 
-* 大数据：减小估计误差 Approximation Error
-* 大模型：减小近似误差 Estimation Error
+* 图示符号意义
+  * $f$ ：真实的目标函数 (Target function)
+  * $\mathcal{H}$：假设空间 (Hypothesis Space)
+  * $h^*$ ：最优假设 (Best hypothesis)
+  * $h$ ：学到的假设 (Learned hypothesis)
+* 先验知识：人为选择假设空间 $\mathcal{H}$ ，假设空间 $\mathcal{H}$ 给定后，逼近误差不变，只能减小近似误差
+* 大数据：减小估计误差 Estimation Error
+* 大模型：假设空间 $\mathcal{H}$ 大，减小逼近误差/近似误差 Approximation Error
+
+**Generalization Bound **泛化界
+
+* 估计误差 (Estimation Error)
+  $$
+  |\hat{\mathcal{E}}_{\mathcal{D}_n}(h) - \mathcal{E}(h)|
+  $$
+
+  * 即经验误差（训练集上的表现）与期望误差（真实表现）之间的差距
+
+  * $h$ 给定时，期望误差没有随机性，而经验误差有随机性，是随机变量 $\mathcal{D}_n$ 的函数
+
+  * 故，估计误差是一个随机变量，以下式子表示一个随机事件，表示**近似正确**
+    $$
+    |\hat{\mathcal{E}}_{\mathcal{D}_n}(h) - \mathcal{E}(h)| \le \epsilon
+    $$
+
+* 近似正确是一个随机事件，可以定义这个随机事件的概率，希望近似正确这个随机事件是一个大概率事件，即希望以下概率不等式成立（概率近似正确）
+  $$
+  P(|\hat{\mathcal{E}}_{\mathcal{D}_n}(h) - \mathcal{E}(h)| \ge \epsilon) \le \delta \\
+  \epsilon > 0, \epsilon \rightarrow 0 \quad \delta > 0, \delta \rightarrow 0
+  $$
+
+<img src="./pic/image-20251123113757738.png" alt="image-20251123113757738" style="zoom: 33%;" />
+
+* 代表性高，好的样本 good sample，近似正确成立
+* 代表性差，坏的样本 bad sample，估计误差大，近似正确不成立
+
+**PAC Learning** 概率近似正确学习
+
+> PAC 学习回答了：我们需要多少数据，才能以很高的概率学到一个误差很小的模型？
+
+<img src="./pic/image-20251123114338341.png" alt="image-20251123114338341" style="zoom:50%;" />
+
+* 一个假设空间 $\mathcal{H}$ 被称为是 PAC 可学习的 (PAC-learnable)，必须满足以下条件
+  1. 存在一个算法 $\mathcal{A}$：这个算法能从数据中学习
+  2. **样本复杂度 (Sample Complexity)** 是多项式级别的
+     - 所需的样本数量 $n$ 不能无限大
+     - $n$ 必须是关于 $1/\epsilon$、$1/\delta$ 和假设空间大小 $|\mathcal{H}|$ 的多项式函数
+       - 该多项式函数是一个下界、门槛
+     - 直观理解：如果你要求精度提高一倍（$\epsilon$ 减半），或者信心提高一倍（$\delta$ 减半），所需的数据量不能呈指数级爆炸增长，只能是多项式增长（比如线性增长或平方增长）
+* **$h_{\mathcal{D}_n}$**：算法利用 $n$ 个数据学出来的模型
+* $h_{\mathcal{D}_n}$ 的期望误差与从假设空间 $\mathcal{H}$ 中期望误差最小的假设 $h^*$ -> Estimation error 估计误差
+* 近似正确 + 概率正确
+* 高效概率近似正确 efficient：算法 $\mathcal{A}$ 的时间复杂度和空间复杂度都是多项式的，使得PAC成立
+
+<img src="./pic/image-20251123115523513.png" alt="image-20251123115523513" style="zoom: 33%;" />
+
+* B 正确
+* 不关心经验误差、最坏的假设
 
 ### 4.2 Probability Basics
 
+**Basic Properties**
 
+<img src="./pic/image-20251123120232978.png" alt="image-20251123120232978" style="zoom: 33%;" />
+
+**Concentration Inequalities**  集中不等式
+
+<img src="./pic/image-20251123121707667.png" alt="image-20251123121707667" style="zoom: 50%;" />
+
+* 泛化界：期望误差的上界
+
+<img src="./pic/image-20251123121732750.png" alt="image-20251123121732750" style="zoom:40%;" />
+
+* 泛化界的研究，依赖于某一种形式的集中不等式
+
+* 集中不等式：一类数学工具，用于描述随机变量是如何“集中”在其期望值附近的
+
+* 一个简单的集中不等式：中心极限定理
+
+* **Markov 不等式**
+
+  * 假设：随机变量 $Z$ 是非负的
+
+  $$
+  P(Z \ge \epsilon) \le \frac{\mathbb{E}[Z]}{\epsilon}
+  $$
+
+  <img src="./pic/image-20251123121920972.png" alt="image-20251123121920972" style="zoom:33%;" />
+
+  * 含义：随机变量不会超过期望太远
+
+* **Chebyshev 不等式**
+  $$
+  P(|Z - \mathbb{E}[Z]| \ge \epsilon) \le \frac{Var(Z)}{\epsilon^2}
+  $$
+  <img src="./pic/image-20251123122239222.png" alt="image-20251123122239222" style="zoom:33%;" />
+
+  * 含义：随机变量偏离期望的程度，上界受到方差的控制；方差控制随机变量的离散程度
+
+* **大数定律 Weak Law of Large Numbers**
+
+  <img src="./pic/image-20251123122350524.png" alt="image-20251123122350524" style="zoom:50%;" />
+
+  * AI与大数据的不同：有限样本，不存在 $n \rightarrow \infin$
+
+* **Chernoff Bound**  Chernoff 界
+
+  * 对于任意随机变量 $V$ 和任意参数 $\lambda > 0$，有如下不等式成立
+    $$
+    P(V \ge \epsilon) \le \frac{\mathbb{E}[e^{\lambda V}]}{e^{\lambda \epsilon}}
+    $$
+
+  * 处理独立随机变量的和
+
+    <img src="./pic/image-20251123123201648.png" alt="image-20251123123201648" style="zoom: 33%;" />
+
+    <img src="./pic/image-20251123124052772.png" alt="image-20251123124052772" style="zoom:50%;" />
+
+* **Hoeffding’s Lemma**  Hoeffding’s引理
+
+  * 条件：设 $V$ 是一个有界随机变量，满足 $a \le V \le b$，且均值为 0（$\mathbb{E}[V]=0$）
+
+  * 结论：对于任意 $\lambda > 0$，都有
+    $$
+    \mathbb{E}[e^{\lambda V}] \le e^{\frac{\lambda^2(b-a)^2}{8}}
+    $$
+
+  * 含义：指数函数的期望是有界的；有界随机变量的矩生成函数（Moment Generating Function）被一个二次函数指数所控制（类似于高斯分布的性质）
+
+* **Hoeffding’s Inequality**  Hoeffding’s不等式
+
+  * 对于独立随机变量 $X_1, \dots, X_n$，若满足 $a_i \le X_i \le b_i$，则对于任意 $\epsilon > 0$
+    $$
+    P\left(\left|\sum_{i=1}^n (X_i - \mathbb{E}X_i)\right| \ge \epsilon\right) \le 2 \exp\left[-\frac{2\epsilon^2}{\sum_{i=1}^n (b_i - a_i)^2}\right]
+    $$
+
+    * 条件：随机变量有界
+
+  * 有限样本界：对所有 $n$ 都成立
+
+* **McDiarmid’s Inequality**
+
+  <img src="./pic/image-20251123124629729.png" alt="image-20251123124629729" style="zoom:40%;" />
+
+  * 设定：设有 $n$ 个独立的随机变量 $X_1, X_2, \dots, X_n$，以及一个函数 $f: \mathcal{X}^n \to \mathbb{R}$
+
+  * 稳定性条件：如果我们将函数 $f$ 的输入中的任意一个 $x_i$ 替换为 $x'_i$，而保持其他输入不变，函数值的变化幅度是被限制在一个常数 $c_i$ 之内的。数学表达为：
+    $$
+    \sup_{x_1, \dots, x_n, x'_i} |f(x_1, \dots, x_i, \dots, x_n) - f(x_1, \dots, x'_i, \dots, x_n)| \le c_i
+    $$
+    对于所有的 $i \in [1, n]$ 都成立
+
+  * 如果满足上述条件，那么随机变量 $f(X_1, \dots, X_n)$ 偏离其期望值 $\mathbb{E}[f]$ 的概率上界为，其中 $\epsilon > 0$
+    $$
+    P(|f(X_1, \dots, X_n) - \mathbb{E}f(X_1, \dots, X_n)| \ge \epsilon) \le 2 \exp\left(-\frac{2\epsilon^2}{\sum_{i=1}^n c_i^2}\right)
+    $$
+
+  <img src="./pic/image-20251123124657057.png" alt="image-20251123124657057" style="zoom:50%;" />
+
+  * 令 $f$ 是平均函数，则McDiarmid’s不等式退化为Hoeffding’s不等式
 
 ### 4.3 ==Generalization Bound for Finite Hypothesis Space==
 
+有限假设空间的泛化界  $|\mathcal{H}| < 0$ 
 
+> 主要回答：如果我们的备选模型数量（假设空间大小 $|\mathcal{H}|$）是有限的，我们需要多少数据才能保证“训练误差”很好的代表“真实误差”？
+
+**Generalization Bound: Single Hypothesis**
+
+* 对于任何**固定**的假设 $h$，由于数据是随机采样的，训练误差 $\hat{\mathcal{E}}(h)$ 会在真实误差 $\mathcal{E}(h)$ 附近波动
+  $$
+  P(|\hat{\mathcal{E}}(h) - \mathcal{E}(h)| \ge \epsilon) \le 2 e^{-2n\epsilon^2}
+  $$
+
+<img src="./pic/image-20251123125429424.png" alt="image-20251123125429424" style="zoom: 33%;" />
+
+**Generalization Bound: Multiple Hypotheses**
+
+* $h_{\mathcal{D}_n}$：算法利用 $n$ 个数据学出来的模型
+
+* 使用一致界 uniform bound：对所有的假设都满足条件
+  $$
+  P(\exists h \in \mathcal{H}, |\dots| \ge \epsilon) \le \sum_{h \in \mathcal{H}} 2 e^{-2n\epsilon^2} = 2|\mathcal{H}| e^{-2n\epsilon^2}
+  $$
+
+**Generalization Bound: Finite Hypothesis Space** 泛化误差界：期望误差的上界
+
+<img src="./pic/image-20251123130251126.png" alt="image-20251123130251126" style="zoom: 40%;" />
+$$
+\mathcal{E}(h) \le \underbrace{\hat{\mathcal{E}}_{\mathcal{D}_n}(h)}_{\text{Training Error}} + \underbrace{\sqrt{\frac{\ln |\mathcal{H}| + \ln(2/\delta)}{2n}}}_{\text{Complexity Penalty}}
+$$
+
+* 参数含义
+  * $\mathcal{E}(h)$：期望误差（真实误差，不可知）
+  * $\hat{\mathcal{E}}_{\mathcal{D}_n}(h)$：经验误差（训练误差，可知）
+  * $n$：训练样本数量
+  * $|\mathcal{H}|$：假设空间的大小（模型数量）
+  * $\delta$：容忍“坏情况”发生的概率上限
+
+<img src="./pic/image-20251123130335894.png" alt="image-20251123130335894" style="zoom: 67%;" />
+
+<img src="./pic/image-20251123130425961.png" alt="image-20251123130425961" style="zoom: 33%;" />
+
+* 公式右边的第二项 $\sqrt{\frac{\ln |\mathcal{H}| + \ln(2/\delta)}{2n}}$ 被称为复杂度惩罚项 (Complexity Term)。它揭示了机器学习中的几个核心权衡
+  * 样本量 $n$
+    * $n$ 在分母上。数据量越大，惩罚项越小，训练误差就越接近真实误差，泛化能力越强。
+    * 收敛速度是 $O(1/\sqrt{n})$
+  * 模型复杂度 $|\mathcal{H}|$
+    * $|\mathcal{H}|$ 在分子上。备选模型越多（模型越复杂），惩罚项越大，泛化界越松（越容易过拟合）
+    * 奥卡姆剃刀原理
+    * $\log_2 |\mathcal{H}|$ 刻画假设空间的比特数，编码长度；模型需要的编码越长（越复杂），需要的训练数据就越多
+* 局限：该界限仅适用于 $|\mathcal{H}|$ 有限的情况
+
+**PAC Learnability**
+
+* 定理：Any finite hypothesis space (as a priori) is PAC-learnable.
+
+<img src="./pic/image-20251123132903067.png" alt="image-20251123132903067" style="zoom: 33%;" />
+
+* C：正确，不能保证概率1
+* D：错误。降低模型的复杂度，假设空间变小，近似误差增大
 
 ### 4.4 Generalization Bound for Infinite Hypothesis Space
 
+无限假设空间的泛化界
+
+>这一部分主要解决了一个核心矛盾：大多数现代机器学习模型（如线性回归、神经网络）的参数空间是连续的，这意味着假设空间大小 $|\mathcal{H}|$ 是无限的。
+>
+>如果直接套用有限假设空间的泛化界公式 $\sqrt{\frac{\ln|\mathcal{H}|}{2n}}$，结果是无穷大，没有任何意义.
+>
+>为了解决这个问题，引入一套层层递进的复杂度度量体系，用来衡量无限假设空间的“有效大小”。这套体系的逻辑链条是：
+>
+>Rademacher 复杂度 $\to$ 成长函数 (Growth Function) $\to$ VC 维 (VC Dimension)
+
+**Infinite Hypothesis Space**
+
+* 通过对数据的拟合能力的测量，来衡量假设空间
+* 衡量拟合能力：对分 Dichotomy
+  * 对于 $n$ 个数据点，每一个可能的分类结果被称为一个“对分”
+  * 对于 $n$ 个点，最多只有 $2^n$ 种可能的对分
+  * 直观理解：一个假设空间越复杂，它能实现的对分数量就越多。如果它能实现所有可能的 $2^n$ 种对分，说明它极其复杂，甚至能拟合任意噪声
+*  打散 Shattering
+  * 定义：如果假设空间 $\mathcal{H}$ 能够对一组 $n$ 个数据点实现所有可能的 $2^n$ 种对分（即无论你怎么给这 $n$ 个点打标签，$\mathcal{H}$ 里总能找到一个函数把它分对），我们就说 $\mathcal{H}$ 打散（Shatters） 了这组数据
+  * 能打散的数据集越大，说明假设空间越强大（复杂度越高）
+
 #### 4.4.1 ==Rademacher Complexity==
 
+> 直观思想：如果一个模型非常复杂（能力很强），它应该能拟合任意的数据，甚至包括纯随机的噪声
+>
+> Rademacher 复杂度通过测量假设空间 $\mathcal{H}$ 拟合随机噪声标签 $\sigma$ 的能力来定义复杂度
+>
+> - $\sigma_i \in \{-1, +1\}$ 是抛硬币产生的随机标签
+> - 如果模型能很好地预测这些随机噪声（即与噪声的相关性高），说明模型太复杂，容易过拟合
 
+**Rademacher Complexity** 拉德马赫复杂度
+
+* 经验拉德马赫复杂度
+
+  <img src="./pic/image-20251123134342169.png" alt="image-20251123134342169" style="zoom:40%;" />
+
+  * 具有随机性
+
+* 期望拉德马赫复杂度
+
+  <img src="./pic/image-20251123134405604.png" alt="image-20251123134405604" style="zoom: 40%;" />
+
+  * 我们希望：期望拉德马赫复杂度接近1，表示将数据打散，拟合能力好
+
+* 定理：拉德马赫复杂度是 $n$ 上的减函数
+
+  <img src="./pic/image-20251123134722892.png" alt="image-20251123134722892" style="zoom: 40%;" />
+
+* 是空间 $\mathcal{G}$ 的增函数
+
+**Rademacher Complexity Bound**
+
+<img src="./pic/image-20251123192836505.png" alt="image-20251123192836505" style="zoom: 33%;" />
+
+* 泛化与优化不同的地方：只要求空间 $\mathcal{G}$ 是有界函数族， 函数 $g$ 是有界函数
+
+**Function Space $\mathcal{G}$ for 01-Loss**
+
+<img src="./pic/image-20251123194832489.png" alt="image-20251123194832489" style="zoom: 33%;" />
+
+**Rademacher Complexity Bound**  基于 Rademacher 复杂度的泛化界
+
+<img src="./pic/image-20251123194914151.png" alt="image-20251123194914151" style="zoom: 40%;" />
+
+* 描述了二分类问题中（$y \in \{-1, +1\}$），模型的真实误差 (Expected Error) $\mathcal{E}_D(h)$ 的上界
+* 意义：解释了为什么无限假设空间也是可学习的
+* 困难：计算期望 Rademacher 复杂度，指数级 $2^n$ 增长，复杂度过高
+* 需要一个更容易计算的组合度量 (combinatorial measure) 来近似 Rademacher 复杂度
+  * 成长函数 (Growth Function) 和 VC 维 (VC-Dimension)
+  * 它们是 Rademacher 复杂度的组合学上界，且更容易计算
 
 #### 4.4.2 Growth Function
 
+<img src="./pic/image-20251123195842678.png" alt="image-20251123195842678" style="zoom: 33%;" />
 
+* 定义：假设空间 $\mathcal{H}$ 在任意 $n$ 个数据点上能产生的最大不同二分类结果的数量
+  * 衡量了模型在 $n$ 个点上的“表现力”或“自由度”
+* 性质：$\Pi_{\mathcal{H}}(n) \le 2^n$
+
+<img src="./pic/image-20251123200135257.png" alt="image-20251123200135257" style="zoom:33%;" />
+
+* $\Pi_{\mathcal{H}}(n) = 2^n$ 打散
+
+**Massart’s Lemma**
+
+<img src="./pic/image-20251123200312738.png" alt="image-20251123200312738" style="zoom: 33%;" />
+
+* 含义：$A$ 这个集合越大，上界越大
+
+**Growth Function & Rademacher Complexity**
+
+<img src="./pic/image-20251123200411234.png" alt="image-20251123200411234" style="zoom: 33%;" />
+
+* 含义：拉德马赫复杂度与增长函数之间界的关系
+
+**Growth Function Bound**
+
+<img src="./pic/image-20251123200719114.png" alt="image-20251123200719114" style="zoom:40%;" />
+
+* 结论：只要成长函数 $\Pi_{\mathcal{H}}(n)$ 是多项式级别的（例如 $n^d$），那么 $\ln \Pi_{\mathcal{H}}(n) \approx d \ln n$。当 $n \to \infty$ 时，$\sqrt{\frac{d \ln n}{n}} \to 0$，从而保证了泛化误差收敛，确立了学习的有效性
+
+<img src="./pic/image-20251123200808933.png" alt="image-20251123200808933" style="zoom: 33%;" />
+
+* 统计这些组合的数量（即成长函数）比统计假设的数量更本质，它反映了模型的有效复杂度
+  * 这 $n$ 个数据点上能产生多少种不同的标签组合（Output Combinations）
 
 #### 4.4.3 Vapnik-Chervonenkis Dimension
 
+VC-dimension
 
+<img src="./pic/image-20251123201306814.png" alt="image-20251123201306814" style="zoom: 40%;" />
+
+* 衡量：假设空间所能打散的最大的数据集，有多大；能打散的数据点的个数
+
+<img src="./pic/image-20251123201332092.png" alt="image-20251123201332092" style="zoom:40%;" />
+
+**VC-dimension: Hyperplanes**
+
+<img src="./pic/image-20251123201552607.png" alt="image-20251123201552607" style="zoom:40%;" />
+
+* $d$ 维线性空间的 VC-维是 $d+1$
+
+**Sauer’s Lemma**
+
+<img src="./pic/image-20251123201702241.png" alt="image-20251123201702241" style="zoom: 33%;" />
+
+* 增长函数与 VC-维界的关系
+
+<img src="./pic/image-20251123201800692.png" alt="image-20251123201800692" style="zoom:33%;" />
+
+* 如果 VC 维 $d$ 是有限的，那么当样本量 $n > d$ 时，模型的行为数量（成长函数）将从指数级爆炸 ($2^n$) 瞬间坍缩为多项式级增长 ($O(n^d)$) 
+* 这意味着模型失去了拟合任意噪声的能力，被迫开始学习数据的规律
+
+**VC-Dimension Bound** 基于 VC-维的泛化界
+
+<img src="./pic/image-20251123201934044.png" alt="image-20251123201934044" style="zoom:40%;" />
+
+* 含义：只要 VC 维 $d$ 有限，随着数据量 $n \to \infty$，训练误差和真实误差的差距就会趋近于 0
+* “无限假设空间”依然可以进行有效学习的数学保证
+
+<img src="./pic/image-20251123202007418.png" alt="image-20251123202007418" style="zoom:33%;" />
+
+* C：错误
+* D：拉德马赫比VC-维更紧，深度学习中使用拉德马赫界更多，传统的线性模型最常用VC-维
 
 ### 4.5 Generalization Bound for Linear Models
-
-
 
 
 
