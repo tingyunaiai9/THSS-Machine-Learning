@@ -6,7 +6,7 @@
 
 <img src="./pic/2_0.png" style="zoom:50%;" />
 
-### 2.1
+### 2.1 PAC 可学习性与非零近似误差
 
 <img src="./pic/2_1.png" style="zoom:50%;" />
 
@@ -25,7 +25,7 @@
 
 但 XOR 问题本质上线性不可分，该假设空间中表现最好的线性模型 $h^*$ 也无法达到 0 误差，最优的错误率 $\mathcal{E}(h^*)$ 至少是 25%，即 $\mathcal{E}(h^*) > 0$
 
-### 2.2
+### 2.2 不可知与可实现 PAC 学习定义的对比
 
 <img src="./pic/2_2_0.png" style="zoom:50%;" />
 
@@ -84,11 +84,37 @@ $$
 
 * 定义 2 要求 $\mathcal{E}(h^*) = 0$过于理想化，而定义 1 允许最优误差大于 0，仅要求算法能收敛到假设空间内的最优解，更符合实际情况
 
-### 2.3
+### 2.3 基于 NFL 定理的最大假设空间不可学习性
 
 <img src="./pic/2_3.png" style="zoom:50%;" />
 
+当 $\mathcal{X}$ 为无限集时，对于最大的假设空间 $\mathcal{H} = \{0, 1\}^{\mathcal{X}}$ ，由 No-Free-Lunch 定理，有
 
+* 对任意的 $n < |\mathcal{X}|/2$ 及任意的学习算法 $\mathcal{A}: \mathcal{D}_n \mapsto h_{\mathcal{D}_n}$，总存在一个 $\mathcal{X} \times \mathcal{Y}$ 上的分布 $D$，使得
+
+  * 存在一个标签函数 $f: \mathcal{X} \to \{0, 1\}$，满足 $\mathcal{E}(f) = 0$
+  * 对 $\mathcal{D}_n$ 的选择，有至少 $1/7$ 的概率, 使得 $\mathcal{E}(h_{\mathcal{D}_n}) \ge 1/8$
+
+* 此时有 $\mathcal{E}(h^*) = 0$ ，且
+  $$
+  \text{Pr}[\mathcal{E}(h_{\mathcal{D}_n}) \ge 1/8] \ge 1/7
+  $$
+
+使用反证法，若假设空间 $\mathcal{H} = \{0, 1\}^{\mathcal{X}}$​ 是 PAC-可学习的，则该假设空间需满足定义 1，即存在学习算法 $\mathcal{A} : \mathcal{D}^n \to h_{\mathcal{D}_n}$ 以及某个多项式函数 $\text{poly}()$，使得对于任意的 $\varepsilon, \delta > 0$，对所有输入-输出域 $\mathcal{X} \times \mathcal{Y}$ 上的分布 $D$，当样本复杂度 $n \ge \text{poly}(\frac{1}{\epsilon}, \frac{1}{\delta})$ 时，总有
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(h_{\mathcal{D}_n}) - \mathcal{E}(h^*) \ge \epsilon] \le \delta
+$$
+其中 $h^* = \arg \min_{h \in \mathcal{H}} \mathcal{E}(h)$
+
+此时 $\mathcal{E}(h^*) = 0$ ，取 $\varepsilon = 0.1, \delta = 0.1$，当样本复杂度 $n \ge \text{poly}(\frac{1}{\epsilon}, \frac{1}{\delta})$ 时，有
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(h_{\mathcal{D}_n}) \ge 0.1] \le 0.1
+$$
+由于 $\mathcal{X}$ 为无限集，则对任意的 $n < |\mathcal{X}|/2$ ，存在 $n$ 满足 $n \ge \text{poly}(\frac{1}{\epsilon}, \frac{1}{\delta})$ ，此时有
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(h_{\mathcal{D}_n}) \ge 0.1] \ge \text{Pr}[\mathcal{E}(h_{\mathcal{D}_n}) \ge 1/8] \ge 1/7 > 0.1
+$$
+与假设矛盾，故 $\mathcal{H}=\{0,1\}^{\mathcal{X}}$ 不是 PAC-可学习的
 
 ## 3 轴对齐矩形的学习
 
