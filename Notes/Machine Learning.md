@@ -1356,6 +1356,23 @@ $$
 
   * 我们希望：期望拉德马赫复杂度接近1，表示将数据打散，拟合能力好
 
+* 通用定义
+
+  给定一个包含 $n$ 个样本的数据集 $S = \{z_1, z_2, \dots, z_n\}$，$\sigma_i$ 为独立同分布的 Rademacher 随机变量，满足 $P(\sigma_i = 1) = P(\sigma_i = -1) = 1/2$ 
+
+  函数空间 $\mathcal{H}$ 在该样本集上的 **经验 Rademacher 复杂度**
+
+  $$
+  \hat{\mathcal{R}}_S(\mathcal{H}) = \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i h(z_i) \right]
+  $$
+  
+  **期望 Rademacher 复杂度**
+  $$
+  \mathcal{R}_n(\mathcal{H}) 
+  = \mathbb{E}_{S \sim D^n} \left[ \hat{\mathcal{R}}_{S_n}(\mathcal{H}) \right]
+  = \mathbb{E}_{S_n \sim D^n} \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i h(z_i) \right]
+  $$
+
 * 定理：拉德马赫复杂度是 $n$ 上的减函数
 
   <img src="./pic/image-20251123134722892.png" alt="image-20251123134722892" style="zoom: 40%;" />

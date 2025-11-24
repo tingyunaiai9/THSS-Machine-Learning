@@ -122,7 +122,7 @@ $$
 
 <img src="./pic/3_0_2.png" style="zoom:50%;" />
 
-### 3.1
+### 3.1 误差与区域重叠的几何关系
 
 <img src="./pic/3_1.png" style="zoom:50%;" />
 
@@ -143,7 +143,7 @@ $$
 \{ \mathcal{E}(R_{\mathcal{D}_n}) > \epsilon \} \subset \bigcup_{i=1}^4 \{ R_{\mathcal{D}_n} \cap r_i = \emptyset\}
 $$
 
-### 3.2
+### 3.2 单条带不重叠概率
 
 <img src="./pic/3_2.png" style="zoom:50%;" />
 
@@ -163,7 +163,7 @@ $$
 \le (1 - \frac{\epsilon}{4})^n
 $$
 
-### 3.3
+### 3.3 任意条带不重叠概率 (联合界)
 
 <img src="./pic/3_3.png" style="zoom:50%;" />
 
@@ -180,7 +180,7 @@ $$
 \le 4 \times (1 - \frac{\epsilon}{4})^n
 $$
 
-### 3.4
+### 3.4 泛化误差概率上界证明
 
 <img src="./pic/3_4.png" style="zoom:50%;" />
 
@@ -203,7 +203,7 @@ $$
 \le 4 \exp (-n \epsilon / 4)
 $$
 
-### 3.5
+### 3.5 样本复杂度分析
 
 <img src="./pic/3_5.png" style="zoom:50%;" />
 
@@ -254,11 +254,26 @@ $$
 
 ### 5.1 Rademacher 复杂度
 
+> 给定一个包含 $n$ 个样本的数据集 $S = \{z_1, z_2, \dots, z_n\}$，$\sigma_i$ 为独立同分布的 Rademacher 随机变量，满足 $P(\sigma_i = 1) = P(\sigma_i = -1) = 1/2$ 
+>
+> 函数空间 $\mathcal{H}$ 在该样本集上的 **经验 Rademacher 复杂度**
+> $$
+> \hat{\mathcal{R}}_S(\mathcal{H}) = \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i h(z_i) \right]
+> $$
+> **期望 Rademacher 复杂度**
+> $$
+> \mathcal{R}_n(\mathcal{H}) 
+> = \mathbb{E}_{S \sim D^n} \left[ \hat{\mathcal{R}}_{S_n}(\mathcal{H}) \right]
+> = \mathbb{E}_{S_n \sim D^n} \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i h(z_i) \right]
+> $$
+
 <img src="./pic/5_1_0.png" style="zoom:50%;" />
 
 #### 5.1.1
 
 <img src="./pic/5_1_1.png" style="zoom:50%;" />
+
+
 
 
 
