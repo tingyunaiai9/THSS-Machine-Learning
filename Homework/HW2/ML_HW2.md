@@ -207,13 +207,48 @@ $$
 
 <img src="./pic/3_5.png" style="zoom:50%;" />
 
+由 3.4 中结论，$\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(R_{\mathcal{D}_n}) > \epsilon] \le 4 \exp (-n \epsilon / 4)$ ，取 $\delta \ge 4 \exp (-n \epsilon / 4)$ ，此时有 $\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(R_{\mathcal{D}_n}) > \epsilon] \le \delta$
 
+解不等式 $\delta \ge 4 \exp (-n \epsilon / 4)$ ，得到 $n$ 满足
+$$
+n \ge \frac{4}{\epsilon} \ln(\frac{4}{\delta})
+$$
+故可以取多项式函数为
+$$
+\text{poly}\left(\frac{1}{\epsilon}, \frac{1}{\delta} \right) = \frac{4}{\epsilon} \ln(\frac{4}{\delta})
+$$
+注：该式子并不是严格的代数多项式，但增长速度不超过多项式，满足 PAC 学习中对样本复杂度的要求
 
 ## 4 有限假设空间的泛化界
 
 <img src="./pic/4.png" style="zoom:50%;" />
 
+>Hoeffding 不等式：对于独立随机变量 $X_1, \dots, X_n$，若满足 $a_i \le X_i \le b_i$，则对于任意 $\epsilon > 0$
+>
+>$$
+>P\left(\left|\sum_{i=1}^n (X_i - \mathbb{E}X_i)\right| \ge \epsilon\right) \le 2 \exp\left[-\frac{2\epsilon^2}{\sum_{i=1}^n (b_i - a_i)^2}\right]
+>$$
+>
 
+设随机变量 $Z_i = \mathbb{I}[f(x_i) = +1]$，表示第 $i$ 个样本是否为正例， $Z_1, \dots, Z_n$ 为独立随机变量
+
+则有 $Z_i \in \{0, 1\}, 0 \le Z_i \le 1$ ，可以取 $a_i = 0, b_i = 1$
+
+且 $Z_i$ 的期望是 $\mathbb{E}[Z_i] = p_+$ ，$n$ 个样本的均值是 $\bar{Z} = \frac{1}{n}\sum_{i=1}^n Z_i = \hat{p}_+$
+
+使用 Hoeffding 不等式，对于独立变量 $Z_i \in [a, b]$，有：
+$$
+P\left(\left|\frac{1}{n}\sum_{i=1}^n Z_i - \mathbb{E}[Z]\right| \ge \epsilon\right) \le 2 \exp\left(-\frac{2n\epsilon^2}{(b-a)^2}\right)
+$$
+带入，得到
+$$
+P(|\hat{p}_+ - p_+| \ge \epsilon) \le 2 \exp\left(-\frac{2n\epsilon^2}{(1-0)^2}\right) = 2 \exp(-2n\epsilon^2)
+$$
+取 $2 \exp(-2n\epsilon^2) = \delta$ ，解得 $\epsilon = \sqrt{\frac{\ln(2/\delta)}{2n}}$ ，即
+$$
+P(|\hat{p}_+ - p_+| \ge \sqrt{\frac{\ln(2/\delta)}{2n}}) \le \delta
+$$
+则有：$|\hat{p}_+ - p_+| \le \sqrt{\frac{\ln(2/\delta)}{2n}}$ 成立的概率至少为 $1-\delta$ ，得证
 
 ## 5 无限假设空间的泛化界
 

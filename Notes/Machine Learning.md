@@ -1212,7 +1212,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
   * 含义：指数函数的期望是有界的；有界随机变量的矩生成函数（Moment Generating Function）被一个二次函数指数所控制（类似于高斯分布的性质）
 
-* **Hoeffding’s Inequality**  Hoeffding’s不等式
+* **Hoeffding’s Inequality**  Hoeffding 不等式
 
   * 对于独立随机变量 $X_1, \dots, X_n$，若满足 $a_i \le X_i \le b_i$，则对于任意 $\epsilon > 0$
     $$
@@ -1220,6 +1220,11 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
     $$
 
     * 条件：随机变量有界
+
+  * 对于独立变量 $Z_i \in [a, b]$，有：
+    $$
+    P\left(\left|\frac{1}{n}\sum_{i=1}^n Z_i - \mathbb{E}[Z]\right| \ge \epsilon\right) \le 2 \exp\left(-\frac{2n\epsilon^2}{(b-a)^2}\right)
+    $$
 
   * 有限样本界：对所有 $n$ 都成立
 
