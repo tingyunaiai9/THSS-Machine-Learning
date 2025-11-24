@@ -1290,7 +1290,7 @@ $$
 
 **PAC Learnability**
 
-* 定理：Any finite hypothesis space (as a priori) is PAC-learnable.
+* 有限假设空间的 PAC 可学习性定理：Any finite hypothesis space (as a priori) is PAC-learnable.
 
 <img src="./pic/image-20251123132903067.png" alt="image-20251123132903067" style="zoom: 33%;" />
 
