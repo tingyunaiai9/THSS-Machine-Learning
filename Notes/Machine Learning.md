@@ -1081,8 +1081,8 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
   * $h^*$ ：最优假设 (Best hypothesis)
   * $h$ ：学到的假设 (Learned hypothesis)
 * 先验知识：人为选择假设空间 $\mathcal{H}$ ，假设空间 $\mathcal{H}$ 给定后，逼近误差不变，只能减小近似误差
-* 大数据：减小估计误差 Estimation Error
-* 大模型：假设空间 $\mathcal{H}$ 大，减小逼近误差/近似误差 Approximation Error
+* 大数据：减小**估计误差 Estimation Error**
+* 大模型：假设空间 $\mathcal{H}$ 大，减小**逼近误差/近似误差 Approximation Error**
 
 **Generalization Bound **泛化界
 

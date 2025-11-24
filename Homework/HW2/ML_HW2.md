@@ -58,7 +58,7 @@ $$
 
 <img src="./pic/2_2_2.png" style="zoom:50%;" />
 
-当 $\mathcal{H}$ 满足定义1时，即存在学习算法 $\mathcal{A} : \mathcal{D}^n \to h_{\mathcal{D}_n}$ 以及某个多项式函数 $\text{poly}()$，使得对于任意的 $\varepsilon, \delta > 0$，对所有输入-输出域 $\mathcal{X} \times \mathcal{Y}$ 上的分布 $D$，当样本复杂度 $n \ge \text{poly}(\frac{1}{\epsilon}, \frac{1}{\delta})$ 时，总有
+当 $\mathcal{H}$ 满足定义 1 时，即存在学习算法 $\mathcal{A} : \mathcal{D}^n \to h_{\mathcal{D}_n}$ 以及某个多项式函数 $\text{poly}()$，使得对于任意的 $\varepsilon, \delta > 0$，对所有输入-输出域 $\mathcal{X} \times \mathcal{Y}$ 上的分布 $D$，当样本复杂度 $n \ge \text{poly}(\frac{1}{\epsilon}, \frac{1}{\delta})$ 时，总有
 $$
 \underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(h_{\mathcal{D}_n}) - \mathcal{E}(h^*) \ge \epsilon] \le \delta
 $$
@@ -70,13 +70,19 @@ $$
 $$
 \underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(h_{\mathcal{D}_n}) \ge \epsilon] \le \delta
 $$
-即 $\mathcal{H}$ 满足定义2，得证
+即 $\mathcal{H}$ 满足定义 2，得证
 
 #### 2.2.3
 
 <img src="./pic/2_2_3.png" style="zoom:50%;" />
 
+* 定义 1 在实际的机器学习的场景中更加适用
 
+* 因为在实际应用场景中，图像生成、文本预测等任务极其复杂，选择的假设空间 $\mathcal{H}$ 通常无法完美包含真实的映射函数 $f$ ，存在近似误差 Approxination Error，最优误差 $\mathcal{E}(h^*) > 0$
+
+  <img src="./pic/2_2_3_error.png" style="zoom:33%;" />
+
+* 定义 2 要求 $\mathcal{E}(h^*) = 0$过于理想化，而定义 1 允许最优误差大于 0，仅要求算法能收敛到假设空间内的最优解，更符合实际情况
 
 ### 2.3
 
