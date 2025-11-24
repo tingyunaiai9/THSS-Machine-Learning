@@ -159,7 +159,8 @@ $$
 $$
 即
 $$
-\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\{R_{\mathcal{D}_n} \cap r_i = \emptyset\}] \le (1 - \frac{\epsilon}{4})^n
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\{R_{\mathcal{D}_n} \cap r_i = \emptyset\}] 
+\le (1 - \frac{\epsilon}{4})^n
 $$
 
 ### 3.3
@@ -183,7 +184,24 @@ $$
 
 <img src="./pic/3_4.png" style="zoom:50%;" />
 
+由 3.1 中结论，如果误差 $\mathcal{E}(R_{\mathcal{D}_n}) > \epsilon$ ，那么 $R_{\mathcal{D}_n}$ 必然和某个 $r_i$ 不重叠，即
 
+$$
+\{ \mathcal{E}(R_{\mathcal{D}_n}) > \epsilon \} \subset \bigcup_{i=1}^4 \{ R_{\mathcal{D}_n} \cap r_i = \emptyset\}
+$$
+则有
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(R_{\mathcal{D}_n}) > \epsilon] 
+\le \underset{\mathcal{D}_n \sim D^n}{\text{Pr}} \left[ \bigcup_{i=1}^{4} \{ R_{\mathcal{D}_n} \cap r_i = \emptyset \} \right]
+$$
+又由 3.3 中结论，有 $\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} \left[ \bigcup_{i=1}^{4} \{ R_{\mathcal{D}_n} \cap r_i = \emptyset \} \right]
+\le 4 \times (1 - \frac{\epsilon}{4})^n$ 
+
+利用不等式 $\forall x \in \mathbb{R}, 1-x \le e^{-x}$ ，有 $1 - \frac{\epsilon}{4} \le e^{\frac{\epsilon}{4}}, (1 - \frac{\epsilon}{4})^n \le \exp (-n \epsilon / 4)$ ，则有
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(R_{\mathcal{D}_n}) > \epsilon] 
+\le 4 \exp (-n \epsilon / 4)
+$$
 
 ### 3.5
 
