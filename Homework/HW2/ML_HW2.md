@@ -58,7 +58,19 @@ $$
 
 <img src="./pic/2_2_2.png" style="zoom:50%;" />
 
+当 $\mathcal{H}$ 满足定义1时，即存在学习算法 $\mathcal{A} : \mathcal{D}^n \to h_{\mathcal{D}_n}$ 以及某个多项式函数 $\text{poly}()$，使得对于任意的 $\varepsilon, \delta > 0$，对所有输入-输出域 $\mathcal{X} \times \mathcal{Y}$ 上的分布 $D$，当样本复杂度 $n \ge \text{poly}(\frac{1}{\epsilon}, \frac{1}{\delta})$ 时，总有
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(h_{\mathcal{D}_n}) - \mathcal{E}(h^*) \ge \epsilon] \le \delta
+$$
+其中 $h^* = \arg \min_{h \in \mathcal{H}} \mathcal{E}(h)$
 
+则，当未知真值函数 $f \in \mathcal{H}, y = f(x)$ 时，对于所有输入域 $\mathcal{X}$ 上的分布 $D_{\mathcal{X}}$，对于由 $D_{\mathcal{X}}$ 与 $f$ 组合得到的 $\mathcal{X} \times \mathcal{Y}$ 上分布 $D$，当样本复杂度 $n \ge \text{poly}(\frac{1}{\epsilon}, \frac{1}{\delta})$ 时
+
+由 2.2.1 中证明，$\min_{h \in H} \mathcal{E}(h) = 0$ ，即 $\mathcal{E}(h^*) = 0$ ，带入定义1中的不等式，有
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\mathcal{E}(h_{\mathcal{D}_n}) \ge \epsilon] \le \delta
+$$
+即 $\mathcal{H}$ 满足定义2，得证
 
 #### 2.2.3
 

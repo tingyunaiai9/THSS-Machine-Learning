@@ -1115,6 +1115,14 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 > PAC 学习回答了：我们需要多少数据，才能以很高的概率学到一个误差很小的模型？
 
+**中文定义**
+
+<img src="./pic/image-20251124162323152.png" alt="image-20251124162323152" style="zoom: 50%;" />
+
+<img src="./pic/image-20251124162348631.png" alt="image-20251124162348631" style="zoom:50%;" />
+
+**英文定义**
+
 <img src="./pic/image-20251123114338341.png" alt="image-20251123114338341" style="zoom:50%;" />
 
 * 一个假设空间 $\mathcal{H}$ 被称为是 PAC 可学习的 (PAC-learnable)，必须满足以下条件
