@@ -147,7 +147,20 @@ $$
 
 <img src="./pic/3_2.png" style="zoom:50%;" />
 
+$R_{\mathcal{D}_n}$ 是包含所有训练集中正例的最小矩形，如果 $R_{\mathcal{D}_n}$ 与条带 $r_i$ 没有重叠，说明训练集中没有任何一个正例落在了条带 $r_i$ 里
 
+其中，每个样本落入区域 $r_i$ 的概率是固定的$P(r_i) \ge \epsilon/4$ ，满足独立同分布
+
+单个样本 $x$ 落入 $r_i$ 的概率是 $P(x \in r_i) \ge \epsilon/4$ ，单个样本不落入 $r_i$ 的概率是 $1 - P(x \in r_i) \le 1 - \epsilon/4$
+
+由于 $n$ 条样本独立同分布，有 $n$ 条样本都不落入 $r_i$ 的概率为
+$$
+(1 - P(x \in r_i))^n \le (1 - \frac{\epsilon}{4})^n
+$$
+即
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\{R_{\mathcal{D}_n} \cap r_i = \emptyset\}] \le (1 - \frac{\epsilon}{4})^n
+$$
 
 ### 3.3
 
