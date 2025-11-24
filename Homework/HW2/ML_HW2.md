@@ -126,7 +126,22 @@ $$
 
 <img src="./pic/3_1.png" style="zoom:50%;" />
 
+使用反证法，假设误差 $\mathcal{E}(R_{\mathcal{D}_n}) > \epsilon$ ，且 $R_{\mathcal{D}_n}$ 与所有四个条带 $r_1, r_2, r_3, r_4$ 都有重叠
 
+由于 $R_{\mathcal{D}_n}$ 是轴对齐矩形，若它与 $R$ 四周各边的条带 $r_i$ 均相交，则其未覆盖的区域（误差区域）$R \setminus R_{\mathcal{D}_n}$ 将完全被包含在四个条带的并集 $\bigcup_{i=1}^4 r_i$ 之中
+
+为了保证误差上界的紧致性，假设数据分布是连续的，因此可以取到恰好包含 $\epsilon/4$ 概率质量的条带。在这种假设下，可以直接取等号，即
+$$
+P(r_i) = \frac{\epsilon}{4}
+$$
+根据概率的可加性和单调性，有
+$$
+\mathcal{E}(R_{\mathcal{D}_n}) = P(R \setminus R_{\mathcal{D}_n}) \le P(\bigcup_{i=1}^4 r_i) \le \sum_{i=1}^4 P(r_i) = 4 \times \frac{\epsilon}{4} = \epsilon
+$$
+与 $\mathcal{E}(R_{\mathcal{D}_n}) > \epsilon$ 矛盾，故假设不成立，则有：如果误差 $\mathcal{E}(R_{\mathcal{D}_n}) > \epsilon$ ，那么 $R_{\mathcal{D}_n}$ 必然和某个 $r_i$ 不重叠，即
+$$
+\{ \mathcal{E}(R_{\mathcal{D}_n}) > \epsilon \} \subset \bigcup_{i=1}^4 \{ R_{\mathcal{D}_n} \cap r_i = \emptyset\}
+$$
 
 ### 3.2
 
