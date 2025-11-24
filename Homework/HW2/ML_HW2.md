@@ -166,7 +166,18 @@ $$
 
 <img src="./pic/3_3.png" style="zoom:50%;" />
 
+> Union Bound（联合界）
+> $$
+> P(A \cup B) \le P(A) + P(B) \\
+> P(\cup A_i) \le \sum P(A_i)
+> $$
 
+使用 union bound 和 3.2 中结论，有
+$$
+\underset{\mathcal{D}_n \sim D^n}{\text{Pr}} \left[ \bigcup_{i=1}^{4} \{ R_{\mathcal{D}_n} \cap r_i = \emptyset \} \right]
+\le \sum_{i=1}^4 \underset{\mathcal{D}_n \sim D^n}{\text{Pr}} [\{R_{\mathcal{D}_n} \cap r_i = \emptyset\}] 
+\le 4 \times (1 - \frac{\epsilon}{4})^n
+$$
 
 ### 3.4
 
