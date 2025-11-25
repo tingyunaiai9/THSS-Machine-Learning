@@ -269,7 +269,7 @@ $$
 
 <img src="./pic/5_1_0.png" style="zoom:50%;" />
 
-#### 5.1.1
+#### 5.1.1 单调性
 
 <img src="./pic/5_1_1.png" style="zoom:50%;" />
 
@@ -285,9 +285,9 @@ $$
 $$
 \sup_{h \in \mathcal{H}} \sum_{i=1}^n \sigma_i h(x_i) \le \sup_{h \in \mathcal{H}'} \sum_{i=1}^n \sigma_i h(x_i)
 $$
-对两边同时取期望 $\mathbb{E}_\sigma$ 并除以 $n$，不等号保持不变，再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，得到：若 $\mathcal{H} \subseteq \mathcal{H}'$，则 $\mathcal{R}_n(\mathcal{H}) \le \mathcal{R}_n(\mathcal{H}')$
+对两边同时取期望 $\mathbb{E}_\sigma$ 并除以 $n$，不等号保持不变，再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，得到 Rademacher 复杂度的单调性性质：若 $\mathcal{H} \subseteq \mathcal{H}'$，则 $\mathcal{R}_n(\mathcal{H}) \le \mathcal{R}_n(\mathcal{H}')$
 
-#### 5.1.2
+#### 5.1.2 缩放
 
 <img src="./pic/5_1_2.png" style="zoom:50%;" />
 
@@ -308,12 +308,12 @@ $$
 
 * 当 $\alpha < 0$ 时，$\sup (\alpha \cdot \text{Sum}) = \alpha \cdot \inf (\text{Sum}) = -\alpha \cdot \sup (-\text{Sum})$ ，由于$\sigma$ 分布是对称的，有 $\mathbb{E}[\sup (-\text{Sum})] = \mathbb{E}[\sup (\text{Sum})]$ ，从而有 $\hat{\mathcal{R}}_S(\alpha \mathcal{H}) = -\alpha \hat{\mathcal{R}}_S(\mathcal{H})$
 
-* 综上，再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，可以得到
+* 综上，再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，可以得到 Rademacher 复杂度的缩放性质
   $$
   \forall \alpha \in \mathbb{R}, \mathcal{R}_n(\alpha \mathcal{H}) = |\alpha| \mathcal{R}_n(\mathcal{H})
   $$
 
-#### 5.1.3
+#### 5.1.3 线性组合
 
 <img src="./pic/5_1_3.png" style="zoom:50%;" />
 
@@ -329,16 +329,39 @@ $$
 $$
 \hat{\mathcal{R}}_S(\mathcal{H} + \mathcal{H}') = \hat{\mathcal{R}}_S(\mathcal{H}) + \hat{\mathcal{R}}_S(\mathcal{H}')
 $$
-再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，可以得到线性组合
+再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，可以得到 Rademacher 复杂度的线性组合性质
 $$
 \mathcal{R}_n(\mathcal{H} + \mathcal{H}') = \mathcal{R}_n(\mathcal{H}) + \mathcal{R}_n(\mathcal{H}')
 $$
 
-#### 5.1.4
+#### 5.1.4 凸包
 
 <img src="./pic/5_1_4.png" style="zoom:50%;" />
 
+* 由 $\mathcal{H} \subseteq \text{convex-hull}(\mathcal{H})$，由 5.1.1 中证明的 Rademacher 复杂度的单调性性质，有
+  $$
+  \mathcal{R}_n(\mathcal{H}) \le \mathcal{R}_n(\text{convex-hull}(\mathcal{H}))
+  $$
 
+* 凸包中的任意函数 $f$ 可以写成基函数的线性组合：$f(x) = \sum_j \lambda_j h_j(x)$，其中 $\sum \lambda_j = 1, \lambda_j \ge 0$ ，则有
+  $$
+  \sup_{f \in \text{conv}(\mathcal{H})} \sum_{i=1}^n \sigma_i f(x_i) = \sup_{\lambda} \sum_j \lambda_j \left( \sum_{i=1}^n \sigma_i h_j(x_i) \right)
+  $$
+  由线性函数的最大值在顶点处取得，对于上述加权和有
+  $$
+  \sup_{\lambda} \sum_j \lambda_j \left( \sum_{i=1}^n \sigma_i h_j(x_i) \right) \le \max_j (\sum_i \sigma_i h_j(x_i)) = \sup_{h \in \mathcal{H}} \sum_i \sigma_i h(x_i)
+  $$
+  从而，两边同时取期望 $\mathbb{E}_\sigma$ 并除以 $n$，有 $\hat{\mathcal{R}}_S(\text{convex-hull}(\mathcal{H})) \le \hat{\mathcal{R}}_S(\mathcal{H})$
+
+  再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，有
+  $$
+  \mathcal{R}_n(\text{convex-hull}(\mathcal{H})) \le \mathcal{R}_n(\mathcal{H})
+  $$
+
+* 综上，可以得到 Rademacher 复杂度的凸包性质
+  $$
+  \mathcal{R}_n(\text{convex-hull}(\mathcal{H})) = \mathcal{R}_n(\mathcal{H})
+  $$
 
 ### 5.2 增长函数
 

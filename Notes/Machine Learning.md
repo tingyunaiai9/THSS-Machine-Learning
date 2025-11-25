@@ -1379,6 +1379,9 @@ $$
 
 * 是空间 $\mathcal{G}$ 的增函数
 
+
+<img src="pic/image-20251125103655865.png" alt="image-20251125103655865" style="zoom: 67%;" />
+
 **Rademacher Complexity Bound**
 
 <img src="./pic/image-20251123192836505.png" alt="image-20251123192836505" style="zoom: 33%;" />
