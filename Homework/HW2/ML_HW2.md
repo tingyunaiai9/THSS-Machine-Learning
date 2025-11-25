@@ -285,7 +285,7 @@ $$
 $$
 \sup_{h \in \mathcal{H}} \sum_{i=1}^n \sigma_i h(x_i) \le \sup_{h \in \mathcal{H}'} \sum_{i=1}^n \sigma_i h(x_i)
 $$
-对两边同时取期望 $\mathbb{E}_\sigma$ 并除以 $n$，不等号保持不变，故得到：若 $\mathcal{H} \subseteq \mathcal{H}'$，则 $\mathcal{R}_n(\mathcal{H}) \le \mathcal{R}_n(\mathcal{H}')$
+对两边同时取期望 $\mathbb{E}_\sigma$ 并除以 $n$，不等号保持不变，再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，得到：若 $\mathcal{H} \subseteq \mathcal{H}'$，则 $\mathcal{R}_n(\mathcal{H}) \le \mathcal{R}_n(\mathcal{H}')$
 
 #### 5.1.2
 
@@ -304,11 +304,11 @@ $$
 \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i (\alpha h(z_i)) \right] = \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{\alpha}{n} \sum_{i=1}^n \sigma_i  h(z_i) \right]
 $$
 
-* 当 $\alpha \ge 0$ 时，$\sup (\alpha \cdot \text{Sum}) = \alpha \cdot \sup (\text{Sum})$ ，于是有 $\mathcal{R}_n(\alpha \mathcal{H}) = \alpha \mathcal{R}_n(\mathcal{H})$
+* 当 $\alpha \ge 0$ 时，$\sup (\alpha \cdot \text{Sum}) = \alpha \cdot \sup (\text{Sum})$ ，于是有 $\hat{\mathcal{R}}_S(\alpha \mathcal{H}) = \alpha \hat{\mathcal{R}}_S(\mathcal{H})$
 
-* 当 $\alpha < 0$ 时，$\sup (\alpha \cdot \text{Sum}) = \alpha \cdot \inf (\text{Sum}) = -\alpha \cdot \sup (-\text{Sum})$ ，由于$\sigma$ 分布是对称的，有 $\mathbb{E}[\sup (-\text{Sum})] = \mathbb{E}[\sup (\text{Sum})]$ ，从而有 $\mathcal{R}_n(\alpha \mathcal{H}) = -\alpha \mathcal{R}_n(\mathcal{H})$
+* 当 $\alpha < 0$ 时，$\sup (\alpha \cdot \text{Sum}) = \alpha \cdot \inf (\text{Sum}) = -\alpha \cdot \sup (-\text{Sum})$ ，由于$\sigma$ 分布是对称的，有 $\mathbb{E}[\sup (-\text{Sum})] = \mathbb{E}[\sup (\text{Sum})]$ ，从而有 $\hat{\mathcal{R}}_S(\alpha \mathcal{H}) = -\alpha \hat{\mathcal{R}}_S(\mathcal{H})$
 
-* 综上，可以得到
+* 综上，再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，可以得到
   $$
   \forall \alpha \in \mathbb{R}, \mathcal{R}_n(\alpha \mathcal{H}) = |\alpha| \mathcal{R}_n(\mathcal{H})
   $$
@@ -317,7 +317,22 @@ $$
 
 <img src="./pic/5_1_3.png" style="zoom:50%;" />
 
+当变量独立选择时，有 $\sup(A+B) = \sup A + \sup B$
 
+而此时，$h$ 和 $h'$ 是分别从两个独立的集合中选取的，可以分别选择最优的 $h$ 和最优的 $h'$ ，从而有
+$$
+\sup_{h \in \mathcal{H}, h' \in \mathcal{H}'} \sum_{i=1}^n \sigma_i (h(x_i) + h'(x_i)) \\
+=  \sup_{h \in \mathcal{H}, h' \in \mathcal{H}'} \left( \sum_{i=1}^n \sigma_i h(x_i) + \sum_{i=1}^n \sigma_i h'(x_i) \right) \\
+=  \sup_{h \in \mathcal{H}} \left( \sum_{i=1}^n \sigma_i h(x_i) \right) + \sup_{h' \in \mathcal{H}'} \left( \sum_{i=1}^n \sigma_i h'(x_i) \right) 
+$$
+两边同时取期望 $\mathbb{E}_\sigma$ 并除以 $n$，使用期望的线性性质，等号保持不变，得到
+$$
+\hat{\mathcal{R}}_S(\mathcal{H} + \mathcal{H}') = \hat{\mathcal{R}}_S(\mathcal{H}) + \hat{\mathcal{R}}_S(\mathcal{H}')
+$$
+再对 $S$ 取期望 $\mathbb{E}_{S_n \sim D^n}$，可以得到线性组合
+$$
+\mathcal{R}_n(\mathcal{H} + \mathcal{H}') = \mathcal{R}_n(\mathcal{H}) + \mathcal{R}_n(\mathcal{H}')
+$$
 
 #### 5.1.4
 
