@@ -273,15 +273,45 @@ $$
 
 <img src="./pic/5_1_1.png" style="zoom:50%;" />
 
+> 上确界 sup 的性质
+>
+> * 若 $A \subseteq B$，则 $\sup_{x \in A} f(x) \le \sup_{x \in B} f(x)$
+> * $\sup_{x, y} (f(x) + g(y)) = \sup_x f(x) + \sup_y g(y)$ （当 $x$ 和 $y$ 相互独立选择时）
+> * $\sup_x c \cdot f(x) = c \cdot \sup_x f(x)$ （若 $c > 0$）
+>
+> 期望 ($\mathbb{E}$) 的线性性质：$\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$
 
-
-
+对于任意固定的样本 $S$ 和噪声 $\sigma$，由于 $\mathcal{H} \subseteq \mathcal{H}'$，根据上确界的定义，有
+$$
+\sup_{h \in \mathcal{H}} \sum_{i=1}^n \sigma_i h(x_i) \le \sup_{h \in \mathcal{H}'} \sum_{i=1}^n \sigma_i h(x_i)
+$$
+对两边同时取期望 $\mathbb{E}_\sigma$ 并除以 $n$，不等号保持不变，故得到：若 $\mathcal{H} \subseteq \mathcal{H}'$，则 $\mathcal{R}_n(\mathcal{H}) \le \mathcal{R}_n(\mathcal{H}')$
 
 #### 5.1.2
 
 <img src="./pic/5_1_2.png" style="zoom:50%;" />
 
+$$
+\mathcal{R}_n(\mathcal{H}) 
+= \mathbb{E}_{S \sim D^n} \left[ \hat{\mathcal{R}}_{S_n}(\mathcal{H}) \right]
+= \mathbb{E}_{S_n \sim D^n} \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i h(z_i) \right] \\
+\mathcal{R}_n(\alpha \mathcal{H}) 
+= \mathbb{E}_{S \sim D^n} \left[ \hat{\mathcal{R}}_{S_n}(\alpha \mathcal{H}) \right]
+= \mathbb{E}_{S_n \sim D^n} \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i (\alpha h(z_i)) \right]
+$$
+其中，对于 
+$$
+\mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i (\alpha h(z_i)) \right] = \mathbb{E}_{\boldsymbol{\sigma}} \left[ \sup_{h \in \mathcal{H}} \frac{\alpha}{n} \sum_{i=1}^n \sigma_i  h(z_i) \right]
+$$
 
+* 当 $\alpha \ge 0$ 时，$\sup (\alpha \cdot \text{Sum}) = \alpha \cdot \sup (\text{Sum})$ ，于是有 $\mathcal{R}_n(\alpha \mathcal{H}) = \alpha \mathcal{R}_n(\mathcal{H})$
+
+* 当 $\alpha < 0$ 时，$\sup (\alpha \cdot \text{Sum}) = \alpha \cdot \inf (\text{Sum}) = -\alpha \cdot \sup (-\text{Sum})$ ，由于$\sigma$ 分布是对称的，有 $\mathbb{E}[\sup (-\text{Sum})] = \mathbb{E}[\sup (\text{Sum})]$ ，从而有 $\mathcal{R}_n(\alpha \mathcal{H}) = -\alpha \mathcal{R}_n(\mathcal{H})$
+
+* 综上，可以得到
+  $$
+  \forall \alpha \in \mathbb{R}, \mathcal{R}_n(\alpha \mathcal{H}) = |\alpha| \mathcal{R}_n(\mathcal{H})
+  $$
 
 #### 5.1.3
 
