@@ -367,7 +367,32 @@ $$
 
 <img src="./pic/5_2.png" style="zoom:50%;" />
 
+> 增长函数 (Growth Function)： $\Pi_{\mathcal{H}}(n)$ 为假设空间 $\mathcal{H}$ 在任意 $n$ 个样本点上能产生的最大不同二分类结果（Dichotomies）的数量
+> $$
+> \Pi_{\mathcal{H}}(n) = \max_{\{x_1, ..., x_n\} \subseteq \mathcal{X}} |\{ (h(x_1), ..., h(x_n)) : h \in \mathcal{H} \}|
+> $$
+> Massart's Lemma 推论：Rademacher 复杂度与增长函数的关系
+> $$
+> \mathcal{R}_n(\mathcal{H}) \le \sqrt{\frac{2 \ln \Pi_{\mathcal{H}}(n)}{n}}
+> $$
 
+对于函数族 $\mathcal{H} = \{h_{[a,b]} | a, b \in \mathbb{R}, a \le b\}$，它将实轴上的样本点分为两类：落在区间 $[a, b]$ 内的为 $+1$，落在区间外的为 $-1$ 
+
+于是得到对样本的要求：对于排好序的样本点，所有正例 $+1$ 必须是连续相邻的
+
+从而可得：对于一维实数轴上的 $n$ 个点，假设空间 $\mathcal{H}$ 产生的二分对应于样本序列中连续的 $+1$ 片段，有以下两种情况
+
+1. 在 $n+1$ 个可能的切分点（样本间隙及两端）中选择 2 个作为区间的起点和终点，即 $\binom{n+1}{2}$ 种非空情况
+2. 全为 $-1$ 的空集情况
+
+可得增长函数为
+$$
+\Pi_{\mathcal{H}}(n) = \binom{n+1}{2} + 1 = \frac{n(n+1)}{2} + 1
+$$
+根据Massart's Lemma 推论，ademacher 复杂度满足 $\mathcal{R}_n(\mathcal{H}) \le \sqrt{\frac{2 \ln \Pi_{\mathcal{H}}(n)}{n}}$ ，代入可得
+$$
+\mathcal{R}_n(\mathcal{H}) \le \sqrt{\frac{2 \ln (\frac{n^2+n}{2} + 1)}{n}}
+$$
 
 ### 5.3 VC 维
 
