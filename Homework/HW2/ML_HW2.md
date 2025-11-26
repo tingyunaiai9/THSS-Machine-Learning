@@ -567,10 +567,23 @@ $$
 
 <img src="./pic/6_3.png" style="zoom:50%;" />
 
+使用基于经验 Rademacher 复杂度的泛化界公式
+$$
+\mathcal{E}(h) \le \hat{\mathcal{E}}(h) + 2 \hat{\mathcal{R}}_S(\mathcal{H}_k) + 3\sqrt{\frac{\ln(2/\delta)}{2n}}
+$$
+将 6.2 的结论 $\hat{\mathcal{R}}_S(\mathcal{H}_k) \le \frac{2k}{n}$ 代入，有
+$$
+\mathcal{E}(h) \le \hat{\mathcal{E}}(h) + \frac{4k}{n} + 3\sqrt{\frac{\ln(2/\delta)}{2n}}
+$$
+以下证明 $\mathcal{H}_k$ 是 PAC 可学习的
 
+对于固定的 $k$，当样本量 $n \to \infty$ 时，有
 
-
+* $\frac{4k}{n} \to 0$
+* $\sqrt{\frac{\ln(2/\delta)}{2n}} \to 0$
+* 这意味着对于任意精度 $\epsilon$，存在多项式级别的样本复杂度 $n$ 使得泛化误差有界，因此 $\mathcal{H}_k$ 是 PAC 可学习的
 
 ### 6.4
 
 <img src="./pic/6_4.png" style="zoom:50%;" />
+
