@@ -495,7 +495,7 @@ $$
 
 <img src="./pic/6_0.png" style="zoom:50%;" />
 
-### 6.1
+### 6.1 假设空间的嵌套性与表达能力
 
 <img src="./pic/6_1.png" style="zoom:50%;" />
 
@@ -534,7 +534,7 @@ $\forall h_{x_1, x_2, \cdots, x_k} \in \mathcal{H_k}$ ，可以在 (k+1)-记忆�
   * $(-1, -1, -1, +1)$
   * $(-1, -1, -1, -1)$
 
-### 6.2
+### 6.2 经验 Rademacher 复杂度的上界推导
 
 <img src="./pic/6_2.png" style="zoom:50%;" />
 
@@ -563,7 +563,7 @@ $$
 \le \frac{2}{n} \cdot k = \frac{2k}{n}
 $$
 
-### 6.3
+### 6.3 泛化误差界与 PAC 可学习性证明
 
 <img src="./pic/6_3.png" style="zoom:50%;" />
 
@@ -583,7 +583,18 @@ $$
 * $\sqrt{\frac{\ln(2/\delta)}{2n}} \to 0$
 * 这意味着对于任意精度 $\epsilon$，存在多项式级别的样本复杂度 $n$ 使得泛化误差有界，因此 $\mathcal{H}_k$ 是 PAC 可学习的
 
-### 6.4
+### 6.4 无穷并集假设空间的 VC 维
 
 <img src="./pic/6_4.png" style="zoom:50%;" />
 
+$\mathcal{H}$ 的 VC 维是 $+ \infin$
+
+$\mathcal{H}$ 包含了所有的 $k$-记忆器，即它可以记忆任意数量的样本
+
+对于任意大小为 $m$ 的样本集，其中的任意一种标签组合（假设有 $j$ 个正例），都可以被 $\mathcal{H}_j \subset \mathcal{H}$ 中的某个假设完美拟合
+
+即，$\mathcal{H}$ 能打散任意大小的样本集，其 VC 维为无穷大
+
+## 7 声明
+
+* 使用了 Gemini 辅助理解相关概念
