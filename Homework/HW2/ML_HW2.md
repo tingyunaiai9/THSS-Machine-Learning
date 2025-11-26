@@ -538,11 +538,36 @@ $\forall h_{x_1, x_2, \cdots, x_k} \in \mathcal{H_k}$ ，可以在 (k+1)-记忆�
 
 <img src="./pic/6_2.png" style="zoom:50%;" />
 
+>经验 Rademacher 复杂度：$\hat{\mathcal{R}}_S(\mathcal{H}) = \mathbb{E}_{\sigma} [\sup_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^n \sigma_i h(x_i)]$
 
+设 $h$ 将集合 $I$ 中的样本预测为 $+1$（$|I| \le k$），其余预测为 $-1$，则有
+$$
+\sum_{i=1}^n \sigma_i h(x_i) = \sum_{i \in I} \sigma_i (+1) + \sum_{i \notin I} \sigma_i (-1)
+$$
+由 $\sum_{i \notin I} \sigma_i (-1) = \sum_{i=1}^n (-\sigma_i) - \sum_{i \in I} (-\sigma_i) = -\sum_{i=1}^n \sigma_i + \sum_{i \in I} \sigma_i$ ，代入有
+$$
+\sum_{i=1}^n \sigma_i h(x_i) = \sum_{i \in I} \sigma_i + \left( -\sum_{j=1}^n \sigma_j + \sum_{i \in I} \sigma_i \right) = 2\sum_{i \in I} \sigma_i - \sum_{j=1}^n \sigma_j
+$$
+代入经验 Rademacher 复杂度，有
+$$
+\hat{\mathcal{R}}_S = \frac{1}{n} \mathbb{E}_{\sigma} \left[ \sup_{|I|\le k} \left( 2\sum_{i \in I} \sigma_i - \sum_{j=1}^n \sigma_j \right) \right] \\
+= \frac{2}{n} \mathbb{E}_{\sigma} \left[ \sup_{|I|\le k} \sum_{i \in I} \sigma_i \right] - \frac{1}{n} \mathbb{E}_{\sigma} \left[ \sum_{j=1}^n \sigma_j \right] \\
+= \frac{2}{n} \mathbb{E}_{\sigma} \left[ \sup_{|I|\le k} \sum_{i \in I} \sigma_i \right]
+$$
+对于 $\sup_{|I|\le k} \sum_{i \in I} \sigma_i$ ，要最大化 $\sum_{i \in I} \sigma_i$ ，可以只挑选那些 $\sigma_i = +1$ 的项
+
+由于 $|I| \le k$ ，有 $\sum_{i \in I} \sigma_i \le k$ ，$\sup_{|I|\le k} \sum_{i \in I} \sigma_i \le k$ ，于是有
+$$
+\hat{\mathcal{R}}_S 
+= \frac{2}{n} \mathbb{E}_{\sigma} \left[ \sup_{|I|\le k} \sum_{i \in I} \sigma_i \right] 
+\le \frac{2}{n} \cdot k = \frac{2k}{n}
+$$
 
 ### 6.3
 
 <img src="./pic/6_3.png" style="zoom:50%;" />
+
+
 
 
 
