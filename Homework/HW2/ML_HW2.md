@@ -450,6 +450,47 @@ $\mathbb{I}[\sin(x+a)>0]$ 意味着当 $x+a \in (2k\pi, (2k+1)\pi)$ 时为正例
 
 要证 $VCdim(\mathcal{H})$ 是 $+ \infin$ ，即证 $\forall m \in \mathbb{N}$ ，存在 $m$ 个点 $x_1, \dots, x_m$ 可以被 $\sin(ax)$ 打散
 
+选择 $m$ 个具有指数衰减规律的点
+$$
+x_i = \frac{1}{2^{i-1}}, \quad i = 1, 2, \dots, m
+$$
+即样本点为 $\{1, 0.5, 0.25, \dots, 2^{-(m-1)}\}$
+
+假设给定任意一种标签组合 $\boldsymbol{y} = (y_1, y_2, \dots, y_m)$，其中 $y_i \in \{-1, +1\}$ ，定义辅助变量 $b_i \in \{0, 1\}$
+
+* 如果 $y_i = +1$（正例），令 $b_i = 0$
+* 如果 $y_i = -1$（负例），令 $b_i = 1$
+
+构造参数 $a$ 如下
+$$
+a = \pi \left( 1 + \sum_{k=1}^{m} b_k 2^{k-1} \right)
+$$
+
+* 这个 $a$ 本质上是一个二进制数，它的第 $k$ 位存储了第 $k$ 个样本的标签信息
+
+对于 $\mathbb{I}[\sin(ax)>0]$ ，计算 $a \cdot x_i$
+$$
+a \cdot x_i = \pi \left( 1 + \sum_{k=1}^{m} b_k 2^{k-1} \right) \cdot 2^{-(i-1)} \\
+= \pi 2^{-(i-1)} + \pi \sum_{k=1}^{m} b_k 2^{k-i}
+$$
+对于其中的求和项 $\sum_{k=1}^{m} b_k 2^{k-i}$ ，可以分成三部分
+
+1. 高位 ($k > i$)：当 $k \ge i+1$ 时，$2^{k-i}$ 是偶数（$\ge 2$） $\implies \pi \cdot b_k 2^{k-i} = 2\pi \cdot (\text{整数})$，在 $\sin$ 函数中，这些项都是 $2\pi$ 的倍数，直接抵消为 0
+2. 当前位 ($k = i$)：当 $k=i$ 时，$2^{k-i} = 2^0 = 1$ $\implies$ 这一项为 $\pi \cdot b_i$
+3. 低位 ($k < i$) 与常数项：剩余部分包括 $\pi 2^{-(i-1)}$ 和 $k<i$ 的项，令残余项 $R_i = 2^{-(i-1)} + \sum_{k=1}^{i-1} b_k 2^{k-i}$， 因为这是一个公比为 $0.5$ 的等比数列求和，有 $0 < R_i < 1$
+
+综上，有
+$$
+a x_i \equiv \pi b_i + \pi R_i \pmod{2\pi}, \quad \text{其中 } 0 < R_i < 1
+$$
+
+* 当正例情况，$y_i=+1$ 时，此时 $b_i=0$ ， $a x_i \equiv 0 + \pi R_i \in (0, \pi)$ ， $\sin(a x_i) > 0$，分类结果为 $+1$，与 $y_i$ 一致
+* 当正负例情况，$y_i=-1$ 时，此时 $b_i=1$ ， $a x_i \equiv \pi + \pi R_i \in (\pi, 2\pi)$ ， $\sin(a x_i) < 0$，分类结果为 $-1$，与 $y_i$ 一致
+
+即，对于任意 $m$ 和任意标签组合，都能构造出一个 $a$ 使得模型能正确分类
+
+因此 VC 维为 $+\infty$
+
 ## 6 记忆器问题
 
 <img src="./pic/6_0.png" style="zoom:50%;" />
