@@ -1481,5 +1481,225 @@ VC-dimension
 
 
 
+## 5 Decision Tree
+
+### 5.1 Decision Tree
+
+* 非线性模型
+* 离散的特征
+* 核心思想：通过一系列的“测试”（Tests）将数据递归地划分成更纯的子集。每个内部节点代表一个属性测试，叶节点代表最终的预测值
+* 决策边界：决策树产生的决策边界是与坐标轴平行的（Axis-parallel），这意味着它实际上是在特征空间中切分出一块块矩形区域
+* 决策树的优点
+  * 可解释性 interpretability：保持数据与模型的可解释
+  * 泛化性 generaliza to unseen data
+    * 一般性，牺牲了特殊性，对一些特殊情况可能不成立
+    * 适应数据缺失的情况
+* 决策树的顶点，对应一个数据集
+
+#### 5.1.1 ==ID3 Algorithm==
+
+**Node Impurity Measures**
+
+<img src="./pic/image-20251202144236230.png" alt="image-20251202144236230" style="zoom: 33%;" />
+
+* 熵（Entropy）：衡量样本集合纯度的指标
+  $$
+  H(S) = -\sum p_k \log_2 p_k
+  $$
+
+  * 最小值为0，需要特殊定义 $0 \log 0 = 0$ ；不确定性越大，熵越高
+  * 该定义的前提：变量是离散的；连续的需要积分
+
+**Information Gain (IG)**
+
+<img src="./pic/image-20251202144538445.png" alt="image-20251202144538445" style="zoom:33%;" />
+
+* 希望熵不断减小 -> 信息增益
+  $$
+  Gain(S, A) = H(S) - H(S|A)
+  $$
+
+  * 原始熵 - 按照特征 A 分裂后的条件熵
+  * ID3 选择信息增益最大的特征进行分裂
+
+**ID3 Algorithm**
+
+<img src="./pic/image-20251202144833932.png" alt="image-20251202144833932" style="zoom:33%;" />
+
+<img src="./pic/image-20251202145300389.png" alt="image-20251202145300389" style="zoom:33%;" />
+
+* 信息增益的缺点：偏好取值较多的特征（例如“身份证号”这种特征，熵降得很快但没有泛化意义）
+  * 解决方法：做正则化
+
+#### 5.1.2 ==C4.5 Algorithm==
+
+* C4.5：对 ID3 算法的工程优化
+
+<img src="./pic/image-20251202145449751.png" alt="image-20251202145449751" style="zoom:33%;" />
+
+**Gain Ratio** 增益率
+
+<img src="./pic/image-20251202145742703.png" alt="image-20251202145742703" style="zoom:33%;" />
+
+**Attributes with Different Costs**
+
+<img src="./pic/image-20251202145941192.png" alt="image-20251202145941192" style="zoom:33%;" />
+
+**Missing Values**
+
+* 有缺失值
+
+  * 需要数据修复，如何填充？最大填充
+  * 忽略缺失值，算别的值
+
+* Information Gain with Missing Values
+
+  <img src="./pic/image-20251202150233337.png" alt="image-20251202150233337" style="zoom:33%;" />
+
+* Assign Samples with MissingValues
+
+  <img src="./pic/image-20251202150525168.png" alt="image-20251202150525168" style="zoom:33%;" />
+
+  * 对于缺失的值，未被分类，则按比例划分到已经分类的组中
+
+**Continuous Variables**
+
+* 使用阈值进行分组
+
+  <img src="./pic/image-20251203104602125.png" alt="image-20251203104602125" style="zoom:33%;" />
+
+**Pre-Pruning**
+
+* 预剪枝：每长一个节点，都检查一下要不要长
+
+<img src="./pic/image-20251203105037787.png" alt="image-20251203105037787" style="zoom:33%;" />
+
+**Post-Pruning**
+
+* 后剪枝：长好了再剪枝
+
+<img src="./pic/image-20251203105102583.png" alt="image-20251203105102583" style="zoom: 33%;" />
+
+**Tree Complexity Regularization**
+
+<img src="./pic/image-20251203105308976.png" alt="image-20251203105308976" style="zoom:33%;" />
+
+* 决策树的损失函数
+* 决策树可以写为，结构风险最小化（SRM）的形式
+* 决策树的本质，是找到一个贪心的从根节点到叶子节点的递归算法，使得目标函数最小
+
+**Understanding Decision Tree**
+
+<img src="./pic/image-20251203105503931.png" alt="image-20251203105503931" style="zoom:33%;" />
+
+* 决策树学习到了一系列平行于坐标轴的决策面
+
+<img src="./pic/image-20251203105729574.png" alt="image-20251203105729574" style="zoom:33%;" />
+
+**Nonlinear Feature Extraction**
+
+<img src="./pic/image-20251203105738683.png" alt="image-20251203105738683" style="zoom:33%;" />
+
+* 决策树的假设函数，不可微，决策树是不可微的学习算法，无法使用梯度下降
+* 优化算法：ID3、C4.5 贪心算法
+* 决策树的三要素：假设函数、损失函数、优化算法
+
+<img src="./pic/image-20251203110516152.png" alt="image-20251203110516152" style="zoom:33%;" />
+
+* C 错误。信息增益的计算需要每类的概率，而回归问题中，无法定义每类的概率、每个回归值的概率
+
+#### 5.1.3 Classification and Regression Tree (CART)
+
+* 分类树与回归树
+* 二叉树
+
+**Classification Tree: Gini Index** 分类树
+
+* 当目标变量是离散类别时，CART 生成分类树
+
+<img src="./pic/image-20251203110857841.png" alt="image-20251203110857841" style="zoom:33%;" />
+
+* 纯度度量：Gini 指数 (Gini Index) CART 不使用熵（Entropy），而是使用 Gini 指数 来衡量节点的不纯度。计算量比对数（log）小，速度更快。
+
+  * 对于包含 $K$ 个类别的样本集合 $D$，若第 $k$ 类样本的比例为 $p_k$，则：
+    $$
+    Gini(D) = 1 - \sum_{k=1}^K p_k^2
+    $$
+
+  * 含义：Gini 值越小，纯度越高（数据越集中在某一类）
+
+  * 分裂准则： 选择特征 $A$ 和切分点 $t$，将数据分为 $D_1$ (满足条件) 和 $D_2$ (不满足条件)。CART 选择使加权 Gini 指数之和最小的分裂
+    $$
+    \min_{A, t} \left( \frac{|D_1|}{|D|} Gini(D_1) + \frac{|D_2|}{|D|} Gini(D_2) \right)
+    $$
+
+**Regression Tree** 回归树
+
+* 当目标变量是连续数值时，CART 生成回归树
+
+<img src="./pic/image-20251203111310117.png" alt="image-20251203111310117" style="zoom:33%;" />
+
+* 预测值： 每个叶节点代表输入空间的一个矩形区域。对于落入该叶节点的新样本，CART 预测的值通常是该节点内所有训练样本目标值 $y$ 的均值
+
+<img src="./pic/image-20251203111321724.png" alt="image-20251203111321724" style="zoom:33%;" />
+
+<img src="./pic/image-20251203111336589.png" alt="image-20251203111336589" style="zoom:33%;" />
+
+* 纯度度量：平方误差 (Squared Error) 衡量节点“纯度”的标准是样本值的方差（或平方误差和）
+
+  * 误差定义：$\sum_{i \in Node} (y_i - \bar{y})^2$，其中 $\bar{y}$ 是该节点样本均值
+
+* 分裂准则： 寻找分裂点 $(j, s)$（第 $j$ 个特征的切分值 $s$），将空间划分为两个区域 $R_1, R_2$，使得两个区域的平方误差之和最小
+  $$
+  \min_{j, s} \left[ \sum_{x_i \in R_1} (y_i - \bar{y}_1)^2 + \sum_{x_i \in R_2} (y_i - \bar{y}_2)^2 \right]
+  $$
+  这也被称为最小二乘回归树
+
+**CART Algorithm**
+
+<img src="./pic/image-20251203215847412.png" alt="image-20251203215847412" style="zoom:33%;" />
+
+#### 5.1.4 Generalization Bound
 
 
+
+### 5.2 Random Forest
+
+* 集成学习（Ensemble Learning）方法：构建不同的树，做最大投票
+* 通过组合多棵决策树的预测结果，来解决单棵决策树容易过拟合（高方差）的问题
+
+#### 5.2.1 Bagging
+
+**自助采样 (Bootstrap Sampling)**
+
+<img src="./pic/image-20251203222308938.png" alt="image-20251203222308938" style="zoom:33%;" />
+
+* Bootstrap  自主采样法
+* 有放回采样，获得不一样的训练集
+
+**聚合 (Aggregating)**
+
+<img src="./pic/image-20251203222454981.png" alt="image-20251203222454981" style="zoom: 33%;" />
+
+* 优势：方差小
+
+**Out-of-Bag Validation (OOB)**
+
+* 原理：在进行 Bootstrap 采样时，大约有 36.8% ($1/e$) 的原始样本不会被抽中。这些样本被称为包外样本 (Out-of-Bag examples)
+* 用途：对于第 $i$ 个样本，我们可以只用那些没有在训练中使用过该样本的树来对它进行预测，并计算误差。这被称为 OOB Error，它是对泛化误差的一个无偏估计
+
+#### 5.2.2 ==Breiman Algorithm==
+
+<img src="./pic/image-20251203220502638.png" alt="image-20251203220502638" style="zoom:33%;" />
+
+* 随机选择 $K$ 个特征
+* 在构建决策树的**每一个节点**进行分裂时，不再遍历所有 $d$ 个特征来寻找最佳分裂点，而是
+  1. 随机选择一个包含 $k$ 个特征的子集（通常 $k \ll d$，例如 $k=\sqrt{d}$ 或 $k=\log_2 d$）
+  2. 仅在这个子集中寻找最佳分裂特征
+
+* 决策树的偏差小，方差大。为获得更强的决策树，需要降低方差，而随机森林降低了方差
+
+**总结**
+
+* 随机森林 = Bagging（数据随机） + 随机特征选择（特征随机）
+* 它通过制造差异化（Diversity）来降低模型的相关性，从而在保持低偏差的同时，极大地降低了方差，是处理高维数据和防止过拟合的利器
