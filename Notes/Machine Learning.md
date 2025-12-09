@@ -1661,7 +1661,9 @@ VC-dimension
 
 #### 5.1.4 Generalization Bound
 
+<img src="./pic/image-20251209142840702.png" alt="image-20251209142840702" style="zoom:33%;" />
 
+* 拥有 $d$ 个二值特征的决策树 $h: \{0,1\}^d \rightarrow \{0,1\}$ 的 VC 维为 $2^d$
 
 ### 5.2 Random Forest
 
