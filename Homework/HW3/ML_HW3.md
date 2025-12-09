@@ -8,7 +8,7 @@
 
 <img src="./pic/2_1.png" style="zoom: 60%;" />
 
-
+拥有 $d$ 个二值特征的决策树 $h: \{0,1\}^d \rightarrow \{0,1\}$ 的 VC 维为 $d$
 
 ### 2.2 ID3 决策树算法
 

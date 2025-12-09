@@ -1703,3 +1703,230 @@ VC-dimension
 
 * 随机森林 = Bagging（数据随机） + 随机特征选择（特征随机）
 * 它通过制造差异化（Diversity）来降低模型的相关性，从而在保持低偏差的同时，极大地降低了方差，是处理高维数据和防止过拟合的利器
+
+## 6 Boosting
+
+### 6.1 Ensemble
+
+**集成学习 Ensemble Learning**
+
+* 概念：集成方法通过训练多个学习器并将它们组合起来使用，以此获得比单一学习器更好的性能
+
+* 两大类策略
+  1. 并行集成 (Parallel Ensemble)：每个模型独立构建
+     * 如 Bagging, Random Forest
+     * 核心思想：结合多个“强模型”来降低方差 (Variance)，从而避免过拟合
+  2. 串行集成 (Sequential Ensemble)：模型是按顺序构建的
+     - 如 Boosting, XGBoost
+     - 核心思想：结合多个“弱模型”来降低偏差 (Bias)，从而避免欠拟合。每个新模型都试图修正前一个模型的错误
+     - 缺点：串行计算，效率低
+
+**Why Ensemble**
+
+<img src="./pic/image-20251209110209583.png" alt="image-20251209110209583" style="zoom:33%;" />
+
+* 集成学习器的期望误差，有一个上界，是 $T$ 的指数函数（指数衰减率）
+* 当学习器的个数 $T$ 增大时，误差降低的很快
+
+<img src="./pic/image-20251209110711707.png" alt="image-20251209110711707" style="zoom:33%;" />
+
+* 该定理的假设：学习器是独立的
+  * 实际应用中，误差并没有降低的这么快，因为学习器之间不独立，因为假设空间是一样的、训练数据集是同一个
+* 改进：提升学习器的多样性，让其尽量不同
+  * Bootstrap：随机采样训练数据
+  * Boosting：对训练数据集上的每条样本加权重，不同的加权
+  * Random subspace：随机采样特征
+
+### 6.2 Boosting
+
+**Weak Learner**
+
+<img src="./pic/image-20251209112522824.png" alt="image-20251209112522824" style="zoom:33%;" />
+
+* 弱学习器：以很大的概率表现得比纯随机猜测稍微好一点点
+* 优点：简单
+
+<img src="./pic/image-20251209112536237.png" alt="image-20251209112536237" style="zoom:33%;" />
+
+* 决策树桩 Decision Stump
+  * 只有一层的决策树，只选择一个特征和一个阈值进行一次切分
+
+**Boosting**
+
+<img src="./pic/image-20251209112809010.png" alt="image-20251209112809010" style="zoom:33%;" />
+
+* 通过若干个弱学习器，获得一个强学习器
+
+<img src="./pic/image-20251209113204139.png" alt="image-20251209113204139" style="zoom:33%;" />
+
+* 权重：分类效果更好的学习器权重高
+* 效果：每加入一个学习器，假设空间就扩大一点
+
+<img src="./pic/image-20251209113357564.png" alt="image-20251209113357564" style="zoom:33%;" />
+
+* 多变量的联合优化问题，实际中优化较困难
+* 解决方法：贪心算法
+
+<img src="./pic/image-20251209113436764.png" alt="image-20251209113436764" style="zoom:33%;" />
+
+* Boosting：转化为一个串行优化问题
+* 策略：在第 $t$ 轮训练时，我们要固定的前面的所有结果 $f_{t-1}$（视为常数），只优化当前这一个弱分类器 $h_t$ 和它的权重 $\alpha_t$
+
+### 6.3 ==Adaptive Boosting (AdaBoost)==
+
+> AdaBoost 是 Boosting 算法的鼻祖，通过调整样本权重来训练一系列弱分类器
+
+* 自适应提升方法
+
+<img src="./pic/image-20251209114637270.png" alt="image-20251209114637270" style="zoom:33%;" />
+
+* 指数损失函数：相关性 $yf(x)$ 较大时，接近0；相关性较小时，惩罚较大
+
+**AdaBoost Algorithm**
+
+<img src="./pic/image-20251209114917714.png" alt="image-20251209114917714" style="zoom:33%;" />
+
+* $D_t(i)$ 为第 $t$ 轮训练时，第 $i$ 条样本的权重
+
+* $Z_t$ 为归一化因子
+
+* 算法流程
+
+  1. 初始化：所有训练样本的权重相等 ($1/n$)
+
+  2. 迭代训练
+
+     - 训练一个基分类器 $h_t$，计算其加权错误率 $\epsilon_t$
+
+     - 计算该分类器的权重 $\alpha_t = \frac{1}{2} \ln \frac{1-\epsilon_t}{\epsilon_t}$
+
+     - 更新样本权重：增加被错误分类样本的权重，减少被正确分类样本的权重。这样下一轮的学习器会更关注“难”样本
+       $$
+       D_{t+1}(i) \leftarrow \frac{D_t(i) \exp(-\alpha_t y_i h_t(x_i))}{Z_t}
+       $$
+
+  3. 最终组合：通过加权投票得出最终结果 $H(x) = \text{sign}(\sum \alpha_t h_t(x))$
+
+<img src="./pic/image-20251209115613688.png" alt="image-20251209115613688" style="zoom:33%;" />
+
+* 样本权重的大小，正比例于损失函数的大小
+* 动态规划的思想；贪心思想
+
+**Coordinate Descent Explanation**
+
+<img src="./pic/image-20251209115851535.png" alt="image-20251209115851535" style="zoom:33%;" />
+
+* 坐标下降法：交替优化 $\alpha, h$
+
+**AdaBoost Example**
+
+<img src="./pic/image-20251209120055791.png" alt="image-20251209120055791" style="zoom:33%;" />
+
+**Practical Guide**
+
+<img src="./pic/image-20251209120305350.png" alt="image-20251209120305350" style="zoom:33%;" />
+
+<img src="./pic/image-20251209120316808.png" alt="image-20251209120316808" style="zoom:33%;" />
+
+* 优点：简单、高效、有理论保障
+* 缺点：使用了指数函数，对困难样本、异常样本不鲁棒
+
+<img src="./pic/image-20251209120451832.png" alt="image-20251209120451832" style="zoom:33%;" />
+
+* A 错误，对离群点不鲁棒
+* B 错误，指数损失函数是凸的，经验误差目标函数是凸的，对于凸的，梯度下降/坐标下降找到的都是全局极值
+* C 正确
+* D 错误，越对的权重越高
+
+#### 6.3.1 ==Empirical Error Bound==
+
+<img src="./pic/image-20251209120830543.png" alt="image-20251209120830543" style="zoom:33%;" />
+
+* **经验误差**：关于 $T$ 的指数函数
+* 说明 AdaBoost 是一个拟合能力非常强的学习器
+
+#### 6.3.2 Generalization Bound
+
+**VC-Dimension Bound**
+
+<img src="./pic/image-20251209121020851.png" alt="image-20251209121020851" style="zoom:33%;" />
+
+* AdaBoost 的 VC 维很大，但很难发生过拟合
+
+**Margin Loss**  间隔损失函数
+
+<img src="./pic/image-20251209121236617.png" alt="image-20251209121236617" style="zoom:33%;" />
+
+**Margin Bound**
+
+<img src="./pic/image-20251209121319403.png" alt="image-20251209121319403" style="zoom:33%;" />
+
+* 最大间隔准则：$\rho$ 更大时，泛化性更强
+
+**Rademacher Complexity Bound**
+
+<img src="./pic/image-20251209121458526.png" alt="image-20251209121458526" style="zoom:33%;" />
+
+### 6.4 Gradient Boosting
+
+> AdaBoost 局限于指数损失，而 Gradient Boosting Machine (GBM) 将其推广到了任意可微的损失函数
+
+* 梯度提升 Gradient Boosting
+* Gradient Boosting 的数学本质：在函数空间做梯度下降
+
+<img src="./pic/image-20251209133953280.png" alt="image-20251209133953280" style="zoom: 33%;" />
+
+* 找到一个 $u$ ，使得目标函数最小
+
+<img src="./pic/image-20251209134020380.png" alt="image-20251209134020380" style="zoom:33%;" />
+
+* 把模型在训练集上的预测值向量 $v_t = (f(x_1), \dots, f(x_n))$ （输出结果）看作是我们要优化的“参数”
+
+<img src="./pic/image-20251209134329134.png" alt="image-20251209134329134" style="zoom:33%;" />
+
+* 梯度下降与梯度提升的区别
+  * 梯度下降：模型有一组参数 $\theta$ ，做参数更新，要求目标函数对学习器参数 $\theta$ 可微
+  * 梯度提升：加上一个新的机器学习器，算的是目标函数对 $v$（集成学习的输出，而不是学习器的参数）的函数
+
+**Forward Stagewise Additive Modeling**
+
+<img src="./pic/image-20251209134637438.png" alt="image-20251209134637438" style="zoom:33%;" />
+
+* 梯度提升要求损失函数可导，对 $h_t$ 没有要求
+* $h_t$ 是任意的机器学习器
+
+#### 6.4.1 Gradient Boosting Machine (GBM)
+
+**L2 Boosting**
+
+> 当任务是回归（Regression）且使用平方损失 (Squared Loss / L2 Loss) 时，Gradient Boosting 是如何运作的
+
+* 与 L2 Regression 的不同
+  * 假设空间不同，L2 Boosting 是非线性的（机器学习器可以是非线性的）
+
+<img src="./pic/image-20251209140159035.png" alt="image-20251209140159035" style="zoom:33%;" />
+
+* 例如，当 $h_t$ 是回归树的时候，找到一个最优的决策树桩，遍历所有的特征中间的阈值，使得两部分的损失函数之和最小
+
+<img src="./pic/image-20251209140517994.png" alt="image-20251209140517994" style="zoom:33%;" />
+
+* 可视化：拟合残差的过程
+
+**Binomial Boosting**
+
+> 当任务是二分类（Binary Classification）且使用 Logistic Loss (逻辑回归损失) 时的情况
+
+<img src="./pic/image-20251209140733563.png" alt="image-20251209140733563" style="zoom:33%;" />
+
+<img src="./pic/image-20251209140805039.png" alt="image-20251209140805039" style="zoom:33%;" />
+
+<img src="./pic/image-20251209140903799.png" alt="image-20251209140903799" style="zoom:33%;" />
+
+* A 错误，要求损失函数必须可导，$l$ 对 $v$ 求导
+* B 错误，梯度提升不要求目标函数对学习器参数 $\theta$ 可微
+* C 错误，需要正则化来避免过拟合，Gradient Boosting 没有施加显式的正则化，所以效果没那么好
+* D 错误，使用偏差大的基学习器，通过集成降低偏差
+
+#### 6.4.2 XGBoost
+
+> 在 GBM 的基础上，加入了显式的正则化
