@@ -516,13 +516,61 @@
 
 <img src="./pic/2_4_1.png" style="zoom:60%;" />
 
+* 构造数据如下表
 
+  | A    | B    | C    | Label |
+  | ---- | ---- | ---- | ----- |
+  | 0    | 0    | 0    | 1     |
+  | 1    | 0    | 1    | 0     |
+  | 1    | 1    | 0    | 0     |
+  | 1    | 1    | 1    | 1     |
+
+* 根据 ID3 算法，构建出的决策树如下
+
+  ```mermaid
+  graph TD
+      A[A] -->|0| Leaf1(1)
+      A -->|1| B[B]
+      
+      B -->|0| Leaf2(0)
+      B -->|1| C[C]
+      
+      C -->|0| Leaf3(0)
+      C -->|1| Leaf4(1)
+      
+      style Leaf1 fill:#f96,stroke:#333,stroke-width:2px
+      style Leaf2 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf3 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf4 fill:#f96,stroke:#333,stroke-width:2px
+  ```
+
+* 但是，只根据特征 B 和特征 C，可以直接构建出一棵深度更小的决策树，如下图所示。故 ID3 构建的决策树不是最优的
+
+  ```mermaid
+  graph TD
+      
+      B[B] -->|0| C0[C]
+      B -->|1| C1[C]
+      
+      C0 -->|0| Leaf1(1)
+      C0 -->|1| Leaf2(0)
+      
+      C1 -->|0| Leaf3(0)
+      C1 -->|1| Leaf4(1)
+      
+      style Leaf1 fill:#f96,stroke:#333,stroke-width:2px
+      style Leaf2 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf3 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf4 fill:#f96,stroke:#333,stroke-width:2px
+  ```
+
+* ID3 算法不能保证一棵“最优”的决策树，因为 ID3 算法本身是贪心算法，使用了局部最优策略，每一步选择信息增益最高的属性进行分裂，并不能保证全局最优
 
 #### 2.4.2
 
 <img src="./pic/2_4_2.png" style="zoom:60%;" />
 
-
+* 在梯度提升 Gradient Boosting 中，使用了前向分步算法 Forward Stagewise Algorithm。在第 $t$ 轮迭代时，算法固定之前的模型 $f_{t-1}$ 不变，仅贪心地训练当前的基学习器 $h_t$ 去拟合当前的负梯度（残差），以最小化当前的损失函数，而不是一次性全局优化所有基学习器。这是一种贪心思想。
 
 ### 2.5 代码实验
 
