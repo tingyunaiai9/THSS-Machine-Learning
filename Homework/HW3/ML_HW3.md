@@ -82,9 +82,9 @@
   = \frac{34}{50} \times 0.6723 + \frac{16}{50} \times 0.9887 
   \approx 0.7736
   $$
-  从而可以计算信息增益 $Gain(D, A)$
+  从而可以计算信息增益 $IG(D, A)$
   $$
-  Gain(D, \text{晴天}) 
+  IG(D, \text{晴天}) 
   = 0.8813 - 0.7736 
   = 0.1077
   $$
@@ -111,21 +111,319 @@
   = \frac{18}{50} \times 0.5033 + \frac{32}{50} \times 0.9745 
   \approx 0.8049
   $$
-  从而可以计算信息增益 $Gain(D, B)$
+  从而可以计算信息增益 $IG(D, B)$
   $$
-  Gain(D, \text{雪}) 
+  IG(D, \text{雪}) 
   = 0.8813 - 0.8049 
   = 0.0764
   $$
 
-* 从上述计算中，可得 $Gain(D, \text{晴天}) > Gain(D, \text{雪})$ 
+* 从上述计算中，可得 $IG(D, \text{晴天}) > IG(D, \text{雪})$ 
 * ID3 算法选择信息增益最大的特征进行分裂，故选择是否晴天作为该 ID3 决策树的根节点的分裂特征
 
 #### 2.2.2
 
 <img src="./pic/2_2_2.png" style="zoom: 60%;" />
 
+1. 根节点分裂
 
+   * 根节点共有 24 条样本，其中充气 11 次，不充气 13 次
+
+   $$
+   MinError(S) = 11/24 \approx 0.4583
+   $$
+   
+   * 颜色特征的信息增益
+   
+     * 红色：15 样本，5 正立，10 负立，$MinError(\text{Red}) = 5/15 = 1/3$
+   
+     * 蓝色：9 样本，6 正立，3 负立，$MinError(\text{Blue}) = 3/9 = 1/3$
+   
+     * 加权 MinError 为 $\frac{15}{24} \times \frac{1}{3} + \frac{9}{24} \times \frac{1}{3} = 1/3$
+   
+     * 信息增益
+       $$
+       IG(\text{Color}) = \frac{11}{24} - \frac{1}{3} = \frac{1}{8} = 0.125
+       $$
+   
+   * 大小特征的信息增益
+   
+     * 大：18 样本，7 正立，11 负立，$MinError(\text{Large}) = 7/18$
+   
+     * 小：6 样本，4 正立，2 负立，$MinError(\text{Small}) = 1/3$
+   
+     * 加权 MinError 为 $\frac{18}{24} \times \frac{7}{18} + \frac{6}{24} \times \frac{1}{3} = \frac{7}{24} + \frac{2}{24} = 3/8 = 0.375$
+     
+     * 信息增益
+       $$
+       IG(\text{Size}) = \frac{11}{24} - \frac{9}{24} = \frac{1}{12} \approx 0.0833
+       $$
+     
+   
+   * 动作特征的信息增益
+   
+     * 拉伸：12 样本，5 正立，7 负立，$MinError(\text{Stretch}) = 5/12$
+   
+     * 下压：12 样本，6 正立，6 负立，$MinError(\text{Dip}) = 1/2$
+   
+     * 加权 MinError 为 $\frac{12}{24} \times \frac{5}{12} + \frac{12}{24} \times \frac{1}{2} = \frac{5}{24} + \frac{6}{24} = 11/24$
+   
+     * 信息增益
+       $$
+       IG(\text{Action}) = \frac{11}{24} - \frac{11}{24} = 0
+       $$
+   
+   * 年龄特征的信息增益
+   
+     * 成人：12 样本，6 正立，6 负立，$MinError(\text{Adult}) = 1/12$
+   
+     * 儿童：12 样本，5 正立，7 负立，$MinError(\text{Child}) = 5/12$
+   
+   
+     * 加权 MinError 为 $\frac{12}{24} \times \frac{1}{2} + \frac{12}{24} \times \frac{5}{12} = 11/24$
+   
+     * 信息增益
+       $$
+       IG(\text{Age}) = \frac{11}{24} - \frac{11}{24} = 0
+       $$
+   
+   * 综上，$IG(\text{Color})$ 最大，根节点选择颜色特征进行分裂
+   
+   * 分裂后，决策树如下
+   
+     ```mermaid
+     graph TD
+         Root[根节点: 颜色<br>11Yes/13No<br>MinError=0.458]
+         
+         Root -->|红色| NodeL(待分裂节点<br>Subset: 红色<br>5Yes/10No<br>MinError=0.333)
+         Root -->|蓝色| NodeR(待分裂节点<br>Subset: 蓝色<br>6Yes/3No<br>MinError=0.333)
+         
+         style Root fill:#f9f,stroke:#333,stroke-width:2px
+         style NodeL fill:#ffc,stroke:#333,stroke-dasharray: 5 5
+         style NodeR fill:#ffc,stroke:#333,stroke-dasharray: 5 5
+     ```
+
+2. 红色左子树
+
+   * 该节点中的样本颜色均为红色，共 15 条样本，5 正立，10 负立，$MinError(\text{Red}) = 1/3$。其他特征如下表所示
+
+     | 大小 | 动作 | 年龄 | 是否充气 | 次数 |
+     | ---- | ---- | ---- | -------- | ---- |
+     | 大   | 拉伸 | 成人 | 否       | 6    |
+     | 大   | 拉伸 | 儿童 | 是       | 5    |
+     | 大   | 下压 | 儿童 | 否       | 2    |
+     | 小   | 下压 | 儿童 | 否       | 2    |
+
+   * 大小特征的信息增益
+
+     * 大：13 样本，5 正立，8 负立，$MinError(\text{Large}) = 5/13$
+
+     * 小：2 样本，0 正立，2 负立，$MinError(\text{Small}) = 0$
+
+     * 加权 MinError 为 $\frac{13}{15} \times \frac{5}{13} + 0 = 1/3$
+
+     * 信息增益
+       $$
+       IG(\text{Size}) = \frac{1}{3} - \frac{1}{3} = 0
+       $$
+
+   * 动作特征的信息增益
+
+     * 拉伸：11 样本，5 正立，6 负立，$MinError(\text{Stretch}) = 5/11$
+
+     * 下压：4 样本，0 正立，4 负立，$MinError(\text{Dip}) = 0$
+
+     * 加权 MinError 为 $\frac{11}{15} \times \frac{5}{11} + 0 = 1/3$
+
+     * 信息增益
+       $$
+       IG(\text{Action}) = \frac{1}{3} - \frac{1}{3} = 0
+       $$
+
+   * 年龄特征的信息增益
+
+     * 成人：6 样本，0 正立，6 负立，$MinError(\text{Adult}) = 0$
+
+     * 儿童：9 样本，5 正立，4 负立，$MinError(\text{Child}) = 4/9$
+
+     * 加权 MinError 为 $0 + \frac{9}{15} \times \frac{4}{9} = 4/15$
+
+     * 信息增益
+       $$
+       IG(\text{Age}) = \frac{1}{3} - \frac{4}{15} = \frac{1}{15}
+       $$
+
+   * 综上，$IG(\text{Age})$ 最大，该节点选择年龄特征进行分裂
+
+   * 分裂后，决策树如下
+
+     ```mermaid
+     graph TD
+         Root[颜色] -->|红色| NodeAge[年龄]
+         Root -->|蓝色| NodeR(待分裂节点: 蓝色子集)
+         
+         NodeAge -->|成人| Leaf1([叶节点: 否<br>0Yes/6No])
+         NodeAge -->|儿童| NodeChild(待分裂节点<br>Subset: 红色+儿童<br>5Yes/4No<br>MinError=4/9)
+         
+         style Leaf1 fill:#bbf,stroke:#333,stroke-width:2px
+         style NodeChild fill:#ffc,stroke:#333,stroke-dasharray: 5 5
+     ```
+
+3. 红色左子树的儿童右子树
+
+   * 该节点中的样本颜色均为红色，样本年龄均为儿童，共 9 条样本，5 正立，4 负立，$MinError(\text{Child}) = 4/9$。其他特征如下表所示
+
+     | 大小 | 动作 | 是否充气 | 次数 |
+     | ---- | ---- | -------- | ---- |
+     | 大   | 拉伸 | 是       | 5    |
+     | 大   | 下压 | 否       | 2    |
+     | 小   | 下压 | 否       | 2    |
+
+   * 大小特征的信息增益
+
+     * 大：7 样本，5 正立，2 负立，$MinError(\text{Large}) = 2/7$
+
+     * 小：2 样本，0 正立，2 负立，$MinError(\text{Small}) = 0$
+
+     * 加权 MinError 为 $\frac{7}{9} \times \frac{2}{7} + 0 = 2/9$
+
+     * 信息增益
+       $$
+       IG(\text{Size}) = \frac{4}{9} - \frac{2}{9} = \frac{2}{9}
+       $$
+
+   * 动作特征的信息增益
+
+     * 拉伸：5 样本，5 正立，0 负立，$MinError(\text{Stretch}) = 0$
+
+     * 下压：4 样本，0 正立，4 负立，$MinError(\text{Dip}) = 0$
+
+     * 加权 MinError 为 $0$
+
+     * 信息增益
+       $$
+       IG(\text{Action}) = \frac{4}{9} - 0 = \frac{4}{9}
+       $$
+
+   * 综上，$IG(\text{Action})$ 最大，该节点选择动作特征进行分裂
+
+   * 分裂后，决策树如下
+
+     ```mermaid
+     graph TD
+         Root[颜色] -->|红色| NodeAge[年龄]
+         Root -->|蓝色| NodeR(待分裂节点: 蓝色子集)
+         
+         NodeAge -->|成人| Leaf1([叶节点: 否])
+         NodeAge -->|儿童| NodeAction[动作]
+         
+         NodeAction -->|拉伸| Leaf2([叶节点: 是<br>5Yes/0No])
+         NodeAction -->|下压| Leaf3([叶节点: 否<br>0Yes/4No])
+         
+         style Leaf1 fill:#bbf,stroke:#333,stroke-width:2px
+         style Leaf2 fill:#f96,stroke:#333,stroke-width:2px
+         style Leaf3 fill:#bbf,stroke:#333,stroke-width:2px
+     ```
+
+4. 蓝色右子树
+
+   * 该节点中的样本颜色均为蓝色，共 9 条样本，6 正立，3 负立，$MinError(\text{Blue}) = 1/3$。其他特征如下表所示
+
+     | 大小 | 动作 | 年龄 | 是否充气 | 次数 |
+     | ---- | ---- | ---- | -------- | ---- |
+     | 大   | 下压 | 成人 | 是       | 2    |
+     | 大   | 拉伸 | 儿童 | 否       | 1    |
+     | 大   | 下压 | 儿童 | 否       | 2    |
+     | 小   | 下压 | 成人 | 是       | 4    |
+
+   * 大小特征的信息增益
+
+     * 大：5 样本，2 正立，3 负立，$MinError(\text{Large}) = 2/5$
+
+     * 小：4 样本，4 正立，0 负立，$MinError(\text{Small}) = 0$
+
+     * 加权 MinError 为 $\frac{5}{9} \times \frac{2}{5} + 0 = 2/9$
+
+     * 信息增益
+       $$
+       IG(\text{Size}) = \frac{1}{3} - \frac{2}{9} = \frac{1}{9}
+       $$
+
+   * 动作特征的信息增益
+
+     * 拉伸：1 样本，0 正立，1 负立，$MinError(\text{Stretch}) = 0$
+
+     * 下压：8 样本，6 正立，2 负立，$MinError(\text{Dip}) = 1/4$
+
+     * 加权 MinError 为 $0 + \frac{8}{9} \times \frac{1}{4} = 2/9$
+
+     * 信息增益
+       $$
+       IG(\text{Action}) = \frac{1}{3} - \frac{2}{9} = \frac{1}{9}
+       $$
+
+   * 年龄特征的信息增益
+
+     * 成人：6 样本，6 正立，0 负立，$MinError(\text{Adult}) = 0$
+
+     * 儿童：3 样本，0 正立，3 负立，$MinError(\text{Child}) = 0$
+
+     * 加权 MinError 为 $0$
+
+     * 信息增益
+       $$
+       IG(\text{Age}) = \frac{1}{3} - 0 = \frac{1}{3}
+       $$
+
+   * 综上，$IG(\text{Age})$ 最大，该节点选择年龄特征进行分裂
+
+   * 分裂后，决策树如下
+
+     ```mermaid
+     graph TD
+         Root[颜色] -->|红色| NodeAge1[年龄]
+         Root -->|蓝色| NodeAge2[年龄]
+         
+         NodeAge1 -->|成人| Leaf1([否])
+         NodeAge1 -->|儿童| NodeAction[动作]
+         
+         NodeAction -->|拉伸| Leaf2([是])
+         NodeAction -->|下压| Leaf3([否])
+         
+         NodeAge2 -->|成人| Leaf4([是<br>6Yes/0No])
+         NodeAge2 -->|儿童| Leaf5([否<br>0Yes/3No])
+         
+         style Leaf1 fill:#bbf,stroke:#333,stroke-width:2px
+         style Leaf2 fill:#f96,stroke:#333,stroke-width:2px
+         style Leaf3 fill:#bbf,stroke:#333,stroke-width:2px
+         style Leaf4 fill:#f96,stroke:#333,stroke-width:2px
+         style Leaf5 fill:#bbf,stroke:#333,stroke-width:2px
+     ```
+
+   * 此时，所有叶节点都是纯粹的节点，分裂完毕
+
+* 该决策树最终构建如下
+
+  ```mermaid
+  graph TD
+      Root[颜色] -->|红色| NodeAge1[年龄]
+      Root -->|蓝色| NodeAge2[年龄]
+      
+      NodeAge1 -->|成人| Leaf1([否])
+      NodeAge1 -->|儿童| NodeAction[动作]
+      
+      NodeAction -->|拉伸| Leaf2([是])
+      NodeAction -->|下压| Leaf3([否])
+      
+      NodeAge2 -->|成人| Leaf4([是])
+      NodeAge2 -->|儿童| Leaf5([否])
+      
+      style Leaf1 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf2 fill:#f96,stroke:#333,stroke-width:2px
+      style Leaf3 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf4 fill:#f96,stroke:#333,stroke-width:2px
+      style Leaf5 fill:#bbf,stroke:#333,stroke-width:2px
+  ```
 
 #### 2.2.3
 
