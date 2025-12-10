@@ -436,7 +436,47 @@
 
 <img src="./pic/2_2_4.png" style="zoom:60%;" />
 
+* 可以使用设定最小信息增益的剪枝策略，设置一个阈值 $\epsilon$ ，在节点分裂时，对于最大的信息增益 $IG_\text{max}$ 进行判断
+  * 若 $IG_\text{max} > \epsilon$ ，进行分裂
+  * 若 $IG_\text{max} \le \epsilon$ ，不进行分裂
 
+* 2.2.2 中，原本的决策树如下
+
+  ```mermaid
+  graph TD
+      Root[颜色<br>11Yes/13No] -->|红色| NodeAge1[年龄<br>5Yes/10No]
+      Root -->|蓝色| NodeAge2[年龄<br>6Yes/3No]
+      
+      NodeAge1 -->|成人| Leaf1([否<br>0Yes/6No])
+      NodeAge1 -->|儿童| NodeAction[动作<br>5Yes/4No]
+      
+      NodeAction -->|拉伸| Leaf2([是<br>5Yes/0No])
+      NodeAction -->|下压| Leaf3([否<br>0Yes/4No])
+      
+      NodeAge2 -->|成人| Leaf4([是<br>6Yes/0No])
+      NodeAge2 -->|儿童| Leaf5([否<br>0Yes/3No])
+      
+      style Leaf1 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf2 fill:#f96,stroke:#333,stroke-width:2px
+      style Leaf3 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf4 fill:#f96,stroke:#333,stroke-width:2px
+      style Leaf5 fill:#bbf,stroke:#333,stroke-width:2px
+  ```
+
+* 设定阈值 $\epsilon = 0.1$ 时，进行预剪枝构建的决策树在红色左子树停止分裂，如下图所示
+
+  ```mermaid
+  graph TD
+      Root[颜色<br>11Yes/13No] -->|红色| Leaf1([否<br>5Yes/10No])
+      Root -->|蓝色| NodeAge2[年龄<br>6Yes/3No]
+      
+      NodeAge2 -->|成人| Leaf2([是<br>6Yes/0No])
+      NodeAge2 -->|儿童| Leaf3([否<br>0Yes/3No])
+      
+      style Leaf1 fill:#bbf,stroke:#333,stroke-width:2px
+      style Leaf2 fill:#f96,stroke:#333,stroke-width:2px
+      style Leaf3 fill:#bbf,stroke:#333,stroke-width:2px
+  ```
 
 ### 2.3 随机森林
 
