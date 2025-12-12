@@ -855,7 +855,26 @@ def gradient_logistic(train_target, train_predict):
 
 <img src="./pic/3_2_7.png" style="zoom:60%;" />
 
+**使用 L2 loss 在二分类问题上的结果**
 
+<img src="pic/3_2_7_GBM_l2.png" style="zoom: 67%;" />
+
+**使用 logistic loss 在二分类问题上的结果**
+
+<img src="pic/3_2_7_GBM_logistic.png" style="zoom:67%;" />
+
+* GBM 在二分类问题上的表现
+  * 随着学习器数量的提升，GBM 分类效果逐渐变好
+  * 但是在 $\text{n\_estimator} = 100$ 时，使用 L2 loss 的模型出现了过拟合的现象
+  * 使用 logistic 损失函数的 GBM 在分类效果上优于使用 L2 损失函数的 GBM。在相同的学习器数量下，logistic 损失函数受到离群点的影响较小，不容易过拟合
+
+**使用 L2 loss 在回归问题上的结果**
+
+<img src="pic/3_2_7_GBM_regression.png" style="zoom:67%;" />
+
+* GBM 在回归问题上的表现
+  * 相较于简单的决策树，GBM 在学习器数量相同时，表现较差
+  * 不过，GBM 随着学习器数量的上升，效果逐渐变好，且在 $T \le 100$ 的情况下几乎没有表现出过拟合
 
 ## 4 声明
 
