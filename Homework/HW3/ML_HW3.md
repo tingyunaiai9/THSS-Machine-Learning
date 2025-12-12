@@ -787,15 +787,40 @@ $$
 g_{ti} 
 = \frac{-y_i e^{-y_i \hat{y}_i}}{1 + e^{-y_i \hat{y}_i}}
 = \frac{-y_i}{1 + e^{y_i f_{t-1}(x_i)}} \\
-$$h_t = \arg \min_{h \in \mathcal{F}} \sum_{i=1}^n \left( h(x_i) - \frac{y_i}{1 + e^{y_i f_{t-1}(x_i)}} \right)^2$$
+h_t = \arg \min_{h \in \mathcal{F}} \sum_{i=1}^n \left( h(x_i) - \frac{y_i}{1 + e^{y_i f_{t-1}(x_i)}} \right)^2
 $$
-
 
 #### 3.2.4
 
 <img src="./pic/3_2_4.png" style="zoom:60%;" />
 
+已在 `boosting.py` 中 `GradientBoosting` 类的 `fit` 函数中实现
 
+```python
+def fit(self, train_data, train_target):
+    """
+    Fit gradient boosting model
+    :param train_data: x
+    :param train_target: y
+    :return:
+    """
+    ft = np.zeros(train_data.shape[0])  # f_t(x)
+    train_target = train_target.squeeze()
+    self.ht = [] # sequence of h_t(x)
+    for t in range(self.T):
+        rgs = DecisionTreeRegressor(min_samples_split=self.min_sample, max_depth=self.max_depth)
+        
+        # 计算梯度 g_t
+        gt = self.gradient_func(train_target, ft)
+        # 拟合负梯度 -g_t
+        rgs.fit(train_data, -gt)
+        # 保存基模型
+        self.ht.append(rgs)
+        # 更新整体预测值 ft = ft + eta * h_t(x)
+        ft += self.learning_rate * rgs.predict(train_data)
+
+    return self
+```
 
 #### 3.2.5
 

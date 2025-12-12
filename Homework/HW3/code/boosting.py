@@ -49,6 +49,18 @@ class GradientBoosting:
             # Your code goes here (~4 lines)
             # TODO 3.2.4
 
+            # 计算梯度 g_t
+            gt = self.gradient_func(train_target, ft)
+            
+            # 拟合负梯度 -g_t
+            rgs.fit(train_data, -gt)
+            
+            # 保存基模型
+            self.ht.append(rgs)
+            
+            # 更新整体预测值 ft = ft + eta * h_t(x)
+            ft += self.learning_rate * rgs.predict(train_data)
+
         return self
 
     def predict(self, test_data):
