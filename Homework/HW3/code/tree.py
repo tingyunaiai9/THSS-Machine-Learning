@@ -130,7 +130,18 @@ def compute_entropy(label_array):
     """
     # Your code goes here (~6 lines)
     # TODO 2.5.1
-    pass
+
+    # 统计每个类别的数量
+    _, counts = np.unique(label_array, return_counts=True)
+
+    # 计算每个类别的概率 p_i
+    probs = counts / len(label_array)
+
+    # 计算熵: - sum(p * log2(p))
+    # np.unique 只统计实际存在的数据，有 counts > 0
+    entropy = -np.sum(probs * np.log2(probs))
+
+    return entropy
 
 
 def compute_gini(label_array):
@@ -142,7 +153,17 @@ def compute_gini(label_array):
     """
     # Your code goes here (~6 lines)
     # TODO 2.5.2
-    pass
+    
+    # 统计每个类别的数量
+    _, counts = np.unique(label_array, return_counts=True)
+
+    # 计算概率 p_i
+    probs = counts / len(label_array)
+
+    # 计算 Gini: 1 - sum(p^2)
+    gini = 1 - np.sum(probs ** 2)
+    
+    return gini
 
 
 def most_common_label(y):

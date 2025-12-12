@@ -580,13 +580,45 @@
 
 <img src="./pic/2_5_1.png" style="zoom:60%;" />
 
+> 熵 $H(D) = -\sum_{k=1}^K p_k \log_2(p_k)$
 
+已在 `tree.py` 中的 `compute_entropy` 函数实现
+
+```python
+def compute_entropy(label_array):
+    """
+    Calulate the entropy of given label list
+
+    :param label_array: a numpy array of labels shape = (n, 1)
+    :return entropy: entropy value
+    """
+    _, counts = np.unique(label_array, return_counts=True)
+    probs = counts / len(label_array)
+    entropy = -np.sum(probs * np.log2(probs))
+    return entropy
+```
 
 #### 2.5.2
 
 <img src="./pic/2_5_2.png" style="zoom:60%;" />
 
+> Gini 系数 $Gini(D) = 1 - \sum_{k=1}^K p_k^2$
 
+已在 `tree.py` 中的 `compute_gini` 函数实现
+
+```python
+def compute_gini(label_array):
+    """
+    Calulate the gini index of label list
+
+    :param label_array: a numpy array of labels shape = (n, 1)
+    :return gini: gini index value
+    """
+    _, counts = np.unique(label_array, return_counts=True)
+    probs = counts / len(label_array)
+    gini = 1 - np.sum(probs ** 2)
+    return gini
+```
 
 #### 2.5.3
 
