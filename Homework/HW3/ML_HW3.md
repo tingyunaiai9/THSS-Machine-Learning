@@ -775,8 +775,10 @@ $$
 #### 3.2.2
 
 <img src="./pic/3_2_2.png" style="zoom:60%;" />
-
-
+$$
+g_{ti} = \hat{y}_i - y_i = f_{t-1}\left(\mathbf{x}_{i}\right) - y_i \\
+h_t = \arg \min_{h \in \mathcal{F}} \sum_{i=1}^n \left( h(x_i) - (y_i - f_{t-1}(x_i)) \right)^2
+$$
 
 #### 3.2.3
 
