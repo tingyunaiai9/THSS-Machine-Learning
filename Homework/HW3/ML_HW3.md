@@ -844,7 +844,12 @@ def predict(self, test_data):
 
 <img src="./pic/3_2_6.png" style="zoom:60%;" />
 
+已在 `boosting.py` 中 `gradient_logistic` 函数中实现
 
+```python
+def gradient_logistic(train_target, train_predict):
+    return -train_target / (1 + np.exp(train_target * train_predict))
+```
 
 #### 3.2.7
 

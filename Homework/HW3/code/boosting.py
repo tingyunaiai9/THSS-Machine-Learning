@@ -17,6 +17,7 @@ def gradient_logistic(train_target, train_predict):
     """
     # Your code goes here  (~3 lines)
     # TODO 3.2.6
+    return -train_target / (1 + np.exp(train_target * train_predict))
 
 
 class GradientBoosting:
