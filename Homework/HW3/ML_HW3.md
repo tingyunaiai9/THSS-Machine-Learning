@@ -760,7 +760,17 @@ $$
 
 <img src="./pic/3_2_1.png" style="zoom:60%;" />
 
+1. 令 $f_{0}(\mathbf{x})=0$
 
+2. For $t=1$ to $T$:
+
+   (a) 计算在各个数据点上的梯度 $\mathbf{g}_{t} = \left(\left.\frac{\partial}{\partial \widehat{\mathbf{y}}_{i}} \ell\left(\mathbf{y}_{i}, \widehat{\mathbf{y}}_{i}\right)\right|_{\widehat{\mathbf{y}}_{i}=f_{t-1}\left(\mathbf{x}_{i}\right)}\right)_{i=1}^{n}$
+
+   (b) 根据 $-\mathbf{g}_{t}$ 拟合一个回归模型，$h_{t} = \arg \min _{h \in \mathcal{F}} \sum_{i=1}^{n}\left(h\left(\mathbf{x}_{i}\right)-\left(-g_{t i}\right)\right)^{2}$
+
+   (c) 选择合适的步长 $\alpha_{t}$，最简单的选择是固定步长 $\eta \in(0,1]$
+
+   (d) 更新模型，$f_{t}(\mathbf{x})=f_{t-1}(\mathbf{x})+\alpha_{t} h_{t}(\mathbf{x})$
 
 #### 3.2.2
 
