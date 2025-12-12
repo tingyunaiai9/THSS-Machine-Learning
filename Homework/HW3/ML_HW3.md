@@ -720,7 +720,37 @@ $$
 
 <img src="./pic/3_1_2.png" style="zoom:60%;" />
 
+由 $D_{t+1}$ 的设定
+$$
+D_{t+1}(i) = \frac{D_t(i) \exp(-\alpha_t y_i h_t(x_i))}{Z_t}
+$$
+对于分类错误的样本集合 $Wrong = \{i : y_i \neq h_t(x_i)\}$，其中 $y_i h_t(x_i) = -1$，则对于错误样本，有
+$$
+D_{t+1}(i) = \frac{D_t(i) \exp(-\alpha_t \cdot (-1))}{Z_t} = \frac{D_t(i) e^{\alpha_t}}{Z_t}
+$$
+则，$h_t$ 关于分布 $D_{t+1}$ 的错误率为
+$$
+E 
+= \sum_{y_i \neq h_t(x_i)} D_{t+1}(i) 
+= \sum_{y_i \neq h_t(x_i)} \frac{D_t(i)e^{\alpha_t}}{Z_t} 
+= \frac{\epsilon_t e^{\alpha_t}}{Z_t}
+$$
+将 $\alpha_t = \frac{1}{2} \ln \left( \frac{1-\epsilon_t}{\epsilon_t} \right), Z_t = 2\sqrt{\epsilon_t(1-\epsilon_t)}$ 代入，有
+$$
+E 
+= \frac{\epsilon_t \sqrt{\frac{1-\epsilon_t}{\epsilon_t}}}{2\sqrt{\epsilon_t(1-\epsilon_t)}} 
+= \frac{1}{2}
+$$
+即，$h_t$ 关于分布 $D_{t+1}$ 的错误率为 $\frac{1}{2}$
 
+
+
+关于 $h_{t+1} \neq h_t$ 的说明
+
+* AdaBoost 在第 $t+1$ 步会选择在分布 $D_{t+1}$ 上错误率最小的分类器作为 $h_{t+1}$
+* $h_t$ 在 $D_{t+1}$ 上的错误率为 $0.5$，也就是相当于随机猜测
+* 而希望找到的弱分类器略好于随机猜测，因此，只要弱分类器集合 $\mathcal{H}$ 是有效的，算法必然能找到一个 $h_{t+1}$，其错误率 $\epsilon_{t+1} < 1/2$
+* 由此可得， $h_{t+1} \neq h_t$ 
 
 ### 3.2 Gradient Boosting Machines
 
