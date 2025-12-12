@@ -582,7 +582,7 @@
 
 > 熵 $H(D) = -\sum_{k=1}^K p_k \log_2(p_k)$
 
-已在 `tree.py` 中的 `compute_entropy` 函数实现
+已在 `tree.py` 中的 `compute_entropy` 函数中实现
 
 ```python
 def compute_entropy(label_array):
@@ -604,7 +604,7 @@ def compute_entropy(label_array):
 
 > Gini 系数 $Gini(D) = 1 - \sum_{k=1}^K p_k^2$
 
-已在 `tree.py` 中的 `compute_gini` 函数实现
+已在 `tree.py` 中的 `compute_gini` 函数中实现
 
 ```python
 def compute_gini(label_array):
@@ -624,7 +624,26 @@ def compute_gini(label_array):
 
 <img src="./pic/2_5_3.png" style="zoom:60%;" />
 
+已在 `tree.py` 中 `Decision Tree` 类的 `compute_gini` 函数中实现
 
+```python
+if best_split_id != None:
+    self.is_leaf = False
+    # build child trees and set spliting info
+    self.split_id = best_split_id
+    self.split_value = best_split_value
+    # 创建左子树并递归训练
+    self.left = DecisionTree(self.split_loss_function, self.leaf_value_estimator, self.depth + 1, self.min_sample, self.max_depth)
+    self.left.fit(best_left_X, best_left_y)
+    # 创建右子树并递归训练
+    self.right = DecisionTree(self.split_loss_function, self.leaf_value_estimator, self.depth + 1, self.min_sample, self.max_depth)
+    self.right.fit(best_right_X, best_right_y)
+else:
+    # set value
+    self.is_leaf = True
+    self.leaf_value = self.leaf_value_estimator(y)
+return self
+```
 
 #### 2.5.4
 

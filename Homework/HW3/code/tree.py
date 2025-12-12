@@ -97,11 +97,27 @@ class DecisionTree(BaseEstimator):
         # Your code goes here (~10 lines)
         # TODO 2.5.3
         if best_split_id != None:
+
+            self.is_leaf = False
+
             # build child trees and set spliting info
-            pass
+            self.split_id = best_split_id
+            self.split_value = best_split_value
+
+            # 创建左子树并递归训练
+            self.left = DecisionTree(self.split_loss_function, self.leaf_value_estimator,
+                                     self.depth + 1, self.min_sample, self.max_depth)
+            self.left.fit(best_left_X, best_left_y)
+
+            # 创建右子树并递归训练
+            self.right = DecisionTree(self.split_loss_function, self.leaf_value_estimator,
+                                      self.depth + 1, self.min_sample, self.max_depth)
+            self.right.fit(best_right_X, best_right_y)
+            
         else:
             # set value
-            pass
+            self.is_leaf = True
+            self.leaf_value = self.leaf_value_estimator(y)
 
         return self
 
@@ -162,7 +178,7 @@ def compute_gini(label_array):
 
     # 计算 Gini: 1 - sum(p^2)
     gini = 1 - np.sum(probs ** 2)
-    
+
     return gini
 
 
