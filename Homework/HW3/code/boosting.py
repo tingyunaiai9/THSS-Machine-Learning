@@ -66,7 +66,15 @@ class GradientBoosting:
     def predict(self, test_data):
         # Your code goes here (~6 lines)
         # TODO 3.2.5
-        pass
+
+        # 初始化预测结果 (f_0 = 0)
+        result = np.zeros(test_data.shape[0])
+        
+        # 累加每个基模型的预测值 f_t(x) = f_{t-1}(x) + learning_rate * h_t(x)
+        for tree in self.ht:
+            result += self.learning_rate * tree.predict(test_data)
+            
+        return result
 
 def training_boosting_classifier():
     data_train = np.loadtxt('data/cls_train.txt')

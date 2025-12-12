@@ -826,7 +826,19 @@ def fit(self, train_data, train_target):
 
 <img src="./pic/3_2_5.png" style="zoom:60%;" />
 
+已在 `boosting.py` 中 `GradientBoosting` 类的 `predict` 函数中实现
 
+```python
+def predict(self, test_data):
+    # 初始化预测结果 (f_0 = 0)
+    result = np.zeros(test_data.shape[0])
+
+    # 累加每个基模型的预测值 f_t(x) = f_{t-1}(x) + learning_rate * h_t(x)
+    for tree in self.ht:
+        result += self.learning_rate * tree.predict(test_data)
+
+    return result
+```
 
 #### 3.2.6
 
