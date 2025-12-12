@@ -693,7 +693,28 @@ return mae
 
 <img src="./pic/3_1_1.png" style="zoom:60%;" />
 
+由定义
+$$
+Z_t = \sum_{i=1}^n D_t(i) \exp(-\alpha_t y_i h_t(x_i))
+$$
+将样本分为两类
 
+1. 分类正确的样本集合：$Right = \{i : y_i = h_t(x_i)\}$，其中 $y_i h_t(x_i) = 1$，对应项为 $D_t(i) e^{-\alpha_t}$，对应的权重和为 $\sum_{i \in Right} D_t(i) = 1 - \epsilon_t$
+2. 分类错误的样本集合：$Wrong = \{i : y_i \neq h_t(x_i)\}$，其中 $y_i h_t(x_i) = -1$，对应项为 $D_t(i) e^{-(-\alpha_t)} = D_t(i) e^{\alpha_t}$，对应的权重和为 $\sum_{i \in Wrong} D_t(i) = \epsilon_t$
+
+代入，有
+$$
+Z_t = (1 - \epsilon_t) e^{-\alpha_t} + \epsilon_t e^{\alpha_t}
+$$
+由 $\alpha_t = \frac{1}{2} \ln \left( \frac{1-\epsilon_t}{\epsilon_t} \right)$，利用指数运算性质 $e^{k \ln x} = x^k$，有
+$$
+e^{\alpha_t} = \exp\left( \ln \left( \frac{1-\epsilon_t}{\epsilon_t} \right)^{1/2} \right) = \sqrt{\frac{1-\epsilon_t}{\epsilon_t}} \\
+e^{-\alpha_t} = \exp\left( -\frac{1}{2} \ln \left( \frac{1-\epsilon_t}{\epsilon_t} \right) \right) = \exp\left( \ln \left( \frac{\epsilon_t}{1-\epsilon_t} \right)^{1/2} \right) = \sqrt{\frac{\epsilon_t}{1-\epsilon_t}}
+$$
+代入，可得
+$$
+Z_t = (1 - \epsilon_t) \sqrt{\frac{\epsilon_t}{1-\epsilon_t}} + \epsilon_t \sqrt{\frac{1-\epsilon_t}{\epsilon_t}} = 2\sqrt{\epsilon_t(1-\epsilon_t)}
+$$
 
 #### 3.1.2
 
