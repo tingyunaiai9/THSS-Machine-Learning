@@ -783,7 +783,12 @@ $$
 #### 3.2.3
 
 <img src="./pic/3_2_3.png" style="zoom:60%;" />
-
+$$
+g_{ti} 
+= \frac{-y_i e^{-y_i \hat{y}_i}}{1 + e^{-y_i \hat{y}_i}}
+= \frac{-y_i}{1 + e^{y_i f_{t-1}(x_i)}} \\
+$$h_t = \arg \min_{h \in \mathcal{F}} \sum_{i=1}^n \left( h(x_i) - \frac{y_i}{1 + e^{y_i f_{t-1}(x_i)}} \right)^2$$
+$$
 
 
 #### 3.2.4
