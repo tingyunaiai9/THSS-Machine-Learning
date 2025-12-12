@@ -224,9 +224,11 @@ def mean_absolute_deviation_around_median(y):
     :param y: a numpy array of targets shape = (n, 1)
     :return mae
     """
-    # Your code goes here  (~3 lines)
-    # TODO 2.5.4
-    pass
+    # 计算中位数
+    median_val = np.median(y)
+    # 计算绝对偏差的均值
+    mae = np.mean(np.abs(y - median_val))
+    return mae
 
 
 class RegressionTree:

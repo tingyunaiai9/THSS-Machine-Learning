@@ -649,6 +649,18 @@ return self
 
 <img src="./pic/2_5_4.png" style="zoom:60%;" />
 
+已在 `tree.py` 中的 `mean_absolute_deviation_around_median` 函数中实现
+
+```python
+# 计算中位数
+median_val = np.median(y)
+# 计算绝对偏差的均值
+mae = np.mean(np.abs(y - median_val))
+return mae
+```
+
+
+
 
 
 #### 2.5.5
