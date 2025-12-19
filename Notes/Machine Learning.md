@@ -1935,3 +1935,284 @@ VC-dimension
 #### 6.4.2 XGBoost
 
 > 在 GBM 的基础上，加入了显式的正则化
+
+## 8 Reinforcement Learning (I)
+
+### 8.1 Reinforcement Learning
+
+* 强化学习不同于监督学习和无监督学习。它没有“老师”直接告诉你正确答案，而是通过与环境交互，根据奖励 (Reward) 来学习。
+
+* 没有标签数据，只有奖励信号
+* 面向序列决策问题
+* 奖励信号可能不是实时的，奖励延迟的系统
+  * 反馈是延迟的 (Delayed)：当前的动作可能要很久之后才能体现出好坏（例如下棋，最后一步才定输赢）
+* 时间很重要独立同分布假设往往不成立，因为智能体与环境相互影响
+  * 数据是序列化的 (Sequential)：时间非常重要，且数据不是独立同分布的 (i.i.d.)
+
+**Agent and Environment**
+
+<img src="./pic/image-20251219162343274.png" alt="image-20251219162343274" style="zoom:33%;" />
+
+- 在时刻 $t$，Agent 观察到状态 $S_t$ （多模态的），执行动作 $A_t$
+- 环境反馈下一个状态 $S_{t+1}$ ，可能产生一个奖励信号 $R_{t+1}$
+- 目标：最大化累积奖励
+
+**History and State**
+
+* 引入概念：状态
+  * 物理中的概念，数学上的抽象
+  * 当前的状态与历史上的观测、行为、奖励等信息有关
+  * 与当前动作的决策有关的信息，抽象出来，称作状态，作为一个特征
+
+**Reward**
+
+* 标量
+* 在状态转移时获得
+* 该度量往往是短视的
+* 目标：最大化累积奖励，而不是瞬时奖励；长期思维
+
+<img src="./pic/image-20251219163309819.png" alt="image-20251219163309819" style="zoom:33%;" />
+
+* 奖励假设：所有目标，可以被最大化累积奖励来描述
+* 奖励信号的正确性，影响智能体的学习
+
+**Observability**
+
+<img src="./pic/image-20251219163701055.png" alt="image-20251219163701055" style="zoom:33%;" />
+
+* 完备可观测问题
+* 部分可观测问题
+
+**Components of RL**
+
+<img src="./pic/image-20251219163803824.png" alt="image-20251219163803824" style="zoom:33%;" />
+
+1. 策略：智能体的行为函数
+   * 确定策略、随机策略
+   * 强化学习的目标：学出策略 policy
+2. 价值函数
+   * 刻画状态 $s$ 的好坏
+   * 数学模型，强化学习的目标函数
+3. 模型：智能体眼里，环境的表达；智能体对环境的认知
+   * 刻画世界的状态转移、奖励
+
+**Learning and Planning**
+
+* 学习与规划的区别：环境是否已知
+* 学习：环境未知，通过探索获得奖励，更新策略
+* 规划：环境已知
+
+### 8.2 Mathematical Framework
+
+#### 8.2.1 Markov Reward Process
+
+**Markov Process (MP)**  马尔可夫过程
+
+<img src="./pic/image-20251219165024870.png" alt="image-20251219165024870" style="zoom:33%;" />
+
+* 马尔可夫性质：转移概率只依赖于上一个时刻
+  * 未来只取决于现在，与过去无关
+  * 数学定义：$P[S_{t+1} | S_t] = P[S_{t+1} | S_1, ..., S_t]$
+  * 这意味着状态 $S_t$ 包含了预测未来所需的所有历史信息
+* 时不变性/平稳性：转移概率不随时间变化
+
+**Markov Reward Process (MRP)**
+
+<img src="./pic/image-20251219170513676.png" alt="image-20251219170513676" style="zoom:33%;" />
+
+* 引入奖励与折扣因子
+
+**Reward Function**
+
+<img src="./pic/image-20251219171633799.png" alt="image-20251219171633799" style="zoom:33%;" />
+
+* 从当前状态 $s$ 出发，转移一步得到的奖励 $R_{t+1}$ 的期望
+* 衡量短期意义下，状态 $s$ 好不好
+
+**Return**  回报
+
+<img src="./pic/image-20251219172100982.png" alt="image-20251219172100982" style="zoom:33%;" />
+
+* 折扣因子：指数衰减；越往后的瞬时奖励，越小
+* 有收敛性
+
+**Value Function ** 价值函数
+
+<img src="./pic/image-20251219172329013.png" alt="image-20251219172329013" style="zoom:33%;" />
+
+* 刻画状态 $s$ 的好坏：从状态 $s$ 出发，有很多条转移轨迹，计算所有可能的轨迹的回报函数的期望
+
+**Bellman Equation**  贝尔曼方程
+
+<img src="./pic/image-20251219172923155.png" alt="image-20251219172923155" style="zoom:33%;" />
+
+<img src="./pic/image-20251219173424732.png" alt="image-20251219173424732" style="zoom:33%;" />
+
+* 模型已知，奖励 $R$ 、转移矩阵 $P$ 、折扣因子 $\gamma$ 已知
+* 规划问题
+* 线性方程组，可以直接解出来
+
+<img src="./pic/image-20251219173706038.png" alt="image-20251219173706038" style="zoom: 33%;" />
+
+* 奖励的期望：一步转移，短视
+* 价值函数是回报的期望，回报考虑了未来时间上奖励的和，长远的收益
+
+#### 8.2.2 ==Markov Decision Process (MDP)==
+
+<img src="./pic/image-20251219173903931.png" alt="image-20251219173903931" style="zoom:33%;" />
+
+* 引入了动作
+* 一个 MDP 由元组 $\langle \mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma \rangle$ 定义：
+  - $\mathcal{S}$ : 有限的状态空间 (State space)
+  - $\mathcal{A}$ : 有限的动作空间 (Action space)
+  - $\mathcal{P}$ : 状态转移概率 (Transition Probability)
+    - $P(s'|s, a) = \mathbb{P}[S_{t+1}=s' | S_t=s, A_t=a]$。表示在状态 $s$ 做动作 $a$ 转移到 $s'$ 的概率
+  - $\mathcal{R}$ : 奖励函数 (Reward Function)
+    - $R(s, a) = \mathbb{E}[R_{t+1} | S_t=s, A_t=a]$。表示在状态 $s$ 做动作 $a$ 能获得的期望即时奖励
+  - $\gamma$ : 折扣因子 (Discount Factor)，$\gamma \in [0, 1]$
+
+**Policy**
+
+<img src="./pic/image-20251219174017959.png" alt="image-20251219174017959" style="zoom:33%;" />
+
+* 策略定义了 Agent 的行为方式。它是从状态到动作的映射
+*  $\pi(a|s) = \mathbb{P}[A_t=a | S_t=s]$。在状态 $s$ 下采取动作 $a$ 的概率
+* 动作空间上的概率分布
+* 时不变假设/平稳性假设：对同一个输入状态，动作分布相同
+
+**Value Function**
+
+<img src="./pic/image-20251219174318907.png" alt="image-20251219174318907" style="zoom: 33%;" />
+
+* 状态价值函数 $v_{\pi}(s)$ ：遵循策略 $\pi$，从状态 $s$ 开始所能获得的期望回报
+  $$
+  v_{\pi}(s) = \mathbb{E}_{\pi}[G_t | S_t=s]
+  $$
+
+* 状态-动作价值函数 $q_{\pi}(s, a)$：遵循策略 $\pi$，在状态 $s$ 执行动作 $a$，之后继续遵循 $\pi$ 所能获得的期望回报
+  $$
+  q_{\pi}(s, a) = \mathbb{E}_{\pi}[G_t | S_t=s, A_t=a]
+  $$
+
+  * 刻画某一个动作，是否会带来大的价值
+
+**Bellman Equation**
+
+<img src="./pic/image-20251219192406429.png" alt="image-20251219192406429" style="zoom:33%;" />
+
+* 贝尔曼方程揭示了价值函数的递归 (Recursive) 结构：当前状态的价值 = 即时奖励 + 折扣后的下一状态价值
+
+  对于状态价值 $v_{\pi}(s)$，其贝尔曼方程为：
+  $$
+  v_{\pi}(s) = \sum_{a \in \mathcal{A}} \pi(a|s) \left( R(s,a) + \gamma \sum_{s' \in \mathcal{S}} P(s'|s,a) v_{\pi}(s') \right)
+  $$
+
+  * 直观理解：
+    1. Agent 在状态 $s$ 按照策略 $\pi(a|s)$ 选择动作 $a$
+    2. 环境根据 $P(s'|s,a)$ 转移到新状态 $s'$ 并给出奖励
+    3. $v_{\pi}(s)$ 就是所有可能分支的概率加权平均
+
+  同理，$q_{\pi}(s, a)$ 的贝尔曼方程为：
+  $$
+  q_{\pi}(s, a) = R(s,a) + \gamma \sum_{s' \in \mathcal{S}} P(s'|s,a) \sum_{a' \in \mathcal{A}} \pi(a'|s') q_{\pi}(s', a')
+  $$
+
+* 求解：对于给定的策略 $\pi$，贝尔曼方程是一组线性方程组。如果状态空间较小，可以直接通过矩阵求逆求解；如果较大，通常使用迭代法（如 Lecture 9 将讲到的动态规划）
+
+#### 8.2.3 ==Optimal Policy==
+
+* 强化学习的目标：获得最优策略
+
+**Optimal Value Function**
+
+<img src="./pic/image-20251219194606689.png" alt="image-20251219194606689" style="zoom:33%;" />
+
+* 最优价值函数：状态 $s$ 和策略 $\pi$ 的函数
+
+**Optimal Policy**
+
+<img src="./pic/image-20251219194757422.png" alt="image-20251219194757422" style="zoom:33%;" />
+
+* 严格的偏序关系：对于每一个状态
+
+**Computing Optimal Policy**
+
+<img src="./pic/image-20251219194934524.png" alt="image-20251219194934524" style="zoom:33%;" />
+
+* 已知最优价值函数，可以得到最优的确定性策略
+
+**Bellman Optimality Equation**  贝尔曼最优方程
+
+<img src="./pic/image-20251219195313993.png" alt="image-20251219195313993" style="zoom:33%;" />
+
+* 最优性：满足了就是最优，最优了才满足
+* 最优价值函数的计算方式，随机初始化，不断迭代，会收敛到最优的 $v$ 或 $q$
+
+<img src="./pic/image-20251219195647698.png" alt="image-20251219195647698" style="zoom: 33%;" />
+
+* 取等号时，取动作 $a$ 的概率为 1；取不等号时，取动作 $a$ 的概率不为 1
+
+<img src="./pic/image-20251219200215673.png" alt="image-20251219200215673" style="zoom:33%;" />
+
+* 正确：D
+* 从 $s_t, a_t$ 出发，所有轨迹的回报的期望，后面所有的部分都对它有影响
+
+### 8.3 Planning for Markov Decision Process
+
+#### 8.3.1 Policy Iteration
+
+> 策略迭代 (Policy Iteration) 是一种基于动态规划 (Dynamic Programming) 的方法，用于在已知 MDP 模型（即已知转移概率 $P$ 和奖励 $R$）的情况下寻找最优策略 $\pi^*$
+>
+> 它的核心思想是将寻找最优策略的过程分解为两个交替进行的步骤：策略评估 (Policy Evaluation) 和 策略提升 (Policy Improvement)
+>
+> 策略迭代通过不断重复以下两个步骤来工作：
+>
+> 1. 评估 (Evaluation): 计算当前策略 $\pi$ 到底有多好，即计算该策略下的状态价值函数 $v_\pi(s)$
+> 2. 提升 (Improvement): 根据计算出的价值函数，通过贪婪算法 (Greedy) 生成一个新的、更好的策略 $\pi'$
+>
+> 这个过程会一直重复，直到策略不再发生变化，此时我们就找到了最优策略 $\pi^*$
+
+**Dynamic Programming**
+
+* 动态规划：最优子结构；以存代算
+* 贝尔曼方差：动态规划的最优子结构
+
+**Planning by Dynamic Programming**
+
+<img src="./pic/image-20251219203126220.png" alt="image-20251219203126220" style="zoom: 33%;" />
+
+* 预测，策略评估：输出价值函数
+* 控制问题，策略改进：输出策略
+
+**Policy Iteration**
+
+<img src="./pic/image-20251219203307740.png" alt="image-20251219203307740" style="zoom:33%;" />
+
+* 策略评估 Policy Evaluation  + 策略迭代 Policy Improvement  
+
+**Policy Evaluation**
+
+> 给定一个固定的策略 $\pi$，计算其对应的状态价值函数 $v_\pi(s)$
+
+<img src="./pic/image-20251219203502574.png" alt="image-20251219203502574" style="zoom:33%;" />
+
+* 不断更新 $v(s)$ 直到收敛，最终得到的 $v(s)$ 就是当前策略 $\pi$ 的真实价值 $v_\pi(s)$
+
+**Policy Improvement**
+
+> 利用刚才算出的 $v_\pi(s)$，找到一个比 $\pi$ 更好的策略 $\pi'$
+
+<img src="./pic/image-20251219203553997.png" alt="image-20251219203553997" style="zoom:33%;" />
+
+* 考虑一个确定的策略
+
+* 策略改进定理：一步一步地用 $\pi'$ 改进 $\pi$ ，局部的改进会带来全局的最优
+
+* 贪婪地更新策略，让新策略 $\pi'$ 在每个状态都选择那个能让 $q$ 值最大的动作
+  $$
+  \pi'(s) = \arg\max_{a \in \mathcal{A}} q_\pi(s, a)
+  $$
+
+<img src="./pic/image-20251219203743218.png" alt="image-20251219203743218" style="zoom:33%;" />
+
+#### 8.3.2 Value Iteration
