@@ -2216,3 +2216,310 @@ VC-dimension
 <img src="./pic/image-20251219203743218.png" alt="image-20251219203743218" style="zoom:33%;" />
 
 #### 8.3.2 Value Iteration
+
+
+
+## 9 Reinforcement Learning (II)
+
+> 从已知模型（Planning）过渡到未知模型（Learning），从预测（Prediction）过渡到控制（Control）
+
+### 9.1 Model-free Reinforcement Learning
+
+**Planning**  规划
+
+<img src="./pic/image-20251221162733500.png" alt="image-20251221162733500" style="zoom:33%;" />
+
+* MDP已知
+* 条件: 环境模型是已知的，即知道状态转移概率 $\mathcal{P}$ 和奖励函数 $\mathcal{R}$
+* 方法: 动态规划 (Dynamic Programming, DP)。Agent 不需要真正去跟环境交互，只需要在脑海中通过计算即可找到最优解（类似下棋时的推演）
+
+**Model-free Reinforcement Learning**
+
+<img src="./pic/image-20251221163309935.png" alt="image-20251221163309935" style="zoom:33%;" />
+
+* 无模型的强化学习：不建模环境
+
+* 情况一：MDP 未知，可以采样经验，用经验去改进策略，并不试图去建模环境
+* 情况二：状态空间特别大，则不去建模环境
+
+<img src="./pic/image-20251221163851628.png" alt="image-20251221163851628" style="zoom:33%;" />
+
+* 基于价值的方法：学习价值函数 $q$
+* 基于策略的方法：学习策略函数，隐式地学习、最大化价值 $q$ ，直接更新策略 $\pi$
+
+**Approaches to Reinforcement Learning**
+
+* 状态转移过程图，是一棵树；状态转移本质是在MDP中做随机游走，会长出一棵树
+* 这棵树，宽度为状态空间中状态的个数，深度为转移次数；非常宽非常深 -> 不能暴力搜索、穷举 NP难
+
+<img src="./pic/image-20251221164224954.png" alt="image-20251221164224954" style="zoom:33%;" />
+
+* 三种方法
+  1. 动态规划 Dynamic Programming：避免了大量的重复计算，动态规划的计算复杂度不是 NP-难；效率不够高，且要求MDP已知
+  2. 蒙特卡洛 Monte Carlo：随机采样，计算样本均值，来替代期望值
+  3. 时间差分 Temporal-Difference：价值函数的估计
+* bootstrap：自举，左脚踩右脚，基于前面的经验，大大提升了强化学习的采样效率
+
+### 9.2 ==Monte Carlo Method==
+
+**Monte Carlo Method (MC)**
+
+<img src="./pic/image-20251221165509926.png" alt="image-20251221165509926" style="zoom: 33%;" />
+
+* episodic MDP：轨迹有终点
+* 蒙特卡洛方法：样本均值，是期望的无偏估计，但又很大的方差，因为 $G_t$ 有很大的方差（很多个不同的，随机性很大的变量 $R$ 求和）
+  * 使用随机的方法，来计算复杂的东西
+  * 优点：无偏
+  * 缺点：方差大
+
+**Monte Carlo Prediction**
+
+<img src="./pic/image-20251221170200584.png" alt="image-20251221170200584" style="zoom:33%;" />
+
+* 首次访问的蒙特卡洛方法：考虑一条轨迹上，该状态第一次出现
+
+<img src="./pic/image-20251221170220836.png" alt="image-20251221170220836" style="zoom:33%;" />
+
+* 多次访问的蒙特卡洛方法，在线的蒙特卡洛方法：一条轨迹上，状态 $s$ 多次出现，每次出现时都更新
+* 在线方法，关于平均数计算的在线方法
+* 自举，基于之前的估计，来算当前的估计
+* 使用增量，更新估计
+
+**Policy Iteration**
+
+<img src="./pic/image-20251221170851884.png" alt="image-20251221170851884" style="zoom:33%;" />
+
+* 策略评估，找到改进方向，进行策略改进
+* 如果计算的是关于 $Q_{\pi}(s,a)$ 的估计，则天然的带有策略改进的方向
+* 如果计算的是关于 $V_{\pi}(s)$ 的估计，并没有指定策略改进的方向，因为 $V$ 不是 $a$ 的函数
+
+**Generalized Policy Iteration**
+
+<img src="./pic/image-20251221171024786.png" alt="image-20251221171024786" style="zoom:33%;" />
+
+* 贪心，局部的信息对 $Q$ 做估计，估计不准，会陷入局部极值，小富即安
+* 解决方法：引入 $\epsilon$
+
+**Control by $\epsilon$-greedy Policy**  $\epsilon$ 贪心策略
+
+<img src="./pic/image-20251221171555696.png" alt="image-20251221171555696" style="zoom:33%;" />
+
+* 探索-利用的权衡
+* $\epsilon$ 作为超参数，刚开始时 $\epsilon$ 大，探索优先，逐渐变小，变成利用优先
+
+**Monte Carlo Control**  蒙特卡洛控制、策略改进
+
+<img src="./pic/image-20251222133237358.png" alt="image-20251222133237358" style="zoom:33%;" />
+
+* 随机初始化
+* 基于表格的强化学习方法：条件为状态有限、动作有限
+* 得到贪心的最优动作 $A^*$
+
+**Policy Improvement Theorem**
+
+<img src="./pic/image-20251222133934392.png" alt="image-20251222133934392" style="zoom:33%;" />
+
+**蒙特卡洛策略改进收敛性的保证**
+
+<img src="./pic/image-20251222134220198.png" alt="image-20251222134220198" style="zoom:33%;" />
+
+* 理论上是这样，但实际应用中，所有的状态-动作对很难被遍历很多次，甚至次数可能为0，从而需要泛化性
+
+### 9.3 ==Temporal-Difference Learning==
+
+时间差分方法
+
+**Temporal-Difference Learning (TD)**
+
+<img src="./pic/image-20251222134356403.png" alt="image-20251222134356403" style="zoom:33%;" />
+
+* 刻画了一个转移步
+* 自助法：$v$ 的下一个估计，依赖于 $v$ 的上一个估计
+* 只需要经过一个step，就可以计算价值函数的估计
+* 可以应用于连续学习的情况，不需要轨迹结束
+* 优点：方差小，$v$ 是一个均值，随着学习随机性降低
+* 缺点：偏差大，有偏估计
+
+**Temporal-Difference Prediction**
+
+<img src="./pic/image-20251222135015687.png" alt="image-20251222135015687" style="zoom:33%;" />
+
+* 估计价值函数
+* terminal状态，从它开始往后没有转移，没有瞬时奖励，terminal出发的轨迹不存在，价值函数为0
+
+#### 9.3.1 ==TD(λ): N-step Bootstrapping==
+
+* 时间差分学习与蒙特卡洛方法的结合 TD(λ)
+
+**N-step Return**
+
+<img src="./pic/image-20251222135234818.png" alt="image-20251222135234818" style="zoom:33%;" />
+
+* 考虑 $n$ 步回报
+* $G_t^{(1)}$ 方差最小，偏差最大；$G_t^{(\infin)}$ 方差最大，偏差最小
+
+**N-step Temporal-Difference Prediction**  $n$ 步的时间差分学习
+
+<img src="./pic/image-20251222135625717.png" alt="image-20251222135625717" style="zoom:33%;" />
+
+* $n$ 为超参数，需要配置
+* 计算 $n$ 步回报，将 $n$ 步回报最为 TD-target 进行学习
+* 缺点：需要轨迹是结束的；复杂性较高，$n$ 步，每一步对应一对 $S, A, R$ ，需要保存 $n$ 步的状态和特征
+
+**λ-Return**
+
+<img src="./pic/image-20251222140053209.png" alt="image-20251222140053209" style="zoom:33%;" />
+
+* 均摊的思想：如何将往后看 $n$ 步获得的信息，均摊到往后看 1 步的信息？
+* 指数函数的加权，以 $\lambda$ 为公比的等比数列，加权求和，从而可以均摊
+* $G_t^{(\lambda)}$ 和 $G_t^{(n)}$ 在数学形式上不相等，但对 $G_t^{(\lambda)}$ 和 $G_t^{(n)}$ 求期望，都是价值函数
+* 学习到的价值函数，期望意义上是一样的；但在学习路径上，学到的局部价值函数是不一样的，因为是根据不同的目标学出来的
+
+**TD(λ): Forward-View**
+
+<img src="./pic/image-20251222140318918.png" alt="image-20251222140318918" style="zoom:33%;" />
+
+**Eligibility Trace**  资格迹
+
+* 资格迹
+* 指数滑动平均
+
+<img src="./pic/image-20251222142212771.png" alt="image-20251222142212771" style="zoom:33%;" />
+
+**TD(λ): Backward-View**
+
+<img src="./pic/image-20251222142353438.png" alt="image-20251222142353438" style="zoom:33%;" />
+
+* 所有的状态 $s$ 都需要衰减 $\gamma \lambda$ 倍
+
+<img src="./pic/image-20251222142723787.png" alt="image-20251222142723787" style="zoom: 33%;" />
+
+* C：错误，使用资格迹来降低偏差
+
+#### 9.3.2 ==Sarsa: On-policy TD Control==
+
+* 时间差分学习：左脚踩右脚；在线，增量式更新的学习方法；不要求轨迹结束
+* 拓展：将时间差分学习作用在 $Q(S, A)$ 上
+
+<img src="./pic/image-20251222142924090.png" alt="image-20251222142924090" style="zoom:33%;" />
+
+**Sarsa: On-Policy TD Control**
+
+<img src="./pic/image-20251222143025622.png" alt="image-20251222143025622" style="zoom:33%;" />
+
+* 考虑有限的状态-动作，故 $Q$ 是一个表，随机初始化，terminal为0
+* 在表中不断维护 $Q$，table look-up 方法
+* 同策略方法 On-policy，由这个策略来收集数据，用于更新这个策略；不考虑别的数据的影响
+
+**N-step Sarsa**
+
+<img src="./pic/image-20251222143307050.png" alt="image-20251222143307050" style="zoom:33%;" />
+
+* 缺点：无高效算法，无法均摊
+
+**Sarsa(λ): Forward-View**
+
+<img src="./pic/image-20251222143416698.png" alt="image-20251222143416698" style="zoom:33%;" />
+
+**Eligibility Trace**
+
+<img src="./pic/image-20251222143501233.png" alt="image-20251222143501233" style="zoom:33%;" />
+
+**Sarsa(λ): Back-View**
+
+<img src="./pic/image-20251222143522348.png" alt="image-20251222143522348" style="zoom:33%;" />
+
+#### 9.3.3 ==Q-learning: Off-policy TD Control==
+
+* Q-学习，异策略学习方法
+
+**On-policy and Off-policy**
+
+<img src="./pic/image-20251222143741220.png" alt="image-20251222143741220" style="zoom:33%;" />
+
+* 异策略：从别的智能体收集的数据中学习
+* Why？从专家、别的智能体的数据学习；使用更加探索的策略收集数据，同时使用贪心的策略更新目标策略
+
+**Off-policy Learning**
+
+<img src="./pic/image-20251222143946579.png" alt="image-20251222143946579" style="zoom:33%;" />
+
+* 将行为策略，与目标策略分离
+* 行为策略与环境交互，收集数据，包括瞬时奖励，收集到 $S_t, A_t, R_{t+1}, S_{t+1}$
+* 目标策略，在考虑下一个动作时，使用目标策略，方向使用 $A'$
+
+**Q-learning: Off-Policy TD Control**
+
+<img src="./pic/image-20251222144233374.png" alt="image-20251222144233374" style="zoom:33%;" />
+
+<img src="./pic/image-20251222144245134.png" alt="image-20251222144245134" style="zoom: 33%;" />
+
+* 使用 $\epsilon$ - 贪心策略，采样动作 $A$
+* 更新 $Q$ 时，使用贝尔曼最优方程进行更新，取最优的动作进行更新（使用目标策略选择的动作）
+* 实际上 $A'$ 没有被执行（脑补的局部意义下的最优动作），只需要更新状态 $S$
+
+<img src="./pic/image-20251222144445656.png" alt="image-20251222144445656" style="zoom:33%;" />
+
+* A：错误。SARSA为同策略学习，Q学习为异策略学习
+* Q学习倾向于对价值函数产生过高的估计，贝尔曼最优方程中，取最大值 $a$ ，过高，且 $Q$ 是有偏估计，误差会累加
+
+#### 9.3.4 Stochastic Approximation Theorem
+
+* 随机逼近定理
+
+* 随机优化：强化学习的数学理论
+
+<img src="./pic/image-20251222144712539.png" alt="image-20251222144712539" style="zoom:33%;" />
+
+* 学习率足够小，但又不要太小
+* 可以证明，$Q$-学习以概率1收敛到最优 $Q$ 函数 $Q^*$ 
+
+### 9.4 Value Function Approximation
+
+* 价值函数的逼近
+
+<img src="./pic/image-20251222144938753.png" alt="image-20251222144938753" style="zoom:33%;" />
+
+* 优点：泛化性，不要求训练中一定见过 $(s, a)$ ；表格方法不泛化
+
+<img src="./pic/image-20251222145104860.png" alt="image-20251222145104860" style="zoom:33%;" />
+
+* 如果对于每个 $s$ ，对应的 $v$ 知道 -> 回归模型，使用平方损失函数，做梯度更新
+
+**Incremental Prediction**
+
+<img src="./pic/image-20251222145212360.png" alt="image-20251222145212360" style="zoom:33%;" />
+
+* $G_t, G_t^{\lambda}, R + \gamma v$ 的期望都是 $v$
+* semi-gradient，stop-grading，部分不计算梯度
+* 左脚踩右脚时，更新右脚，对左脚不求梯度
+
+**Incremental Control**
+
+<img src="./pic/image-20251222145558338.png" alt="image-20251222145558338" style="zoom:33%;" />
+
+**The Deadly Triad**  死亡三角
+
+<img src="./pic/image-20251222145745784.png" alt="image-20251222145745784" style="zoom:33%;" />
+
+* Function approximation 逼近：需要神经网络 -> 深度强化学习
+* Bootstrapping
+* Off-policy training 异策略：拿别人的策略学习
+* 对于深度强化学习来说，Off-Policy中只有蒙特卡洛方法有理论保证
+
+**Experience Replay**  经验回放
+
+<img src="./pic/image-20251222145956862.png" alt="image-20251222145956862" style="zoom:33%;" />
+
+* 与环境交互时，保存状态-价值对，在经验的内存、缓存中（经验回放池），sample一个状态-价值对进行更新
+* 此时学习不是实时的，有一些延迟，避免灾难性遗忘
+
+**Deep Q-Network (DQN)**
+
+<img src="./pic/image-20251222150037192.png" alt="image-20251222150037192" style="zoom:33%;" />
+
+* 维护经验回放池
+* 随机从经验回放池中采样若干条样本
+* 小技巧：维护策略网络、价值网络的老的版本
+  * Q学习容易产生过高的估计，容易过于乐观
+  * 迭代式算法，使用之前的版本进行估计
