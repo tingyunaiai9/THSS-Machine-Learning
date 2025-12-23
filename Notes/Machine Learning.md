@@ -2523,3 +2523,167 @@ VC-dimension
 * 小技巧：维护策略网络、价值网络的老的版本
   * Q学习容易产生过高的估计，容易过于乐观
   * 迭代式算法，使用之前的版本进行估计
+
+## 10 Reinforcement Learning (III)
+
+### 10.1 Policy Gradient Method
+
+**Value-based RL to Policy-based RL**
+
+<img src="pic/image-20251222153038076.png" alt="image-20251222153038076" style="zoom:50%;" />
+
+* 策略参数化方式
+
+**Policy Parameterization**
+
+<img src="pic/image-20251222153109890.png" alt="image-20251222153109890" style="zoom:50%;" />
+
+* 对于离散动作空间：Softmax policy
+  * 动作空间中的分类，离散动作空间中的概率
+* 对于连续动作空间：Gaussian policy
+
+**Policy Gradient**  策略梯度
+
+<img src="pic/image-20251222153417718.png" alt="image-20251222153417718" style="zoom:50%;" />
+
+* 目标函数：性能指标 $J(\theta)$ 越大，智能体性能越好
+* 演员（策略policy）、评委（价值函数）
+
+**Performance Measure**
+
+<img src="pic/image-20251222153932009.png" alt="image-20251222153932009" style="zoom:50%;" />
+
+* 合理的 $J(\theta)$：初始状态 $s_0$ 的价值函数
+
+* 只考虑这条轨迹上，每一步的瞬时奖励，计算每一步的平均值，并没有考虑整条轨迹的回报
+* 与价值函数类似，计算平均值
+* 状态的分布、动作的选择
+* 平稳分布
+* 遍历性：$s'$ 被访问的概率，是由所有状态 $s$ 会访问它的概率的和，正比例于它被遍历的次数
+
+#### 10.1.1 Policy Gradient Theorem
+
+* 策略梯度：价值函数对策略的梯度
+* 动作的选择、状态的分布都会影响性能 $J(\theta)$，同时受到策略的参数 $\theta$ 的影响
+* 需要估计策略梯度，同时不想引入环境 $P$（无环境模型）
+
+**Policy Gradient Theorem**  策略梯度定理
+
+<img src="pic/image-20251222154507206.png" alt="image-20251222154507206" style="zoom:50%;" />
+
+* 对于可微策略 $\pi_{\theta}(a|s)$ 和 $J(\theta)$，不依赖状态的分布，依赖价值函数 $q$ 和 $\nabla \log \pi$ 的期望
+
+#### 10.1.2 REINFORCE
+
+<img src="pic/image-20251222155004053.png" alt="image-20251222155004053" style="zoom:50%;" />
+
+* 将 $q$ 替换为回报函数 $G_t$ ，在期望意义下是相等的
+* 在具体实现中是不一样的，$G_t$ 是一条轨迹中的瞬时累加值，方差大
+  * 上面一个式子方差小
+  * 下面一个式子有 $G_t$，方差大
+
+<img src="pic/image-20251222155245346.png" alt="image-20251222155245346" style="zoom:50%;" />
+
+* REINFORCE算法（蒙特卡洛策略梯度）：采样一条轨迹，根据这条轨迹计算回报，用于更新策略
+
+<img src="pic/image-20251222155324163.png" alt="image-20251222155324163" style="zoom:50%;" />
+
+* 需要轨迹结束，$T$ 为终局
+* AlphaGo：$T$ 时刻才有奖励，延迟学习。如果一条轨迹赢了，这条轨迹上的每一步的回报都是1，连坐
+
+**REINFORCE with Baseline**
+
+<img src="pic/image-20251222160004879.png" alt="image-20251222160004879" style="zoom:50%;" />
+
+* 蒙特卡洛策略梯度：无偏估计，但是方差大
+
+* 引入基线，不改变策略梯度，但是可以降方差，提高采样效率
+* 使用价值函数的估计
+
+<img src="pic/image-20251222160030270.png" alt="image-20251222160030270" style="zoom:50%;" />
+
+#### 10.1.3 Actor-Critic
+
+* 演员-评委
+* REINFORCE缺点：$G_t$ 方差大
+* 解决方法：直接学习 $q$
+
+<img src="pic/image-20251222160239287.png" alt="image-20251222160239287" style="zoom:50%;" />
+
+* 如果一个动作 $A$ 的 $q$ 大，则策略向 $A$ 的方向更新
+
+**Compatible Function Approximation**
+
+<img src="pic/image-20251222160804330.png" alt="image-20251222160804330" style="zoom:50%;" />
+
+* 兼容性条件：在这两个条件下，是对策略梯度的准确的计算
+* 区别：$\hat{q}$ 与 $q$
+* 现实中，条件一很难达到
+
+**One-Step Actor-Critic**
+
+<img src="pic/image-20251222161710124.png" alt="image-20251222161710124" style="zoom:50%;" />
+
+* 使用自己的策略 $\pi$ ，采样动作 $A, A'$ 
+* 两部分梯度：价值的梯度（与 $w$ 有关）、策略的梯度（与 $\theta$ 有关）
+
+**Actor-Critic with Eligibility Traces**
+
+<img src="pic/image-20251222162249145.png" alt="image-20251222162249145" style="zoom:50%;" />
+
+* 资格迹：新的资格迹 = $\gamma \lambda$ 旧的资格迹 + 梯度
+  * 能够控制偏差、方差
+* 更新了 $\theta, w$ ，相当于历史上所有的 S，A 都衰减了 $\gamma \lambda$ 倍
+
+* 参数化，具体的数学形式
+
+**Variants of Policy Gradient**
+
+<img src="pic/image-20251222162940668.png" alt="image-20251222162940668" style="zoom:50%;" />
+
+* $q$ 函数的估计：期望意义下，有很多方法
+* 使用策略梯度定理
+* 优势函数 $A$ ，对于给定一个状态，动作 $A_t$ 相对于平均值的优势
+
+### 10.2 New Advances
+
+#### 10.2.1 PPO: Proximal Policy Optimization
+
+**Surrogate Loss**
+
+<img src="pic/image-20251222163540400.png" alt="image-20251222163540400" style="zoom:50%;" />
+
+* 重要性采样
+* 使用别人的样本，计算自己的期望
+* 策略参数化，得到策略梯度的另一种计算方式
+
+**Step-sizing and Trust Region**
+
+<img src="pic/image-20251222164017175.png" alt="image-20251222164017175" style="zoom:50%;" />
+
+* 在监督学习中，步长可以较大
+* 在强化学习中，步长不能太大
+* 置信阈 Trust Region
+
+**Trust Region Policy Optimization (TRPO)**  置信阈
+
+<img src="pic/image-20251222164332811.png" alt="image-20251222164332811" style="zoom:50%;" />
+
+* 最大化近似函数 $L(\theta|\theta_{\text{old}})$
+* $\theta$ 比 $\theta_{\text{old}}$ 新一些，控制 $\theta$ 在 $\theta_{\text{old}}$ 的置信阈内，使用 KL 散度来控制距离
+
+**Proximal Policy Optimization (PPO)**  近端策略优化
+
+<img src="pic/image-20251222165128095.png" alt="image-20251222165128095" style="zoom:50%;" />
+
+* 自适应的 $\beta$
+
+#### 10.2.2 AlphaGo
+
+
+
+#### 10.2.3 RLHF for ChatGPT
+
+
+
+### 10.3 Model-based Reinforcement Learning
