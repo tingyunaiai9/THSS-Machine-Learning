@@ -2480,7 +2480,23 @@ VC-dimension
 
 <img src="./pic/image-20251222144938753.png" alt="image-20251222144938753" style="zoom:33%;" />
 
-* 优点：泛化性，不要求训练中一定见过 $(s, a)$ ；表格方法不泛化
+* 使用参数化的函数 $\hat{v}(s, \mathbf{w})$ 来近似真实的价值函数，这里的 $\mathbf{w}$ 是权重参数（比如神经网络的权重）
+  $$
+  \hat{v}(s, \mathbf{w}) \approx v_\pi(s)
+  $$
+
+* 优点：泛化性，不要求训练中一定见过 $(s, a)$ ，即使遇到没见过的状态，也可以根据相似状态估计出价值；表格方法不泛化
+
+* 目标
+
+  * 让近似函数 $\hat{v}(s, \mathbf{w})$ 尽可能接近真实价值。通常使用均方误差 (Mean Squared Error, MSE) 作为损失函数 $J(\mathbf{w})$，并使用 随机梯度下降 (SGD) 来更新参数 $\mathbf{w}$
+
+  * 更新公式
+    $$
+    \mathbf{w} \leftarrow \mathbf{w} + \alpha (Target - \hat{v}(s, \mathbf{w})) \nabla \hat{v}(s, \mathbf{w})
+    $$
+    其中 $Target$ 可以是蒙特卡洛的回报 $G_t$（无偏但方差大），也可以是 TD 的估计值 $R + \gamma \hat{v}(s', \mathbf{w})$（有偏但方差小）
+
 
 <img src="./pic/image-20251222145104860.png" alt="image-20251222145104860" style="zoom:33%;" />
 
@@ -2491,6 +2507,7 @@ VC-dimension
 <img src="./pic/image-20251222145212360.png" alt="image-20251222145212360" style="zoom:33%;" />
 
 * $G_t, G_t^{\lambda}, R + \gamma v$ 的期望都是 $v$
+* $R + \gamma \hat{v}$ 有偏
 * semi-gradient，stop-grading，部分不计算梯度
 * 左脚踩右脚时，更新右脚，对左脚不求梯度
 
@@ -2511,6 +2528,8 @@ VC-dimension
 
 <img src="./pic/image-20251222145956862.png" alt="image-20251222145956862" style="zoom:33%;" />
 
+* 问题：RL 中的数据是序列产生的，相邻数据高度相关（Correlated），这违背了神经网络训练要求的独立同分布 (i.i.d.) 假设
+* 解决：将 Agent 产生的轨迹数据 $(s, a, r, s')$ 存入一个巨大的回放池 (Replay Buffer)。训练时，从池子中随机采样一小批数据（Mini-batch）来更新网络。这打破了数据间的相关性，稳定了训练
 * 与环境交互时，保存状态-价值对，在经验的内存、缓存中（经验回放池），sample一个状态-价值对进行更新
 * 此时学习不是实时的，有一些延迟，避免灾难性遗忘
 
@@ -2520,13 +2539,25 @@ VC-dimension
 
 * 维护经验回放池
 * 随机从经验回放池中采样若干条样本
-* 小技巧：维护策略网络、价值网络的老的版本
-  * Q学习容易产生过高的估计，容易过于乐观
-  * 迭代式算法，使用之前的版本进行估计
+* 小技巧：维护策略网络、价值网络的老的版本    固定目标网络 (Fixed Target Network)
+  * 问题：Q-learning 的目标值是 $r + \gamma \max \hat{q}(s', a', \mathbf{w})$。如果在更新 $\mathbf{w}$ 的同时，计算目标的网络也是 $\mathbf{w}$，这就像是“追逐移动的靶子”，容易导致发散
+    * Q学习容易产生过高的估计，容易过于乐观
+  * 解决：使用两个网络
+    * 迭代式算法，使用之前的版本进行估计
+    * Main Network ($\mathbf{w}$): 用于评估和选择动作，持续更新
+    * Target Network ($\mathbf{w}^-$): 用于计算目标值，参数固定一段时间（比如每 1000 步）才把 $\mathbf{w}$ 复制过来
 
 ## 10 Reinforcement Learning (III)
 
+> 针对表格型方法（Tabular Methods）无法处理大规模状态空间（Curse of Dimensionality）的问题。这一讲引入了函数近似 (Function Approximation) 和 深度强化学习 (Deep RL) 的概念。
+
 ### 10.1 Policy Gradient Method
+
+> 之前的价值近似方法是先学 $Q$ 值，再根据 $Q$ 值选动作（Indirect）
+>
+> 策略梯度方法则是直接对策略 $\pi(a|s, \mathbf{\theta})$ 进行参数化，通过调整 $\mathbf{\theta}$ 来最大化期望回报 $J(\mathbf{\theta})$
+>
+> 优点：可以处理连续动作空间；可以学习随机策略（Stochastic Policy），这在某些非完全信息博弈（如石头剪刀布）中是最优的
 
 **Value-based RL to Policy-based RL**
 
@@ -2569,11 +2600,16 @@ VC-dimension
 
 **Policy Gradient Theorem**  策略梯度定理
 
+> 如何计算 $J(\mathbf{\theta})$ 的梯度？
+
 <img src="pic/image-20251222154507206.png" alt="image-20251222154507206" style="zoom:50%;" />
 
+* 直观理解：如果一个动作 $a$ 的 $q$ 值高（它是好的），我们就沿着梯度的方向增加它出现的概率；反之则减少
 * 对于可微策略 $\pi_{\theta}(a|s)$ 和 $J(\theta)$，不依赖状态的分布，依赖价值函数 $q$ 和 $\nabla \log \pi$ 的期望
 
-#### 10.1.2 REINFORCE
+#### 10.1.2 ==REINFORCE==
+
+> 基于蒙特卡洛的策略梯度算法，它使用实际回报 $v_t$（即 $G_t$）来代替 $Q$ 值
 
 <img src="pic/image-20251222155004053.png" alt="image-20251222155004053" style="zoom:50%;" />
 
@@ -2581,6 +2617,7 @@ VC-dimension
 * 在具体实现中是不一样的，$G_t$ 是一条轨迹中的瞬时累加值，方差大
   * 上面一个式子方差小
   * 下面一个式子有 $G_t$，方差大
+* REINFORCE算法缺点：方差非常大（因为 $G_t$ 受到整条轨迹随机性的影响）
 
 <img src="pic/image-20251222155245346.png" alt="image-20251222155245346" style="zoom:50%;" />
 
@@ -2592,6 +2629,8 @@ VC-dimension
 * AlphaGo：$T$ 时刻才有奖励，延迟学习。如果一条轨迹赢了，这条轨迹上的每一步的回报都是1，连坐
 
 **REINFORCE with Baseline**
+
+> 改进 (Baseline)：为了减小方差，我们在更新时减去一个基线 $b(s)$（通常取状态价值 $V(s)$）。这不改变梯度的期望，但能显著降低方差。
 
 <img src="pic/image-20251222160004879.png" alt="image-20251222160004879" style="zoom:50%;" />
 
