@@ -940,7 +940,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 - 如果 $k_1$ 和 $k_2$ 是核函数，它们对应的核矩阵 $K_1$ 和 $K_2$ 都是半正定的。要使它们的线性组合 $\gamma_1 K_1 + \gamma_2 K_2$ 仍然是半正定的，必须要求系数 $\gamma_1$ 和 $\gamma_2$ 是**非负**的（即 $\gamma_1, \gamma_2 \ge 0$）。
 - 题目中的“任意线性组合”意味着 $\gamma_1, \gamma_2$ 可以取负数。如果 $\gamma_1, \gamma_2$ 为负数，则不能保证 $\gamma_1 K_1 + \gamma_2 K_2$ 仍然是半正定的。因此，这个说法是错误的。
 
-#### 3.3.2 Representer Theorem
+#### 3.3.2 Representer Theorem（不要求）
 
 
 
@@ -948,7 +948,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 > 核心目标：探讨什么样的任务是可以被有效学习的，以及是否存在学习保证
 
-### 4.1 Probably Approximately Correct (PAC)
+### 4.1 ==Probably Approximately Correct (PAC)==
 
 概率近似正确
 
@@ -1403,7 +1403,7 @@ $$
   * 成长函数 (Growth Function) 和 VC 维 (VC-Dimension)
   * 它们是 Rademacher 复杂度的组合学上界，且更容易计算
 
-#### 4.4.2 Growth Function
+#### 4.4.2 Growth Function（不要求）
 
 <img src="./pic/image-20251123195842678.png" alt="image-20251123195842678" style="zoom: 33%;" />
 
@@ -1477,7 +1477,7 @@ VC-dimension
 * C：错误
 * D：拉德马赫比VC-维更紧，深度学习中使用拉德马赫界更多，传统的线性模型最常用VC-维
 
-### 4.5 Generalization Bound for Linear Models
+### 4.5 Generalization Bound for Linear Models（不要求）
 
 
 
@@ -1662,7 +1662,7 @@ VC-dimension
 
 <img src="./pic/image-20251203215847412.png" alt="image-20251203215847412" style="zoom:33%;" />
 
-#### 5.1.4 Generalization Bound
+#### 5.1.4 Generalization Bound（不要求）
 
 <img src="./pic/image-20251209142840702.png" alt="image-20251209142840702" style="zoom:33%;" />
 
@@ -1843,14 +1843,14 @@ VC-dimension
 * C 正确
 * D 错误，越对的权重越高
 
-#### 6.3.1 ==Empirical Error Bound==
+#### 6.3.1 Empirical Error Bound（不要求）
 
 <img src="./pic/image-20251209120830543.png" alt="image-20251209120830543" style="zoom:33%;" />
 
 * **经验误差**：关于 $T$ 的指数函数
 * 说明 AdaBoost 是一个拟合能力非常强的学习器
 
-#### 6.3.2 Generalization Bound
+#### 6.3.2 Generalization Bound（不要求）
 
 **VC-Dimension Bound**
 
@@ -1932,9 +1932,15 @@ VC-dimension
 * C 错误，需要正则化来避免过拟合，Gradient Boosting 没有施加显式的正则化，所以效果没那么好
 * D 错误，使用偏差大的基学习器，通过集成降低偏差
 
-#### 6.4.2 XGBoost
+#### 6.4.2 XGBoost（不要求）
 
 > 在 GBM 的基础上，加入了显式的正则化
+
+
+
+## 7 Unsupervised Learning（不要求）
+
+
 
 ## 8 Reinforcement Learning (I)
 
@@ -2119,7 +2125,7 @@ VC-dimension
 
 * 求解：对于给定的策略 $\pi$，贝尔曼方程是一组线性方程组。如果状态空间较小，可以直接通过矩阵求逆求解；如果较大，通常使用迭代法（如 Lecture 9 将讲到的动态规划）
 
-#### 8.2.3 ==Optimal Policy==
+#### 8.2.3 Optimal Policy
 
 * 强化学习的目标：获得最优策略
 
@@ -2159,7 +2165,7 @@ VC-dimension
 
 ### 8.3 Planning for Markov Decision Process
 
-#### 8.3.1 Policy Iteration
+#### 8.3.1 ==Policy Iteration==
 
 > 策略迭代 (Policy Iteration) 是一种基于动态规划 (Dynamic Programming) 的方法，用于在已知 MDP 模型（即已知转移概率 $P$ 和奖励 $R$）的情况下寻找最优策略 $\pi^*$
 >
@@ -2463,7 +2469,7 @@ VC-dimension
 * A：错误。SARSA为同策略学习，Q学习为异策略学习
 * Q学习倾向于对价值函数产生过高的估计，贝尔曼最优方程中，取最大值 $a$ ，过高，且 $Q$ 是有偏估计，误差会累加
 
-#### 9.3.4 Stochastic Approximation Theorem
+#### 9.3.4 Stochastic Approximation Theorem（不要求）
 
 * 随机逼近定理
 
@@ -2474,7 +2480,7 @@ VC-dimension
 * 学习率足够小，但又不要太小
 * 可以证明，$Q$-学习以概率1收敛到最优 $Q$ 函数 $Q^*$ 
 
-### 9.4 Value Function Approximation
+### 9.4 Value Function Approximation（不要求）
 
 * 价值函数的逼近
 
@@ -2551,7 +2557,7 @@ VC-dimension
 
 > 针对表格型方法（Tabular Methods）无法处理大规模状态空间（Curse of Dimensionality）的问题。这一讲引入了函数近似 (Function Approximation) 和 深度强化学习 (Deep RL) 的概念。
 
-### 10.1 Policy Gradient Method
+### 10.1 ==Policy Gradient Method==
 
 > 之前的价值近似方法是先学 $Q$ 值，再根据 $Q$ 值选动作（Indirect）
 >
@@ -2717,12 +2723,12 @@ VC-dimension
 
 * 自适应的 $\beta$
 
-#### 10.2.2 AlphaGo
+#### 10.2.2 AlphaGo（不要求）
 
 
 
-#### 10.2.3 RLHF for ChatGPT
+#### 10.2.3 RLHF for ChatGPT（不要求）
 
 
 
-### 10.3 Model-based Reinforcement Learning
+### 10.3 Model-based Reinforcement Learning（不要求）
