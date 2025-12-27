@@ -1938,10 +1938,10 @@ VC-dimension  VC-dim  VC-维
 * 两大类策略
   1. 并行集成 (Parallel Ensemble)：每个模型独立构建
      * 如 Bagging, Random Forest
-     * 核心思想：结合多个“强模型”来降低方差 (Variance)，从而避免过拟合
+     * 核心思想：结合多个“强模型”来**降低方差** (Variance)，从而避免过拟合
   2. 串行集成 (Sequential Ensemble)：模型是按顺序构建的
      - 如 Boosting, XGBoost
-     - 核心思想：结合多个“弱模型”来降低偏差 (Bias)，从而避免欠拟合。每个新模型都试图修正前一个模型的错误
+     - 核心思想：结合多个“弱模型”来**降低偏差** (Bias)，从而避免欠拟合。每个新模型都试图修正前一个模型的错误
      - 缺点：串行计算，效率低
 
 **Why Ensemble**
@@ -1949,7 +1949,7 @@ VC-dimension  VC-dim  VC-维
 <img src="./pic/image-20251209110209583.png" alt="image-20251209110209583" style="zoom:33%;" />
 
 * 集成学习器的期望误差，有一个上界，是 $T$ 的指数函数（指数衰减率）
-* 当学习器的个数 $T$ 增大时，误差降低的很快
+* 含义：当学习器的个数 $T$ 增大时，误差降低的很快
 
 <img src="./pic/image-20251209110711707.png" alt="image-20251209110711707" style="zoom:33%;" />
 
@@ -2011,6 +2011,8 @@ VC-dimension  VC-dim  VC-维
 
 * $D_t(i)$ 为第 $t$ 轮训练时，第 $i$ 条样本的权重
 
+  * 加权的经验风险最小化
+
 * $Z_t$ 为归一化因子
 
 * 算法流程
@@ -2021,7 +2023,7 @@ VC-dimension  VC-dim  VC-维
 
      - 训练一个基分类器 $h_t$，计算其加权错误率 $\epsilon_t$
 
-     - 计算该分类器的权重 $\alpha_t = \frac{1}{2} \ln \frac{1-\epsilon_t}{\epsilon_t}$
+     - 计算该分类器的权重 $\alpha_t = \frac{1}{2} \ln \frac{1-\epsilon_t}{\epsilon_t}$ ，越对分类器的权重越高
 
      - 更新样本权重：增加被错误分类样本的权重，减少被正确分类样本的权重。这样下一轮的学习器会更关注“难”样本
        $$
@@ -2032,14 +2034,15 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251209115613688.png" alt="image-20251209115613688" style="zoom:33%;" />
 
-* 样本权重的大小，正比例于损失函数的大小
+* 样本权重的大小，正比例于集成学习的损失函数的大小
 * 动态规划的思想；贪心思想
 
 **Coordinate Descent Explanation**
 
 <img src="./pic/image-20251209115851535.png" alt="image-20251209115851535" style="zoom:33%;" />
 
-* 坐标下降法：交替优化 $\alpha, h$
+* 坐标下降法：交替优化 $\alpha_t, h_t$
+* 使用坐标下降法对目标函数进行优化，就得到 AdaBoost 的公式
 
 **AdaBoost Example**
 
@@ -2052,11 +2055,11 @@ VC-dimension  VC-dim  VC-维
 <img src="./pic/image-20251209120316808.png" alt="image-20251209120316808" style="zoom:33%;" />
 
 * 优点：简单、高效、有理论保障
-* 缺点：使用了指数函数，对困难样本、异常样本不鲁棒
+* 缺点：使用了指数函数，对困难样本、异常样本不鲁棒（权重大）
 
 <img src="./pic/image-20251209120451832.png" alt="image-20251209120451832" style="zoom:33%;" />
 
-* A 错误，对离群点不鲁棒
+* A 错误，AdaBoost使用了指数损失函数，对离群点不鲁棒
 * B 错误，指数损失函数是凸的，经验误差目标函数是凸的，对于凸的，梯度下降/坐标下降找到的都是全局极值
 * C 正确
 * D 错误，越对的权重越高
@@ -2108,7 +2111,7 @@ VC-dimension  VC-dim  VC-维
 <img src="./pic/image-20251209134329134.png" alt="image-20251209134329134" style="zoom:33%;" />
 
 * 梯度下降与梯度提升的区别
-  * 梯度下降：模型有一组参数 $\theta$ ，做参数更新，要求目标函数对学习器参数 $\theta$ 可微
+  * 梯度下降：模型有一组参数 $\theta_t$ ，做参数更新，要求目标函数对学习器参数 $\theta$ 可微
   * 梯度提升：加上一个新的机器学习器，算的是目标函数对 $v$（集成学习的输出，而不是学习器的参数）的函数
 
 **Forward Stagewise Additive Modeling**
@@ -2116,9 +2119,15 @@ VC-dimension  VC-dim  VC-维
 <img src="./pic/image-20251209134637438.png" alt="image-20251209134637438" style="zoom:33%;" />
 
 * 梯度提升要求损失函数可导，对 $h_t$ 没有要求
-* $h_t$ 是任意的机器学习器
+* $h_t$ 是任意的机器学习器，例如回归树
 
 #### 6.4.1 Gradient Boosting Machine (GBM)
+
+> 通过拟合负梯度 (Negative Gradient) 来优化任意可微的损失函数
+>
+> 如果损失函数是平方误差 (MSE)，负梯度就是 残差 (Residual) = 真实值 - 预测值
+>
+> * 每一棵新树不是去预测 $y$，而是去预测 $y - \hat{y}_{old}$（即填补前一棵树留下的坑）
 
 **L2 Boosting**
 
@@ -2145,9 +2154,9 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251209140903799.png" alt="image-20251209140903799" style="zoom:33%;" />
 
-* A 错误，要求损失函数必须可导，$l$ 对 $v$ 求导
-* B 错误，梯度提升不要求目标函数对学习器参数 $\theta$ 可微
-* C 错误，需要正则化来避免过拟合，Gradient Boosting 没有施加显式的正则化，所以效果没那么好
+* A 错误，要求损失函数必须可导，损失函数 $l$ 对 $v$ 求导
+* B 错误，梯度提升不要求目标函数对学习器参数 $\theta$ 可微，例如可以使用决策树
+* C 错误，需要正则化来避免过拟合，Gradient Boosting 没有施加显式的正则化，所以效果没那么好 -> XGBoost（在 GBM 的基础上，加入了显式的正则化）
 * D 错误，使用偏差大的基学习器，通过集成降低偏差
 
 #### 6.4.2 XGBoost（不要求）
