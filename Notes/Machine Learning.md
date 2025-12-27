@@ -1340,13 +1340,18 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
   * 含义：随机变量不会超过期望太远
 
 * **Chebyshev 不等式**
+  
+  <img src="./pic/image-20251227145616067.png" alt="image-20251227145616067" style="zoom:33%;" />
+  
+  * 单调增，非负 $\phi$
+
   $$
   P(|Z - \mathbb{E}[Z]| \ge \epsilon) \le \frac{Var(Z)}{\epsilon^2}
   $$
   <img src="./pic/image-20251123122239222.png" alt="image-20251123122239222" style="zoom:33%;" />
-
+  
   * 含义：随机变量偏离期望的程度，上界受到方差的控制；方差控制随机变量的离散程度
-
+  
 * **大数定律 Weak Law of Large Numbers**
 
   <img src="./pic/image-20251123122350524.png" alt="image-20251123122350524" style="zoom:50%;" />
@@ -1399,7 +1404,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
   * 设定：设有 $n$ 个独立的随机变量 $X_1, X_2, \dots, X_n$，以及一个函数 $f: \mathcal{X}^n \to \mathbb{R}$
 
-  * 稳定性条件：如果我们将函数 $f$ 的输入中的任意一个 $x_i$ 替换为 $x'_i$，而保持其他输入不变，函数值的变化幅度是被限制在一个常数 $c_i$ 之内的。数学表达为：
+  * 稳定性条件：如果我们将函数 $f$ 的输入中的任意一个 $x_i$ 替换为 $x'_i$，而保持其他输入不变，函数值的变化幅度是被限制在一个常数 $c_i$ 之内的（有界的）。数学表达为：
     $$
     \sup_{x_1, \dots, x_n, x'_i} |f(x_1, \dots, x_i, \dots, x_n) - f(x_1, \dots, x'_i, \dots, x_n)| \le c_i
     $$
@@ -1427,11 +1432,15 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
   P(|\hat{\mathcal{E}}(h) - \mathcal{E}(h)| \ge \epsilon) \le 2 e^{-2n\epsilon^2}
   $$
 
+<img src="./pic/image-20251227150926892.png" alt="image-20251227150926892" style="zoom:33%;" />
+
 <img src="./pic/image-20251123125429424.png" alt="image-20251123125429424" style="zoom: 33%;" />
+
+* 随机性来源：$\mathcal{D}_n$；$h$ 是任意给定的函数
 
 **Generalization Bound: Multiple Hypotheses**
 
-* $h_{\mathcal{D}_n}$：算法利用 $n$ 个数据学出来的模型
+* $h_{\mathcal{D}_n}$：算法利用 $n$ 个数据学出来的模型，有随机性
 
 * 使用一致界 uniform bound：对所有的假设都满足条件
   $$
@@ -1468,7 +1477,7 @@ $$
 
 **PAC Learnability**
 
-* 有限假设空间的 PAC 可学习性定理：Any finite hypothesis space (as a priori) is PAC-learnable.
+* 有限假设空间的 PAC 可学习性定理：任意有限假设空间是 PAC-可学习的。Any finite hypothesis space (as a priori) is PAC-learnable.
 
 <img src="./pic/image-20251123132903067.png" alt="image-20251123132903067" style="zoom: 33%;" />
 
