@@ -61,10 +61,10 @@
 
 <img src="pic/image-20250915161247948.png" alt="image-20250915161247948" style="zoom:67%;" />
 
-* 监督学习：样本的 $y$ 给定
+* 监督学习：样本的 $y$ 给定，在样本量足够大时模型性能很接近贝叶斯错误
   * 分类 Classification：监督 + 离散
   * 回归 Regression：监督 + 连续
-* 无监督学习：样本的 $y$ 不知道，不标数据；学习数据的内在关系
+* 无监督学习：样本的 $y$ 未知，不标数据；学习数据的内在关系；假设选取非常重要；对于深度学习，嵌入一般比聚类好
   * 聚类 Clustering：无监督 + 离散
   * 嵌入 Embedding：无监督 + 连续；非结构化数据变换为向量
 * 半监督学习：一部分样本的 $y$ 知道
@@ -114,7 +114,7 @@
 
 **Cross Validation**
 
-* 交叉验证，k折交叉验证，结果取平均，结果方差更小
+* k折交叉验证，结果取平均，结果方差更小
   * 特殊情况：留一交叉验证，$N$ 条数据，$N-1$ 用于训练，1 用于验证，使用于数据量很小的时候
 * 前面的方法可能会造成数据的浪费，有的数据没有被用于训练
 
@@ -146,7 +146,7 @@ K-近邻
   * $O(nd)$
   * $n >> 2^d$ 时，使用 KD 树，$O(2^d \log n)$
 * 度量标准：什么是相似、相关？涉及到大量的度量函数，综合考虑
-* 非参数化方法：模型没有参数
+* 非参数化方法  Nonparametric：模型没有参数
 
 <img src="./pic/image-20251226152344858.png" alt="image-20251226152344858" style="zoom:33%;" />
 
@@ -1686,7 +1686,11 @@ VC-dimension  VC-dim  VC-维
     * 适应数据缺失的情况
 * 决策树的顶点，对应一个数据集
 
+<img src="./pic/image-20251227165055080.png" alt="image-20251227165055080" style="zoom:33%;" />
+
 #### 5.1.1 ==ID3 Algorithm==
+
+* 决策树的归纳偏好：希望每一次分裂，得到的子集更加纯粹
 
 **Node Impurity Measures**
 
@@ -1697,7 +1701,7 @@ VC-dimension  VC-dim  VC-维
   H(S) = -\sum p_k \log_2 p_k
   $$
 
-  * 最小值为0，需要特殊定义 $0 \log 0 = 0$ ；不确定性越大，熵越高
+  * 最小值为0，需要特殊定义 $0 \log 0 = 0$ ；不确定性越大，熵越高，均匀分布是熵最高的情况（最混乱）
   * 衡量数据不确定性或混乱程度的指标。对于分类问题，熵越低，纯度越高。
   * 该定义的前提：变量是离散的；连续的需要积分
 
@@ -1705,7 +1709,7 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251202144538445.png" alt="image-20251202144538445" style="zoom:33%;" />
 
-* 希望熵不断减小 -> 信息增益
+* 希望熵不断减小 -> 信息增益 Information Gain (IG)
   $$
   Gain(S, A) = H(S) - H(S|A)
   $$
@@ -1732,22 +1736,31 @@ VC-dimension  VC-dim  VC-维
 
 **Gain Ratio** 增益率
 
+* 信息增益有归纳偏好：偏好属性取值多的属性进行划分，但有时这样划分没有意义 -> 引入正则化
+
 <img src="./pic/image-20251202145742703.png" alt="image-20251202145742703" style="zoom:33%;" />
+
+* Intrinsic Value：分成的子集的熵
 
 **Attributes with Different Costs**
 
 <img src="./pic/image-20251202145941192.png" alt="image-20251202145941192" style="zoom:33%;" />
 
+* 代价敏感
+
 **Missing Values**
 
 * 有缺失值
 
-  * 需要数据修复，如何填充？最大填充
-  * 忽略缺失值，算别的值
+  * 方法一：数据修复
+    * 如何填充？最大填充（使用众数）
+  * 方法二：忽略缺失值，算别的值
 
 * Information Gain with Missing Values
 
   <img src="./pic/image-20251202150233337.png" alt="image-20251202150233337" style="zoom:33%;" />
+
+  * 计算信息增益，要考虑属性缺失率
 
 * Assign Samples with MissingValues
 
@@ -1760,14 +1773,18 @@ VC-dimension  VC-dim  VC-维
 * 使用阈值进行分组
 
   <img src="./pic/image-20251203104602125.png" alt="image-20251203104602125" style="zoom:33%;" />
+  
+  * 共有 $n-1$ 个阈值，遍历，计算信息增益
 
-**Pre-Pruning**
+**Pre-Pruning**  预剪枝
 
 * 预剪枝：每长一个节点，都检查一下要不要长
 
 <img src="./pic/image-20251203105037787.png" alt="image-20251203105037787" style="zoom:33%;" />
 
-**Post-Pruning**
+* 检查剪枝前后，准确率的变化
+
+**Post-Pruning**  后剪枝
 
 * 后剪枝：长好了再剪枝
 
@@ -1785,7 +1802,8 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251203105503931.png" alt="image-20251203105503931" style="zoom:33%;" />
 
-* 决策树学习到了一系列平行于坐标轴的决策面
+* 决策树学习到了一系列平行于坐标轴的决策面，围成了一系列的区域，每个区域的标签由最大投票决定
+* 非线性模型
 
 <img src="./pic/image-20251203105729574.png" alt="image-20251203105729574" style="zoom:33%;" />
 
@@ -1803,8 +1821,7 @@ VC-dimension  VC-dim  VC-维
 
 #### 5.1.3 Classification and Regression Tree (CART)
 
-* 分类树与回归树
-* 二叉树
+> CART（分类与回归树）最大的特点是既能做分类，也能做回归，并且生成的树必须是二叉树
 
 **Classification Tree: Gini Index** 分类树
 
@@ -1812,7 +1829,9 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251203110857841.png" alt="image-20251203110857841" style="zoom:33%;" />
 
-* 纯度度量：Gini 指数 (Gini Index) CART 不使用熵（Entropy），而是使用 Gini 指数 来衡量节点的不纯度。计算量比对数（log）小，速度更快。
+* 纯度度量：Gini 指数 (Gini Index) 
+
+* CART 不使用熵（Entropy），而是使用 Gini 指数 来衡量节点的不纯度。计算量比对数（log）小，速度更快。
 
   * 对于包含 $K$ 个类别的样本集合 $D$，若第 $k$ 类样本的比例为 $p_k$，则：
     $$
@@ -1829,6 +1848,7 @@ VC-dimension  VC-dim  VC-维
 **Regression Tree** 回归树
 
 * 当目标变量是连续数值时，CART 生成回归树
+* 回归树的目标是将空间划分为若干个单元（区域），使每个区域内的样本尽可能接近该区域的“均值”
 
 <img src="./pic/image-20251203111310117.png" alt="image-20251203111310117" style="zoom:33%;" />
 
@@ -1869,14 +1889,13 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251203222308938.png" alt="image-20251203222308938" style="zoom:33%;" />
 
-* Bootstrap  自主采样法
-* 有放回采样，获得不一样的训练集
+* Bootstrap  自主采样法：有放回采样，获得不一样的训练集
 
 **聚合 (Aggregating)**
 
 <img src="./pic/image-20251203222454981.png" alt="image-20251203222454981" style="zoom: 33%;" />
 
-* 优势：方差小
+* 优势：方差小 $\text{Var}(h_{\text{bag}}) \le \text{Var}(h_{\mathcal{D}_n})$
 
 **Out-of-Bag Validation (OOB)**
 
@@ -1887,17 +1906,26 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251203220502638.png" alt="image-20251203220502638" style="zoom:33%;" />
 
+* 自主采样法 Bootstrap samples from training data
 * 随机选择 $K$ 个特征
-* 在构建决策树的**每一个节点**进行分裂时，不再遍历所有 $d$ 个特征来寻找最佳分裂点，而是
-  1. 随机选择一个包含 $k$ 个特征的子集（通常 $k \ll d$，例如 $k=\sqrt{d}$ 或 $k=\log_2 d$）
-  2. 仅在这个子集中寻找最佳分裂特征
+  * 在构建决策树的**每一个节点**进行分裂时，不再遍历所有 $d$ 个特征来寻找最佳分裂点，而是
+    * 随机选择一个包含 $k$ 个特征的子集（通常 $k \ll d$，例如 $k=\sqrt{d}$ 或 $k=\log_2 d$）
+    * 仅在这个子集中寻找最佳分裂特征
 
-* 决策树的偏差小，方差大。为获得更强的决策树，需要降低方差，而随机森林降低了方差
+* 决策树的偏差小，方差大（对于不同的样本，稳定性低）
+* 为获得更强的决策树，需要降低方差，而随机森林降低了方差
 
 **总结**
 
 * 随机森林 = Bagging（数据随机） + 随机特征选择（特征随机）
 * 它通过制造差异化（Diversity）来降低模型的相关性，从而在保持低偏差的同时，极大地降低了方差，是处理高维数据和防止过拟合的利器
+
+<img src="./pic/d13d37611dad712ee72deee8dee462c4.jpg" alt="d13d37611dad712ee72deee8dee462c4" style="zoom: 50%;" />
+
+* D：错误。实际应用中仍然需要适当的剪枝。
+  * 单棵树的特性： 不剪枝的决策树通常具有低偏差（Low Bias）但高方差（High Variance），也就是说单棵树极其容易过拟合，泛化能力很差。
+  * 随机森林的策略： 随机森林之所以泛化能力强，不是因为单棵树不剪枝，而是尽管单棵树过拟合，通过Bagging（集成平均）的方式抵消了单棵树的高方差。
+  * 实际应用： 在实际应用中（例如 scikit-learn 的实现），适当的剪枝（如限制 `max_depth` 或设置 `min_samples_leaf`）依然可以作为超参数调整的手段，用来进一步防止过拟合或减小模型体积。因此，说“不需要剪枝”过于绝对，且混淆了不剪枝的目的（为了保持低偏差）与泛化能力的来源（集成学习）。
 
 ## 6 Boosting
 
