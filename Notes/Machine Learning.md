@@ -963,7 +963,8 @@ K-近邻
 
 <img src="pic/image-20251020193625816.png" alt="image-20251020193625816" style="zoom:33%;" />
 
-* 不带约束的优化问题，仍然是线性问题
+* 不带约束的优化问题，可以使用梯度下降等方法
+* 仍然是线性问题，如何处理非线性问题？基函数
 
 ### 3.3 Kernel Method
 
@@ -980,6 +981,7 @@ K-近邻
 * 使用基函数，将特征空间映射到新的特征空间
 * 将线性模型作用在新的特征空间上
 * 基函数的优点：可解释性
+* 基函数的缺点：基函数太多了，特征容易爆炸（维度爆炸）
 
 **Kernel Function** 核函数
 
@@ -1043,7 +1045,8 @@ K-近邻
 * Mercer定理：如果核矩阵是半正定矩阵，则核函数的定义合法
   * 如果函数 $k(\cdot, \cdot)$ 在空间 $\mathcal{X} \times \mathcal{X}$ 上是对称的 (symmetric)，那么它是一个有效的核函数（即存在某个特征空间及其映射 $\Phi$），**当且仅当**对于任意有限的输入数据集 $\{x_1, x_2, ..., x_m\}$，其对应的核矩阵 (Kernel Matrix) 是半正定的 (Positive Semi-Definite, PSD) 
 
-* 多个核函数的线性组合（权重大于等于零），都是核函数
+* 多个核函数的线性组合（要求：权重大于等于零），都是核函数
+* $K$ 是对称阵，特征值都是实数，特征值越大的对应的基函数越重要
 * 对核函数进行分解：特征向量 -> 基函数；特征值 -> 基函数的重要性
 
 #### 3.3.1 Kernel SVM
@@ -1056,8 +1059,8 @@ K-近邻
 
 <img src="pic/image-20251027160559852.png" alt="image-20251027160559852" style="zoom:33%;" />
 
-* 对偶形式，只依赖于核函数
-* 不一定需要知道数据的特征向量，只要数据之间的核函数就行
+* 对偶形式，推理时，只依赖于核函数
+* 训练SVM，不一定需要知道数据的特征向量，只要数据之间的核函数就行
 
 **Kernel SVM vs.Weighted KNN**
 
@@ -1065,9 +1068,9 @@ K-近邻
 
 * Kernel SVM 其实就是一种加权的 K-近邻 (Weighted KNN)，它根据测试点 $x$ 与支持向量 $x_i$ 的相似度（由 Kernel 衡量）来进行加权投票
 
-* SVM：半参数化方法
+* SVM：半参数化方法（学习了参数 $\alpha$，又保留了样本）
 
-* K近邻：非参数化方法
+* K近邻：非参数化方法（在推理时，依然依赖样本）
 
 <img src="./pic/image-20251227105116394.png" alt="image-20251227105116394" style="zoom:33%;" />
 
@@ -1102,10 +1105,14 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 ## 4 Learning Theory
 
 > 核心目标：探讨什么样的任务是可以被有效学习的，以及是否存在学习保证
+>
+> * 我们如何保证在训练集上表现良好的模型（经验误差小），在未见过的测试集上也能表现良好（期望误差小）？ 即推导泛化界 (Generalization Bound)。
 
 ### 4.1 ==Probably Approximately Correct (PAC)==
 
-概率近似正确
+> 概率近似正确  PAC (Probably Approximately Correct): 这是一个概率框架。我们希望算法以极高的概率（$1-\delta$, Probably），学到一个误差极小（$\epsilon$, Approximately Correct）的模型
+>
+> 误差分解: 泛化误差通常被分解为 **偏差 (Bias)** 和 **方差 (Variance)**，或者 **近似误差 (Approximation Error)** 和 **估计误差 (Estimation Error)** 。我们主要关注如何控制估计误差
 
 **Machine Learning: Statistical View**
 
@@ -1124,15 +1131,16 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 * 大模型研究：是否能泛化到 OOD 数据上？目前没有特别严格的理论保证
 
-**Generalization**
+**Generalization**  泛化
 
 * Learning $\neq$ Fitting
-* 学习不仅仅是拟合
-* 希望有泛化能力 Generalization
+* 学习不仅仅是拟合，希望有泛化能力 Generalization
+  * 学习：具有泛化能力的拟合
+
 
 <img src="pic/image-20251027163143704.png" alt="image-20251027163143704" style="zoom:33%;" />
 
-* 本讲目标：推导出该曲线背后的数学公式
+> 本讲目标：推导出该曲线背后的数学公式
 
 **Expected Error vs. Empirical Error**
 
@@ -1140,7 +1148,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
   <img src="pic/image-20251027163545088.png" alt="image-20251027163545088" style="zoom:33%;" />
 
-  * 定义：模型 $h$ 在整个数据分布 $D$ 上的平均误差
+  * 定义：模型 $h$ 在**整个数据分布 $D$** 上的平均误差
 
     * 定义在分布 $D$ 上
 
@@ -1158,7 +1166,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
   <img src="./pic/image-20251123111724322.png" alt="image-20251123111724322" style="zoom: 50%;" />
 
-  * 定义：模型 $h$ 在训练数据集 $\mathcal{D}_n$ 上的平均误差
+  * 定义：模型 $h$ 在**训练数据集 $\mathcal{D}_n$** 上的平均误差
 
     * 随机变量的实例化过程，定义在数据集 $D_n$ 上
   * 数学表达：它是 $n$ 个训练样本上的平均损失
@@ -1183,7 +1191,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
   <img src="./pic/image-20251123111751020.png" alt="image-20251123111751020" style="zoom:50%;" />
 
   * 基于期望误差定义的
-  * 可测度的函数 $h$ 中，找到一个函数，使得期望误差最小 -> 最小误差
+  * 可测度的函数 $h$ 中，找到一个函数，使得期望误差最小 -> 最小误差（贝叶斯误差）
     * 在所有可能的（可测量的）假设（hypothesis）$h$ 中，所能达到的最小期望误差
   * 贝叶斯误差，可以由贝叶斯决策公式得到，选择条件概率最大的（最优贝叶斯决策）
   * 在学习理论中，贝叶斯误差代表了给定数据分布的固有噪声或模糊性所导致的不可约减的误差（Irreducible error）
@@ -1194,17 +1202,17 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 <img src="pic/image-20251027164919406.png" alt="image-20251027164919406" style="zoom: 50%;" />
 
-* 使用平方误差作为损失函数的回归问题中，期望误差 $\mathcal{E}(h)$ 可以写成：不确定性+偏差^2+方差
+* 使用**平方误差**作为损失函数的**回归问题**中（不一定是线性回归），期望误差 $\mathcal{E}(h)$ 可以写成：不确定性+偏差^2+方差
   $$
   \mathcal{E}_{L2}(x) = \text{Noise} + \text{Bias}^2 + \text{Variance}
   $$
 
   * 模型越复杂，偏差越小但方差越大，容易过拟合；模型越简单，偏差越大但方差越小，容易欠拟合
-* 数据集 $D$ 也有随机性，不同的数据集训练出来的模型不一样，$h_D$ 是一个估计量，可以对 $h_D$ 求方差、期望
+* 数据集 $D$ 也有随机性，不同的数据集训练出来的模型不一样，$h_D$ 是一个估计量、随机变量，可以对 $h_D$ 求方差、期望
 * 三部分含义
   1. 噪声 (Noise) / 不可约误差 (Irreducible Error)：$Var(y|\boldsymbol{x}) = \mathbb{E}_y [ ( f^*(\boldsymbol{x}) - y )^2 \mid \boldsymbol{x} ]$
      - 也被称为贝叶斯误差 (Bayes Error) 
-     - 这是数据本身的噪声，来源于数据分布内在的随机性
+     - 这是数据本身的噪声，来源于数据分布内在的随机性（$y$ 的随机性）
      - 特点：这是误差的下界
        - 即使是完美的模型（贝叶斯最优分类器或回归函数 $f^*$）也无法消除这部分误差
   2. 偏差 (Bias) 的平方: $\text{Bias}[h_{\mathcal{D}}(\boldsymbol{x})|\boldsymbol{x}]^{2} = (\mathbb{E}_{\mathcal{D}}[h_{\mathcal{D}}(\boldsymbol{x})] - f^*(\boldsymbol{x}))^2$
@@ -1235,9 +1243,9 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
   * $\mathcal{H}$：假设空间 (Hypothesis Space)
   * $h^*$ ：最优假设 (Best hypothesis)
   * $h$ ：学到的假设 (Learned hypothesis)
-* 先验知识：人为选择假设空间 $\mathcal{H}$ ，假设空间 $\mathcal{H}$ 给定后，逼近误差不变，只能减小近似误差
-* 大数据：减小**估计误差 Estimation Error**
-* 大模型：假设空间 $\mathcal{H}$ 大，减小**逼近误差/近似误差 Approximation Error**
+* 先验知识：人为选择假设空间 $\mathcal{H}$ ，假设空间 $\mathcal{H}$ 给定后，逼近误差不变，只能减小估计误差
+* 大数据：减小**估计误差 Estimation Error**，估计是一个统计过程
+* 大模型：假设空间 $\mathcal{H}$ 扩大，减小**逼近误差/近似误差 Approximation Error**
 
 **Generalization Bound **泛化界
 
@@ -1248,7 +1256,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
   * 即经验误差（训练集上的表现）与期望误差（真实表现）之间的差距
 
-  * $h$ 给定时，期望误差没有随机性，而经验误差有随机性，是随机变量 $\mathcal{D}_n$ 的函数
+  * $h$ 给定时，期望误差没有随机性，是确定的；而经验误差有随机性，是随机变量 $\mathcal{D}_n$ 的函数
 
   * 故，估计误差是一个随机变量，以下式子表示一个随机事件，表示**近似正确**
     $$
@@ -1263,8 +1271,8 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 <img src="./pic/image-20251123113757738.png" alt="image-20251123113757738" style="zoom: 33%;" />
 
-* 代表性高，好的样本 good sample，近似正确成立
-* 代表性差，坏的样本 bad sample，估计误差大，近似正确不成立
+* 代表性高，好的样本 good samples，近似正确成立
+* 代表性差，坏的样本 bad samples，估计误差大，近似正确不成立
 
 **PAC Learning** 概率近似正确学习
 
@@ -1288,16 +1296,18 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
        - 该多项式函数是一个下界、门槛
      - 直观理解：如果你要求精度提高一倍（$\epsilon$ 减半），或者信心提高一倍（$\delta$ 减半），所需的数据量不能呈指数级爆炸增长，只能是多项式增长（比如线性增长或平方增长）
 * **$h_{\mathcal{D}_n}$**：算法利用 $n$ 个数据学出来的模型
-* $h_{\mathcal{D}_n}$ 的期望误差与从假设空间 $\mathcal{H}$ 中期望误差最小的假设 $h^*$ -> Estimation error 估计误差
+* $h_{\mathcal{D}_n}$ 的期望误差 与 从假设空间 $\mathcal{H}$ 中期望误差最小的假设 $h^*$ 的期望误差 的差 -> Estimation error 估计误差
 * 近似正确 + 概率正确
 * 高效概率近似正确 efficient：算法 $\mathcal{A}$ 的时间复杂度和空间复杂度都是多项式的，使得PAC成立
 
 <img src="./pic/image-20251123115523513.png" alt="image-20251123115523513" style="zoom: 33%;" />
 
 * B 正确
-* 不关心经验误差、最坏的假设
+* 不关心经验误差（学习中很容易找到一个经验误差小的假设）、不关心假设空间中最坏的假设
 
 ### 4.2 Probability Basics
+
+> 为了证明即使有随机性，经验误差也不会偏离期望误差太远，引入一系列数学工具
 
 **Basic Properties**
 
@@ -1305,7 +1315,7 @@ D. 两个核函数的任意线性组合 $\gamma_1 k_1 + \gamma_2 k_2$ 仍是核�
 
 **Concentration Inequalities**  集中不等式
 
-<img src="./pic/image-20251123121707667.png" alt="image-20251123121707667" style="zoom: 50%;" />
+<img src="./pic/image-20251123121707667.png" alt="image-20251123121707667" style="zoom: 40%;" />
 
 * 泛化界：期望误差的上界
 
