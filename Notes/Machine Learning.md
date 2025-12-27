@@ -1498,10 +1498,10 @@ $$
 
 **Infinite Hypothesis Space**
 
-* 通过对数据的拟合能力的测量，来衡量假设空间
+* 通过对数据的拟合能力的测量，来衡量假设空间的大小
 * 衡量拟合能力：对分 Dichotomy
   * 对于 $n$ 个数据点，每一个可能的分类结果被称为一个“对分”
-  * 对于 $n$ 个点，最多只有 $2^n$ 种可能的对分
+  * 对于 $n$ 个点，最多只有 $2^n$ 种可能的对分（所有二分类的标注的可能性）
   * 直观理解：一个假设空间越复杂，它能实现的对分数量就越多。如果它能实现所有可能的 $2^n$ 种对分，说明它极其复杂，甚至能拟合任意噪声
 *  打散 Shattering
   * 定义：如果假设空间 $\mathcal{H}$ 能够对一组 $n$ 个数据点实现所有可能的 $2^n$ 种对分（即无论你怎么给这 $n$ 个点打标签，$\mathcal{H}$ 里总能找到一个函数把它分对），我们就说 $\mathcal{H}$ 打散（Shatters） 了这组数据
@@ -1522,7 +1522,7 @@ $$
 
   <img src="./pic/image-20251123134342169.png" alt="image-20251123134342169" style="zoom:40%;" />
 
-  * 具有随机性
+  * 具有随机性，取决于 $n$ 条样本（从 $\mathcal{D}_n$ 中随机采样得到的）
 
 * 期望拉德马赫复杂度
 
@@ -1551,7 +1551,9 @@ $$
 
   <img src="./pic/image-20251123134722892.png" alt="image-20251123134722892" style="zoom: 40%;" />
 
-* 是空间 $\mathcal{G}$ 的增函数
+  * 理解：$n+1$ 条样本比 $n$ 条样本更难打散，拉德马赫复杂度更小（拟合能力差）
+
+* 拉德马赫复杂度是空间 $\mathcal{G}$ 的增函数
 
 
 <img src="pic/image-20251125103655865.png" alt="image-20251125103655865" style="zoom: 67%;" />
@@ -1560,11 +1562,13 @@ $$
 
 <img src="./pic/image-20251123192836505.png" alt="image-20251123192836505" style="zoom: 33%;" />
 
-* 泛化与优化不同的地方：只要求空间 $\mathcal{G}$ 是有界函数族， 函数 $g$ 是有界函数
+* 泛化与优化不同的地方：泛化只要求空间 $\mathcal{G}$ 是有界函数族， 函数 $g$ 是有界函数（对函数的性质没有什么要求）
 
 **Function Space $\mathcal{G}$ for 01-Loss**
 
 <img src="./pic/image-20251123194832489.png" alt="image-20251123194832489" style="zoom: 33%;" />
+
+* 损失函数空间的拉德马赫复杂度 与 机器学习假设空间的拉德马赫复杂度 的关系
 
 **Rademacher Complexity Bound**  基于 Rademacher 复杂度的泛化界
 
@@ -1572,7 +1576,10 @@ $$
 
 * 描述了二分类问题中（$y \in \{-1, +1\}$），模型的真实误差 (Expected Error) $\mathcal{E}_D(h)$ 的上界
 * 意义：解释了为什么无限假设空间也是可学习的
-* 困难：计算期望 Rademacher 复杂度，指数级 $2^n$ 增长，复杂度过高
+
+<img src="./pic/image-20251227161108601.png" alt="image-20251227161108601" style="zoom:33%;" />
+
+* 困难：计算经验 Rademacher 复杂度，指数级 $2^n$ 增长，复杂度过高
 * 需要一个更容易计算的组合度量 (combinatorial measure) 来近似 Rademacher 复杂度
   * 成长函数 (Growth Function) 和 VC 维 (VC-Dimension)
   * 它们是 Rademacher 复杂度的组合学上界，且更容易计算
@@ -1587,13 +1594,13 @@ $$
 
 <img src="./pic/image-20251123200135257.png" alt="image-20251123200135257" style="zoom:33%;" />
 
-* $\Pi_{\mathcal{H}}(n) = 2^n$ 打散
+* $\Pi_{\mathcal{H}}(n) = 2^n$ ，打散
 
 **Massart’s Lemma**
 
-<img src="./pic/image-20251123200312738.png" alt="image-20251123200312738" style="zoom: 33%;" />
+<img src="./pic/image-20251227161421523.png" alt="image-20251227161421523" style="zoom:33%;" />
 
-* 含义：$A$ 这个集合越大，上界越大
+* 含义：$A$ 这个集合越大，包含了尽量多不同的排列，上界越大
 
 **Growth Function & Rademacher Complexity**
 
@@ -1614,13 +1621,15 @@ $$
 
 #### 4.4.3 Vapnik-Chervonenkis Dimension
 
-VC-dimension
+VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251123201306814.png" alt="image-20251123201306814" style="zoom: 40%;" />
 
 * 衡量：假设空间所能打散的最大的数据集，有多大；能打散的数据点的个数
 
 <img src="./pic/image-20251123201332092.png" alt="image-20251123201332092" style="zoom:40%;" />
+
+* 能打散某个大小为 $n$ 的数据集；无法打散所有大小为 $n+1$ 的数据集
 
 **VC-dimension: Hyperplanes**
 
@@ -1643,17 +1652,24 @@ VC-dimension
 
 <img src="./pic/image-20251123201934044.png" alt="image-20251123201934044" style="zoom:40%;" />
 
+* 只要 VC 维有限（$d < \infty$），该假设空间就是 PAC 可学习的
 * 含义：只要 VC 维 $d$ 有限，随着数据量 $n \to \infty$，训练误差和真实误差的差距就会趋近于 0
 * “无限假设空间”依然可以进行有效学习的数学保证
 
 <img src="./pic/image-20251123202007418.png" alt="image-20251123202007418" style="zoom:33%;" />
 
-* C：错误
-* D：拉德马赫比VC-维更紧，深度学习中使用拉德马赫界更多，传统的线性模型最常用VC-维
+* A：正确。有限假设空间一定是 PAC-可学习的。只要 VC 维有限（$d < \infty$），该假设空间就是 PAC 可学习的。
+* B：正确。Rademacher Complexity越大，表示假设空间打散数据集的能力越强。
+* C：错误。拉德马赫复杂度是 $n$ 上的减函数 $\mathcal{R}_{n+1}(\mathcal{G}) \le \mathcal{R}_{n}(\mathcal{G})$ 
+  * 理解：$n+1$ 条样本比 $n$ 条样本更难打散，拉德马赫复杂度更小（拟合能力差）
+* D：正确，拉德马赫比VC-维更紧。深度学习中使用拉德马赫界更多，传统的线性模型最常用VC-维。
+  * VC 维界是“分布无关”（Distribution-independent）的，通常过于宽松（loose），特别是当维度 $d$ 远大于样本量 $n$ 时几乎无效
+  * 基于 Rademacher Complexity 的界是“分布依赖”（Distribution-dependent）的，通常更紧凑（tighter）
+
 
 ### 4.5 Generalization Bound for Linear Models（不要求）
 
-
+<img src="./pic/image-20251227162908789.png" alt="image-20251227162908789" style="zoom:33%;" />
 
 ## 5 Decision Tree
 
