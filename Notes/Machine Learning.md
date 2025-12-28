@@ -2176,10 +2176,10 @@ VC-dimension  VC-dim  VC-维
 * 强化学习不同于监督学习和无监督学习。它没有“老师”直接告诉你正确答案，而是通过与环境交互，根据奖励 (Reward) 来学习。
 
 * 没有标签数据，只有奖励信号
-* 面向序列决策问题
+* 强化学习面向序列决策问题
 * 奖励信号可能不是实时的，奖励延迟的系统
   * 反馈是延迟的 (Delayed)：当前的动作可能要很久之后才能体现出好坏（例如下棋，最后一步才定输赢）
-* 时间很重要独立同分布假设往往不成立，因为智能体与环境相互影响
+* 时间很重要，独立同分布假设往往不成立，因为智能体与环境相互影响
   * 数据是序列化的 (Sequential)：时间非常重要，且数据不是独立同分布的 (i.i.d.)
 
 **Agent and Environment**
@@ -2187,11 +2187,12 @@ VC-dimension  VC-dim  VC-维
 <img src="./pic/image-20251219162343274.png" alt="image-20251219162343274" style="zoom:33%;" />
 
 - 在时刻 $t$，Agent 观察到状态 $S_t$ （多模态的），执行动作 $A_t$
-- 环境反馈下一个状态 $S_{t+1}$ ，可能产生一个奖励信号 $R_{t+1}$
+- 进入下一个时刻 $t+1$ ，环境反馈下一个状态 $S_{t+1}$ ，可能产生一个奖励信号 $R_{t+1}$
 - 目标：最大化累积奖励
 
 **History and State**
 
+* 历史，当前的动作由历史决定
 * 引入概念：状态
   * 物理中的概念，数学上的抽象
   * 当前的状态与历史上的观测、行为、奖励等信息有关
@@ -2200,21 +2201,24 @@ VC-dimension  VC-dim  VC-维
 **Reward**
 
 * 标量
-* 在状态转移时获得
-* 该度量往往是短视的
+  * 在状态转移时获得
+  * 该度量往往是短视的
+
+* 状态如何转移？环境模型，根据物理规律，模拟器
 * 目标：最大化累积奖励，而不是瞬时奖励；长期思维
 
 <img src="./pic/image-20251219163309819.png" alt="image-20251219163309819" style="zoom:33%;" />
 
-* 奖励假设：所有目标，可以被最大化累积奖励来描述
+* 奖励假设：所有的学习目标，都可以被最大化累积奖励来描述
 * 奖励信号的正确性，影响智能体的学习
 
-**Observability**
+**Observability**  可观测性
 
 <img src="./pic/image-20251219163701055.png" alt="image-20251219163701055" style="zoom:33%;" />
 
-* 完备可观测问题
-* 部分可观测问题
+* 智能体眼中的环境状态 $S_t^a$ ，环境真实的状态 $S_t^e$ 
+* 完备可观测问题：$O_t = S_t^a = S_t^e$
+* 部分可观测问题：$S_t^a \neq S_t^e$
 
 **Components of RL**
 
@@ -2224,16 +2228,16 @@ VC-dimension  VC-dim  VC-维
    * 确定策略、随机策略
    * 强化学习的目标：学出策略 policy
 2. 价值函数
-   * 刻画状态 $s$ 的好坏
-   * 数学模型，强化学习的目标函数
+   * 刻画状态 $s$ 的好坏，$v_{\pi}(s), Q_{\pi}(s,a)$
+   * 强化学习的数学模型，强化学习的目标函数
 3. 模型：智能体眼里，环境的表达；智能体对环境的认知
-   * 刻画世界的状态转移、奖励
+   * 刻画世界的状态转移 $P$、奖励 $R$
 
-**Learning and Planning**
+**Learning and Planning**  学习与规划
 
 * 学习与规划的区别：环境是否已知
-* 学习：环境未知，通过探索获得奖励，更新策略
-* 规划：环境已知
+* 学习：环境未知，智能体通过与环境交互，不断探索该环境，收集轨迹数据，更新策略
+* 规划：环境已知，智能体需要通过计算交互过程中它获得的奖励函数，从而更新策略
 
 ### 8.2 Mathematical Framework
 
@@ -2254,36 +2258,56 @@ VC-dimension  VC-dim  VC-维
 <img src="./pic/image-20251219170513676.png" alt="image-20251219170513676" style="zoom:33%;" />
 
 * 引入奖励与折扣因子
+* $\mathcal{R}$ 奖励函数：从当前状态 $s$ 出发，获得的瞬时奖励的期望
 
-**Reward Function**
+**Reward Function**  奖励函数
 
 <img src="./pic/image-20251219171633799.png" alt="image-20251219171633799" style="zoom:33%;" />
 
-* 从当前状态 $s$ 出发，转移一步得到的奖励 $R_{t+1}$ 的期望
+* 奖励函数 $\mathcal{R}_s$：从当前状态 $s$ 出发，转移一步得到的瞬时奖励 $R_{t+1}$ 的期望
+  $$
+  \mathcal{R}_s = \mathbb{E}[R_{t+1}| S_t=s]
+  $$
 * 衡量短期意义下，状态 $s$ 好不好
 
 **Return**  回报
 
 <img src="./pic/image-20251219172100982.png" alt="image-20251219172100982" style="zoom:33%;" />
 
-* 折扣因子：指数衰减；越往后的瞬时奖励，越小
-* 有收敛性
+* 回报函数 $G_t$ ：刻画 $t$ 时刻之后，未来所可能获得的奖励
+  $$
+  G_{t} = R_{t+1} + \gamma R_{t+2} + \dots = \sum_{k=0}^{\infty} \gamma^{k} R_{t+k+1}
+  $$
+* 折扣因子 $\gamma \in [0,1]$ ：指数衰减；越往后的瞬时奖励，越小
+
+  * $\gamma$ 趋近于 0 时，短视；$\gamma$ 趋近于 1 时，长远
+
+* 数学性质：有收敛性
 
 **Value Function ** 价值函数
 
 <img src="./pic/image-20251219172329013.png" alt="image-20251219172329013" style="zoom:33%;" />
 
-* 刻画状态 $s$ 的好坏：从状态 $s$ 出发，有很多条转移轨迹，计算所有可能的轨迹的回报函数的期望
+* 价值函数 $v(s)$ ：从状态 $s$ 出发，有很多条转移轨迹，计算所有可能的轨迹的回报函数的期望
+  $$
+  v(s) = \mathbb{E}[G_t | S_t=s]
+  $$
+
+* 刻画状态 $s$ 的好坏的统计量
+
+* 瞬时奖励函数 $\mathcal{R}_s = 0$ 时，$v(s)$ 也可能不为0
 
 **Bellman Equation**  贝尔曼方程
 
 <img src="./pic/image-20251219172923155.png" alt="image-20251219172923155" style="zoom:33%;" />
 
+* $v(s) = \mathbb{E}[R_{t+1} + \gamma v(S_{t+1}) | S_t=s]$ 
+* 第一步瞬时奖励的平均值 + $\gamma$ 下一个状态的价值的期望（使用大写 $S$ 表示随机性）
+
 <img src="./pic/image-20251219173424732.png" alt="image-20251219173424732" style="zoom:33%;" />
 
-* 模型已知，奖励 $R$ 、转移矩阵 $P$ 、折扣因子 $\gamma$ 已知
-* 规划问题
-* 线性方程组，可以直接解出来
+* 模型已知，奖励 $\mathcal{R}$ 、转移矩阵 $\mathcal{P}$ 、折扣因子 $\gamma$ 已知
+* 规划问题：可以直接解线性方程组，算出 $v$
 
 <img src="./pic/image-20251219173706038.png" alt="image-20251219173706038" style="zoom: 33%;" />
 
@@ -2291,6 +2315,8 @@ VC-dimension  VC-dim  VC-维
 * 价值函数是回报的期望，回报考虑了未来时间上奖励的和，长远的收益
 
 #### 8.2.2 ==Markov Decision Process (MDP)==
+
+>  马尔可夫决策过程
 
 <img src="./pic/image-20251219173903931.png" alt="image-20251219173903931" style="zoom:33%;" />
 
@@ -2311,23 +2337,25 @@ VC-dimension  VC-dim  VC-维
 * 策略定义了 Agent 的行为方式。它是从状态到动作的映射
 *  $\pi(a|s) = \mathbb{P}[A_t=a | S_t=s]$。在状态 $s$ 下采取动作 $a$ 的概率
 * 动作空间上的概率分布
-* 时不变假设/平稳性假设：对同一个输入状态，动作分布相同
+* 时不变假设/平稳性假设：策略不随时间变化，对同一个输入状态，动作分布相同
 
 **Value Function**
 
 <img src="./pic/image-20251219174318907.png" alt="image-20251219174318907" style="zoom: 33%;" />
 
-* 状态价值函数 $v_{\pi}(s)$ ：遵循策略 $\pi$，从状态 $s$ 开始所能获得的期望回报
+* **状态价值函数 $v_{\pi}(s)$** ：遵循策略 $\pi$，从状态 $s$ 开始所能获得的期望回报
   $$
   v_{\pi}(s) = \mathbb{E}_{\pi}[G_t | S_t=s]
   $$
 
-* 状态-动作价值函数 $q_{\pi}(s, a)$：遵循策略 $\pi$，在状态 $s$ 执行动作 $a$，之后继续遵循 $\pi$ 所能获得的期望回报
+* **状态-动作价值函数 $q_{\pi}(s, a)$**：遵循策略 $\pi$，在状态 $s$ 执行动作 $a$，之后继续遵循 $\pi$ 所能获得的期望回报
   $$
   q_{\pi}(s, a) = \mathbb{E}_{\pi}[G_t | S_t=s, A_t=a]
   $$
 
   * 刻画某一个动作，是否会带来大的价值
+
+* 价值函数是也是策略 $\pi$ 的函数，轨迹中的动作是由智能体策略 $\pi$ 决定的
 
 **Bellman Equation**
 
@@ -2360,13 +2388,14 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251219194606689.png" alt="image-20251219194606689" style="zoom:33%;" />
 
-* 最优价值函数：状态 $s$ 和策略 $\pi$ 的函数
+* 价值函数 $v_{\pi}(s)$：状态 $s$ （与动作 $a$）和策略 $\pi$ 的函数
+* 最优价值函数 $v_*(s), q_*(s,a)$ ，此时策略 $\pi$ 为最优策略
 
 **Optimal Policy**
 
 <img src="./pic/image-20251219194757422.png" alt="image-20251219194757422" style="zoom:33%;" />
 
-* 严格的偏序关系：对于每一个状态
+* 严格的偏序关系：对于每一个状态，都能获得更大的价值
 
 **Computing Optimal Policy**
 
@@ -2378,12 +2407,16 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251219195313993.png" alt="image-20251219195313993" style="zoom:33%;" />
 
-* 最优性：满足了就是最优，最优了才满足
+* 最优性（判定条件）：满足了就是最优，最优了才满足
+  * 当 $v_*(s) = \max_a q_*(s,a)$ 时，称该策略对应的是最优策略
+
 * 最优价值函数的计算方式，随机初始化，不断迭代，会收敛到最优的 $v$ 或 $q$
 
 <img src="./pic/image-20251219195647698.png" alt="image-20251219195647698" style="zoom: 33%;" />
 
 * 取等号时，取动作 $a$ 的概率为 1；取不等号时，取动作 $a$ 的概率不为 1
+
+<img src="./pic/image-20251228102126433.png" alt="image-20251228102126433" style="zoom:33%;" />
 
 <img src="./pic/image-20251219200215673.png" alt="image-20251219200215673" style="zoom:33%;" />
 
@@ -2391,6 +2424,8 @@ VC-dimension  VC-dim  VC-维
 * 从 $s_t, a_t$ 出发，所有轨迹的回报的期望，后面所有的部分都对它有影响
 
 ### 8.3 Planning for Markov Decision Process
+
+> 规划的方法：策略迭代、价值迭代
 
 #### 8.3.1 ==Policy Iteration==
 
@@ -2407,23 +2442,28 @@ VC-dimension  VC-dim  VC-维
 
 **Dynamic Programming**
 
-* 动态规划：最优子结构；以存代算
-* 贝尔曼方差：动态规划的最优子结构
+* 动态规划
+  * 最优子结构，最优性原理（最优解可以分解为若干个子问题的最优解的递推）
+  * 子问题存在重叠，以存代算
+
+* 贝尔曼方程：动态规划的最优子结构
 
 **Planning by Dynamic Programming**
 
 <img src="./pic/image-20251219203126220.png" alt="image-20251219203126220" style="zoom: 33%;" />
 
-* 预测，策略评估：输出价值函数
-* 控制问题，策略改进：输出策略
+* MDP已知
+* Prediction 预测，策略评估：输出价值函数 $v$
+* Control 控制，策略改进：输出策略 $\pi$
 
-**Policy Iteration**
+**Policy Iteration**  策略迭代
 
 <img src="./pic/image-20251219203307740.png" alt="image-20251219203307740" style="zoom:33%;" />
 
-* 策略评估 Policy Evaluation  + 策略迭代 Policy Improvement  
+* 策略评估 Policy Evaluation  + 策略改进 Policy Improvement
+* 定理：评估+改进反复进行，会收敛到最优策略 $\pi_*$
 
-**Policy Evaluation**
+**Policy Evaluation**  策略评估
 
 > 给定一个固定的策略 $\pi$，计算其对应的状态价值函数 $v_\pi(s)$
 
@@ -2431,7 +2471,7 @@ VC-dimension  VC-dim  VC-维
 
 * 不断更新 $v(s)$ 直到收敛，最终得到的 $v(s)$ 就是当前策略 $\pi$ 的真实价值 $v_\pi(s)$
 
-**Policy Improvement**
+**Policy Improvement**  策略改进
 
 > 利用刚才算出的 $v_\pi(s)$，找到一个比 $\pi$ 更好的策略 $\pi'$
 
@@ -2439,9 +2479,15 @@ VC-dimension  VC-dim  VC-维
 
 * 考虑一个确定的策略
 
-* 策略改进定理：一步一步地用 $\pi'$ 改进 $\pi$ ，局部的改进会带来全局的最优
+* 策略改进定理
 
-* 贪婪地更新策略，让新策略 $\pi'$ 在每个状态都选择那个能让 $q$ 值最大的动作
+  * 第一步使用 $\pi'$ 进行动作选择，后续仍使用 $\pi$
+
+  * 一步一步地用 $\pi'$ 改进 $\pi$ ，局部的改进会带来全局的最优
+
+  * 如果每一步都被改进了，有 $v_{\pi}(s) \le v_{\pi'}(s)$
+
+* 贪婪地更新策略，让新策略 $\pi'$ 在每个状态都选择那个能让 $q$ 值最大的动作（确定的策略，该动作概率为1）
   $$
   \pi'(s) = \arg\max_{a \in \mathcal{A}} q_\pi(s, a)
   $$
@@ -2450,7 +2496,14 @@ VC-dimension  VC-dim  VC-维
 
 #### 8.3.2 Value Iteration
 
+> Value Iteration 的目标是直接计算最优状态价值函数 $v_*(s)$，而不是像策略迭代（Policy Iteration）那样在“评估策略”和“改进策略”之间反复切换
 
+<img src="./pic/image-20251228104248151.png" alt="image-20251228104248151" style="zoom:33%;" />
+
+**总结：Value Iteration vs. Policy Iteration**
+
+- **Policy Iteration**：包含“策略评估”（求解线性方程组或多次迭代）和“策略改进”。通常迭代次数较少，但每一步计算量大。
+- **Value Iteration**：可以看作是 Policy Iteration 的一种特殊情况，即策略评估只进行**一次**扫描就立即进行策略改进。它不需要显式地维护策略，直到最后一步才提取策略。
 
 ## 9 Reinforcement Learning (II)
 
