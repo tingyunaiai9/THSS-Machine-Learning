@@ -2523,7 +2523,7 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251221163309935.png" alt="image-20251221163309935" style="zoom:33%;" />
 
-* 无模型的强化学习：不建模环境
+* 无模型的强化学习：不建模环境，转移矩阵 $\mathcal{P}$ 未知，只有瞬时奖励 $R$
 
 * 情况一：MDP 未知，可以采样经验，用经验去改进策略，并不试图去建模环境
 * 情况二：状态空间特别大，则不去建模环境
@@ -2538,38 +2538,47 @@ VC-dimension  VC-dim  VC-维
 * 状态转移过程图，是一棵树；状态转移本质是在MDP中做随机游走，会长出一棵树
 * 这棵树，宽度为状态空间中状态的个数，深度为转移次数；非常宽非常深 -> 不能暴力搜索、穷举 NP难
 
-<img src="./pic/image-20251221164224954.png" alt="image-20251221164224954" style="zoom:33%;" />
+<img src="./pic/image-20251228113611558.png" alt="image-20251228113611558" style="zoom: 50%;" />
 
 * 三种方法
-  1. 动态规划 Dynamic Programming：避免了大量的重复计算，动态规划的计算复杂度不是 NP-难；效率不够高，且要求MDP已知
+  1. 动态规划 Dynamic Programming：避免了大量的重复计算，动态规划的计算复杂度不是 NP-难；但效率仍不够高，且要求MDP已知
   2. 蒙特卡洛 Monte Carlo：随机采样，计算样本均值，来替代期望值
   3. 时间差分 Temporal-Difference：价值函数的估计
+
+<img src="./pic/image-20251228113646499.png" alt="image-20251228113646499" style="zoom:33%;" />
+
 * bootstrap：自举，左脚踩右脚，基于前面的经验，大大提升了强化学习的采样效率
 
 ### 9.2 ==Monte Carlo Method==
+
+> 蒙特卡洛方法：MDP未知，无模型强化学习
 
 **Monte Carlo Method (MC)**
 
 <img src="./pic/image-20251221165509926.png" alt="image-20251221165509926" style="zoom: 33%;" />
 
-* episodic MDP：轨迹有终点
-* 蒙特卡洛方法：样本均值，是期望的无偏估计，但又很大的方差，因为 $G_t$ 有很大的方差（很多个不同的，随机性很大的变量 $R$ 求和）
+* MDP未知，无模型强化学习
+* episodic MDP 回合制MDP：轨迹有终点
+* 蒙特卡洛方法：样本均值，是期望的无偏估计，但有很高的方差
+  * 方差高：因为 $G_t$ 有很大的方差（回报的加权求和；很多个不同的，随机性很大的变量 $R$ 求和）
   * 使用随机的方法，来计算复杂的东西
   * 优点：无偏
   * 缺点：方差大
+
 
 **Monte Carlo Prediction**
 
 <img src="./pic/image-20251221170200584.png" alt="image-20251221170200584" style="zoom:33%;" />
 
-* 首次访问的蒙特卡洛方法：考虑一条轨迹上，该状态第一次出现
+* 首次访问的蒙特卡洛方法：考虑一条轨迹上，该状态第一次出现的未知，计算该轨迹后续的该状态的遍历次数、回报
+* 批处理的方法：使用多条轨迹进行统计计算
 
 <img src="./pic/image-20251221170220836.png" alt="image-20251221170220836" style="zoom:33%;" />
 
 * 多次访问的蒙特卡洛方法，在线的蒙特卡洛方法：一条轨迹上，状态 $s$ 多次出现，每次出现时都更新
 * 在线方法，关于平均数计算的在线方法
-* 自举，基于之前的估计，来算当前的估计
-* 使用增量，更新估计
+* 自举 bootstrap，基于之前的估计，来算当前的估计
+* 使用增量，更新估计，得到 $V$ 的更好的估计
 
 **Policy Iteration**
 
@@ -2577,6 +2586,8 @@ VC-dimension  VC-dim  VC-维
 
 * 策略评估，找到改进方向，进行策略改进
 * 如果计算的是关于 $Q_{\pi}(s,a)$ 的估计，则天然的带有策略改进的方向
+  * 贪心的改进
+
 * 如果计算的是关于 $V_{\pi}(s)$ 的估计，并没有指定策略改进的方向，因为 $V$ 不是 $a$ 的函数
 
 **Generalized Policy Iteration**
@@ -2595,15 +2606,19 @@ VC-dimension  VC-dim  VC-维
 
 **Monte Carlo Control**  蒙特卡洛控制、策略改进
 
+> 目标：获得更好的策略
+
 <img src="./pic/image-20251222133237358.png" alt="image-20251222133237358" style="zoom:33%;" />
 
 * 随机初始化
-* 基于表格的强化学习方法：条件为状态有限、动作有限
-* 得到贪心的最优动作 $A^*$
+* Q表，基于表格的强化学习方法：条件为状态有限、动作有限
+* 得到贪心的最优动作 $A^*$ （当前意义下的最优动作），使用 $\epsilon$ 贪心，探索利用平衡
 
 **Policy Improvement Theorem**
 
 <img src="./pic/image-20251222133934392.png" alt="image-20251222133934392" style="zoom:33%;" />
+
+* 理论保证：使用 $\epsilon$ 贪心，策略也是持续改进的
 
 **蒙特卡洛策略改进收敛性的保证**
 
@@ -2613,25 +2628,84 @@ VC-dimension  VC-dim  VC-维
 
 ### 9.3 ==Temporal-Difference Learning==
 
-时间差分方法
+> 时间差分方法：结合了动态规划 (Dynamic Programming, DP) 和蒙特卡洛方法 (Monte Carlo, MC) 的优点
+>
+> MDP未知，无模型强化学习：不需要知道环境的动态变化（即转移概率和奖励函数），而是直接通过采样 (Sampling) 经验来学习
+>
+> * Bootstrapping (自举/自举法)：这是 TD 的核心特征。TD 不需要等到一个 episode（回合）结束才更新价值函数（不像 MC），而是利用**当前的估计值**来更新**当前的估计值**
+>   - 即：它用下一步的预测价值 $V(S_{t+1})$ 来辅助计算当前步的价值 $V(S_t)$
+>
+> **TD(0) 算法 (单步 TD)**
+> $$
+> V(S_t) \leftarrow V(S_t) + \alpha (R_{t+1} + \gamma V(S_{t+1}) - V(S_t))
+> $$
+> 其中：
+>
+> - TD Target (目标)：$R_{t+1} + \gamma V(S_{t+1})$。这是对真实价值 $v_\pi(S_t)$ 的一个估计，利用了真实的即时奖励 $R_{t+1}$ 和对下一状态的估计值
+> - TD Error (误差)：$\delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)$。它代表了当前估计值与更准确的“一步”估计值之间的差距
+> - $\alpha$：步长 (Step size) 或学习率。
+>
+> **对比 Monte Carlo (MC)：**
+>
+> - 更新时机：MC 必须等到回合结束，获得完整的累计回报 $G_t$ 才能更新；TD 可以在每一步之后立即更新 (Online)，更适合持续性任务 (Continuing tasks) 
+> - 方差与偏差：MC 没有偏差 (Unbiased) 但方差大 (High Variance)（因为 $G_t$ 依赖于整个随机路径）；TD 方差较小 (Low Variance) 但有偏差 (Biased)（因为用到了不准确的 $V(S_{t+1})$）
+>
+> **对比 Dynamic Programming (DP)**：
+>
+> - DP 利用了 Bootstrapping，但需要完整的环境模型（Model-based），且不进行采样（利用期望）；TD 即利用了 Bootstrapping，又利用了采样（不需要模型） 
+>
+> **进阶：N-step TD 与 TD($\lambda$)**
+>
+> 为了平衡 TD(0) 和 MC，课件引入了多步预测的概念。
+>
+> - **N-step TD**：
+>
+>   - TD(0) 只看 1 步，MC 看 $\infty$ 步
+>   - N-step TD 向前看 $n$ 步：$G_t^{(n)} = R_{t+1} + \gamma R_{t+2} + \dots + \gamma^{n} V(S_{t+n})$ 
+>   - 当 $n=1$ 时就是 TD(0)，当 $n \to \infty$ 时就是 MC
+>
+> - **TD($\lambda$)**：
+>
+>   - **$\lambda$-Return**：为了避免选择具体的 $n$，TD($\lambda$) 通过加权平均的方式融合了所有 $n$-step 的回报。权重随着步数增加按 $(1-\lambda)\lambda^{n-1}$ 衰减
+>
+>   - 前向视图 (Forward-view)：理论上需要看完整个未来才能计算，不实用
+>   - 后向视图 (Backward-view) 与 资格迹 (Eligibility Traces)：这是 TD($\lambda$) 的高效实现方式。它维护一个资格迹 $E_t(s)$，用来记录某个状态在近期被访问的频率和时间
+>     - 更新公式：$E_t(s) = \gamma \lambda E_{t-1}(s) + 1(S_t=s)$ 
+>     - 这解决了“信用分配 (Credit Assignment)”问题，即判定是最近的状态还是频繁出现的状态导致了当前的奖励 
+>
+> **总结**：Temporal-Difference Learning 是强化学习中非常核心的算法，它通过**自举 (Bootstrapping)** 实现了在线、低方差的学习。它既不需要环境模型（像 MC），又不需要等到回合结束（像 DP），是后续 Sarsa 和 Q-learning 等控制算法的基础。
 
 **Temporal-Difference Learning (TD)**
 
 <img src="./pic/image-20251222134356403.png" alt="image-20251222134356403" style="zoom:33%;" />
 
-* 刻画了一个转移步
-* 自助法：$v$ 的下一个估计，依赖于 $v$ 的上一个估计
-* 只需要经过一个step，就可以计算价值函数的估计
-* 可以应用于连续学习的情况，不需要轨迹结束
+* 刻画了从 $t$ 到 $t+1$ 的一个转移步 step
+* 贝尔曼方程
+  $$
+  v(s) = \mathbb{E}[G_{t} | S_{t}=s] = \mathbb{E}[R_{t+1} + \gamma v(S_{t+1}) | S_{t}=s]
+  $$
+
+  * 自助法 bootstrap：$v$ 的下一个估计，依赖于 $v$ 的上一个估计
+  * 只需要经过一个step，就可以计算价值函数的估计
+  * 可以应用于连续学习的情况，不需要轨迹结束
 * 优点：方差小，$v$ 是一个均值，随着学习随机性降低
 * 缺点：偏差大，有偏估计
+* TD Target：$R_{t+1} + \gamma V(S_{t+1})$
+
+  * 这是对真实价值 $v_\pi(S_t)$ 的一个估计，利用了真实的即时奖励 $R_{t+1}$ 和对下一状态的估计值
+  * 根据过去，去预测未来的，数学形式化
+
+* TD Error：$\delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t)$
+
+  * 它代表了当前估计值与更准确的“一步”估计值之间的差距
+
 
 **Temporal-Difference Prediction**
 
 <img src="./pic/image-20251222135015687.png" alt="image-20251222135015687" style="zoom:33%;" />
 
 * 估计价值函数
-* terminal状态，从它开始往后没有转移，没有瞬时奖励，terminal出发的轨迹不存在，价值函数为0
+* terminal状态，终止状态，从它开始往后没有转移，没有瞬时奖励，terminal出发的轨迹不存在，价值函数为0
 
 #### 9.3.1 ==TD(λ): N-step Bootstrapping==
 
@@ -2648,9 +2722,9 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251222135625717.png" alt="image-20251222135625717" style="zoom:33%;" />
 
-* $n$ 为超参数，需要配置
-* 计算 $n$ 步回报，将 $n$ 步回报最为 TD-target 进行学习
-* 缺点：需要轨迹是结束的；复杂性较高，$n$ 步，每一步对应一对 $S, A, R$ ，需要保存 $n$ 步的状态和特征
+* $n$ 为超参数，需要配置，权衡偏差和方差
+* 计算 $n$ 步回报，将 $n$ 步回报作为 TD-target 进行学习
+* 缺点：需要轨迹是结束的；复杂性较高，$n$ 步，每一步对应一对 $S, A, R$ ，需要保存 $n$ 步的状态的特征
 
 **λ-Return**
 
@@ -2665,18 +2739,45 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251222140318918.png" alt="image-20251222140318918" style="zoom:33%;" />
 
+*  $G_t^{(n)}$ ：往后看 $n$ 步
+
 **Eligibility Trace**  资格迹
+
+> 资格迹：一个状态被访问得越**频繁**，或者离当前时刻越**近**，它对当前错误的“责任”就越大，它的“资格”就越高 
 
 * 资格迹
 * 指数滑动平均
 
 <img src="./pic/image-20251222142212771.png" alt="image-20251222142212771" style="zoom:33%;" />
 
+* 资格迹 $E_t(s)$ 是一个与每个状态 $s$ 关联的临时记录变量
+
+  * 初始值：$E_0(s) = 0$ 
+
+  * 更新公式 (累积型资格迹)： 对于每一个时间步 $t$，所有状态的资格迹按以下方式更新
+    $$
+    E_t(s) = \gamma \lambda E_{t-1}(s) + \mathbf{1}(S_t = s)
+    $$
+
+    * $\gamma$：折扣因子 (Discount factor)
+    * $\lambda$：迹衰减参数 (Trace-decay parameter)，$\lambda \in [0, 1]$
+    * $\mathbf{1}(S_t = s)$：指示函数。如果当前时刻 $t$ 处于状态 $s$，则加 1（增加资格）；否则为 0
+
+  * 这意味着，每当访问一个状态，它的资格迹就会增加（体现**频率**）；而如果没访问该状态，它的资格迹就会随着时间按 $\gamma \lambda$ 的速率指数衰减（体现**近因**）
+
+* 资格迹是 **TD($\lambda$)** 算法实现“后向视图 (Backward View)”的关键工具，它统一了 TD 和 MC：
+
+  - 当 $\lambda = 0$ (TD(0))：$E_t(s)$ 只在当前状态为 1，其他为 0。更新只基于当前的一步预测。这是标准的 **One-step TD**
+  - 当 $\lambda = 1$ (Monte Carlo)：资格迹衰减很慢（仅受 $\gamma$ 影响），更新会一直回溯到回合开始。这等价于 Monte Carlo 方法
+  - 当 $0 < \lambda < 1$ (TD($\lambda$))：它介于两者之间，既能利用多步的未来信息，又能在线更新
+
 **TD(λ): Backward-View**
 
 <img src="./pic/image-20251222142353438.png" alt="image-20251222142353438" style="zoom:33%;" />
 
-* 所有的状态 $s$ 都需要衰减 $\gamma \lambda$ 倍
+* 所有的历史上的状态 $s$ 的资格迹都需要衰减 $\gamma \lambda$ 倍
+* 在线更新 online
+* 直观理解：当你在这步犯了一个错（TD Error $\delta_t$），你不仅责怪当前这步，还要按比例责怪过去导致你走到这一步的所有状态。$E_t(s)$ 就是这个“责怪比例”
 
 <img src="./pic/image-20251222142723787.png" alt="image-20251222142723787" style="zoom: 33%;" />
 
@@ -2693,7 +2794,7 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251222143025622.png" alt="image-20251222143025622" style="zoom:33%;" />
 
-* 考虑有限的状态-动作，故 $Q$ 是一个表，随机初始化，terminal为0
+* 考虑有限的状态-动作，$Q$ 是一个表，随机初始化，terminal为0
 * 在表中不断维护 $Q$，table look-up 方法
 * 同策略方法 On-policy，由这个策略来收集数据，用于更新这个策略；不考虑别的数据的影响
 
@@ -2707,7 +2808,7 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251222143416698.png" alt="image-20251222143416698" style="zoom:33%;" />
 
-**Eligibility Trace**
+**Eligibility Trace**  资格迹
 
 <img src="./pic/image-20251222143501233.png" alt="image-20251222143501233" style="zoom:33%;" />
 
@@ -2715,9 +2816,12 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251222143522348.png" alt="image-20251222143522348" style="zoom:33%;" />
 
+* 维护资格迹矩阵
+* 学习率 $\alpha$    TD-Error $\delta$     资格迹 $E(s,a)$
+
 #### 9.3.3 ==Q-learning: Off-policy TD Control==
 
-* Q-学习，异策略学习方法
+>  Q-学习，异策略学习方法
 
 **On-policy and Off-policy**
 
@@ -2738,10 +2842,13 @@ VC-dimension  VC-dim  VC-维
 
 <img src="./pic/image-20251222144233374.png" alt="image-20251222144233374" style="zoom:33%;" />
 
+* 目标策略是关于 $Q$ 的贪心策略，最大化地利用当前数据
+* 行为策略是关于 $Q$ 的 $\epsilon$-贪心策略，收集到更多样性的数据
+
 <img src="./pic/image-20251222144245134.png" alt="image-20251222144245134" style="zoom: 33%;" />
 
 * 使用 $\epsilon$ - 贪心策略，采样动作 $A$
-* 更新 $Q$ 时，使用贝尔曼最优方程进行更新，取最优的动作进行更新（使用目标策略选择的动作）
+* 更新 $Q$ 时，使用**贝尔曼最优方程**进行更新，取最优的动作进行更新（使用目标策略选择的动作）
 * 实际上 $A'$ 没有被执行（脑补的局部意义下的最优动作），只需要更新状态 $S$
 
 <img src="./pic/image-20251222144445656.png" alt="image-20251222144445656" style="zoom:33%;" />
@@ -2751,9 +2858,7 @@ VC-dimension  VC-dim  VC-维
 
 #### 9.3.4 Stochastic Approximation Theorem（不要求）
 
-* 随机逼近定理
-
-* 随机优化：强化学习的数学理论
+* 随机逼近定理，强化学习的数学理论保证，优化定理
 
 <img src="./pic/image-20251222144712539.png" alt="image-20251222144712539" style="zoom:33%;" />
 
