@@ -1,6 +1,6 @@
 # Machine Learning
 
-> 李天笑  软件33  litianxiao05@163.com
+> 李天笑  软件33  litianxiao05@163.com  2025秋
 
 ## 1 Introduction
 
