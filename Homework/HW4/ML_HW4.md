@@ -10,13 +10,26 @@
 
 <img src="./pic/2_1.png" style="zoom:50%;" />
 
+* 状态价值函数 $v_{\pi}(s)$ ：遵循策略 $\pi$，从状态 $s$ 开始所能获得的期望回报
+  $$
+  v_{\pi}(s) = \mathbb{E}_{\pi}[G_t | S_t=s]
+  $$
 
+* 其中回报函数 $G_t$ ：刻画 $t$ 时刻之后，未来所可能获得的奖励
+  $$
+  G_{t} = R_{t+1} + \gamma R_{t+2} + \dots = \sum_{k=0}^{\infty} \gamma^{k} R_{t+k+1}
+  $$
 
 ### 2.2
 
 <img src="./pic/2_2.png" style="zoom:50%;" />
+$$
+v_{\pi}(s) = \mathbb{E}_{\pi}[R_{t+1} + \gamma v_{\pi}(S_{t+1}) | S_t = s]
+$$
 
-
+$$
+v_{\pi}(s) = \sum_{a \in \mathcal{A}} \pi(a|s) \left( \mathcal{R}_s^a + \gamma \sum_{s' \in \mathcal{S}} \mathcal{P}_{ss'}^a v_{\pi}(s') \right)
+$$
 
 ### 2.3
 
