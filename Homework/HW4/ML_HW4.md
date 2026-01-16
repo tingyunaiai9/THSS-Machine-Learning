@@ -209,7 +209,9 @@ $\gamma = 1$ 时，简化为 $E_t(s) = \lambda E_{t-1}(s) + \mathbb{I}(S_t=s)$
 
 <img src="./pic/4_1.png" style="zoom:50%;" />
 
-
+```python
+Q[s][a] += lr * (reward + (0.0 if done else gamma * np.max(Q[nexts])) - Q[s][a])
+```
 
 ### 4.2
 

@@ -47,6 +47,7 @@ def QLearning(
             # Your code goes here(1 line)
             # TODO Update Q[s][a]
             # -------------------------------
+            Q[s][a] += lr * (reward + (0.0 if done else gamma * np.max(Q[nexts])) - Q[s][a])
             tmp_episode_reward += reward
             s = nexts
             if done:
