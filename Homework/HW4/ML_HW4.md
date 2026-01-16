@@ -177,7 +177,29 @@ $$
 
 <img src="./pic/3_3.png" style="zoom:50%;" />
 
+资格迹更新公式
+$$
+E_t(s) = \gamma \lambda E_{t-1}(s) + \mathbb{I}(S_t=s)
+$$
+$\gamma = 1$ 时，简化为 $E_t(s) = \lambda E_{t-1}(s) + \mathbb{I}(S_t=s)$
 
+轨迹 1： $B \xrightarrow{} A \xrightarrow{} B \xrightarrow{} \text{Term}$
+
+| t    | 状态 St | Et(A)                       | Et(B)                                       |
+| ---- | ------- | --------------------------- | ------------------------------------------- |
+| 0    | B       | $0$                         | $0 + 1 = 1$                                 |
+| 1    | A       | $\lambda \cdot 0 + 1 = 1$   | $\lambda \cdot 1 = \lambda$                 |
+| 2    | B       | $\lambda \cdot 1 = \lambda$ | $\lambda \cdot \lambda + 1 = \lambda^2 + 1$ |
+
+轨迹 2： $A \xrightarrow{} A \xrightarrow{} B \xrightarrow{} A \xrightarrow{} B \xrightarrow{} \text{Term}$
+
+| t    | 状态 St | Et(A)                                                        | Et(B)                                       |
+| ---- | ------- | ------------------------------------------------------------ | ------------------------------------------- |
+| 0    | A       | $0 + 1 = 1$                                                  | $0$                                         |
+| 1    | A       | $\lambda \cdot 1 + 1 = \lambda + 1$                          | $\lambda \cdot 0 = 0$                       |
+| 2    | B       | $\lambda (\lambda + 1) = \lambda^2 + \lambda$                | $\lambda \cdot 0 + 1 = 1$                   |
+| 3    | A       | $\lambda (\lambda^2 + \lambda) + 1 = \lambda^3 + \lambda^2 + 1$ | $\lambda \cdot 1 = \lambda$                 |
+| 4    | B       | $\lambda (\lambda^3 + \lambda^2 + 1)$                        | $\lambda \cdot \lambda + 1 = \lambda^2 + 1$ |
 
 ## 4 Q-Learning & Sarsa
 
