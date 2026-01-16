@@ -131,7 +131,47 @@ $$
 
 <img src="./pic/3_2.png" style="zoom:50%;" />
 
+时间差分方法 TD(0) 更新公式
+$$
+V(S_t) \leftarrow V(S_t) + \alpha (R_{t+1} + \gamma V(S_{t+1}) - V(S_t))
+$$
+初始值 $V(A)=0, V(B)=0$
 
+轨迹 1： $B \xrightarrow{-2} A \xrightarrow{+3} B \xrightarrow{-3} \text{Term}$
+
+1. $B \to A$ ($R=-2$)
+   * $\delta = -2 + \gamma V(A) - V(B) = -2 + 0 - 0 = -2$
+   * $V(B) \leftarrow 0 + 0.1(-2) = -0.2$
+2. $A \to B$ ($R=+3$)
+   * $\delta = 3 + \gamma V(B) - V(A) = 3 + (-0.2) - 0 = 2.8$
+   * $V(A) \leftarrow 0 + 0.1(2.8) = 0.28$
+3. $B \to \text{Term}$ ($R=-3$)
+   * $\delta = -3 + 0 - V(B) = -3 - (-0.2) = -2.8$
+   * $V(B) \leftarrow -0.2 + 0.1(-2.8) = -0.48$
+
+轨迹 2： $A \xrightarrow{+3} A \xrightarrow{+2} B \xrightarrow{-4} A \xrightarrow{+4} B \xrightarrow{-3} \text{Term}$
+
+1. **$A \to A$ ($R=+3$)**:
+   - $\delta = 3 + V(A) - V(A) = 3$
+   - $V(A) \leftarrow 0.28 + 0.1(3) = 0.58$
+2. **$A \to B$ ($R=+2$)**:
+   - $\delta = 2 + V(B) - V(A) = 2 + (-0.48) - 0.58 = 0.94$
+   - $V(A) \leftarrow 0.58 + 0.1(0.94) = 0.674$
+3. **$B \to A$ ($R=-4$)**:
+   - $\delta = -4 + V(A) - V(B) = -4 + 0.674 - (-0.48) = -2.846$
+   - $V(B) \leftarrow -0.48 + 0.1(-2.846) = -0.7646$
+4. **$A \to B$ ($R=+4$)**:
+   - $\delta = 4 + V(B) - V(A) = 4 + (-0.7646) - 0.674 = 2.5614$
+   - $V(A) \leftarrow 0.674 + 0.1(2.5614) = 0.93014$
+5. **$B \to \text{Term}$ ($R=-3$)**:
+   - $\delta = -3 + 0 - V(B) = -3 - (-0.7646) = -2.2354$
+   - $V(B) \leftarrow -0.7646 + 0.1(-2.2354) = -0.98814$
+
+得到最终结果
+$$
+V(A) \approx 0.9301 \\
+V(B) \approx -0.9881
+$$
 
 ### 3.3
 
