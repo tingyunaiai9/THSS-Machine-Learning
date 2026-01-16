@@ -10,9 +10,9 @@
 
 <img src="./pic/2_1.png" style="zoom:50%;" />
 
-* 状态价值函数 $v_{\pi}(s)$ ：遵循策略 $\pi$，从状态 $s$ 开始所能获得的期望回报
+* 状态价值函数 $V^{\pi}(s)$ ：遵循策略 $\pi$，从状态 $s$ 开始所能获得的期望回报
   $$
-  v_{\pi}(s) = \mathbb{E}_{\pi}[G_t | S_t=s]
+  V^{\pi}(s) = \mathbb{E}_{\pi}[G_t | S_t=s]
   $$
 
 * 其中回报函数 $G_t$ ：刻画 $t$ 时刻之后，未来所可能获得的奖励
@@ -24,18 +24,41 @@
 
 <img src="./pic/2_2.png" style="zoom:50%;" />
 $$
-v_{\pi}(s) = \mathbb{E}_{\pi}[R_{t+1} + \gamma v_{\pi}(S_{t+1}) | S_t = s]
+V^{\pi}(s) = \mathbb{E}_{\pi}[R_{t+1} + \gamma V^{\pi}(S_{t+1}) | S_t = s]
 $$
 
 $$
-v_{\pi}(s) = \sum_{a \in \mathcal{A}} \pi(a|s) \left( \mathcal{R}_s^a + \gamma \sum_{s' \in \mathcal{S}} \mathcal{P}_{ss'}^a v_{\pi}(s') \right)
+V^{\pi}(s) = \sum_{a \in \mathcal{A}} \pi(a|s) \left( \mathcal{R}_s^a + \gamma \sum_{s' \in \mathcal{S}} \mathcal{P}_{ss'}^a V^{\pi}(s') \right)
 $$
 
 ### 2.3
 
 <img src="./pic/2_3.png" style="zoom:50%;" />
 
+$$
+V_1^{\pi_0}(A) 
+&=& \sum_{a \in \mathcal{A}} \pi_0(a|A) \left( \mathcal{R}_A^a + \gamma \sum_{s' \in \mathcal{S}} \mathcal{P}_{As'}^a V_0^{\pi_0}(s') \right) \\
+&=& \pi_0(ab|A) \left( \mathcal{R}_A^{ab} + \gamma \mathcal{P}_{AB}^{ab} V_0^{\pi_0}(B) \right) \\
+&=& -4
+$$
 
+$$
+V_1^{\pi_0}(B) 
+&=& \sum_{a \in \mathcal{A}} \pi_0(a|B) \left( \mathcal{R}_B^a + \gamma \sum_{s' \in \mathcal{S}} \mathcal{P}_{Bs'}^a V_0^{\pi_0}(s') \right) \\
+&=& \pi_0(ba|B) \left( \mathcal{R}_B^{ba} + \gamma \mathcal{P}_{BA}^{ba} V_0^{\pi_0}(A) \right)
++ \pi_0(bc|B) \left( \mathcal{R}_B^{bc} + \gamma \mathcal{P}_{BC}^{bc} V_0^{\pi_0}(C) \right) \\
+&=& \frac{1}{2} \times (1 + 0) + \frac{1}{2} \times (2 + 0) \\
+&=& 1.5
+$$
+
+$$
+V_1^{\pi_0}(C) 
+&=& \sum_{a \in \mathcal{A}} \pi_0(a|C) \left( \mathcal{R}_C^a + \gamma \sum_{s' \in \mathcal{S}} \mathcal{P}_{Cs'}^a V_0^{\pi_0}(s') \right) \\
+&=& \pi_0(ca|C) \left( \mathcal{R}_C^{ca} + \gamma \mathcal{P}_{CA}^{ca} V_0^{\pi_0}(A) + \gamma \mathcal{P}_{CC}^{ca} V_0^{\pi_0}(C) \right) 
++ \pi_0(cb|C) \left( \mathcal{R}_C^{cb} + \gamma \mathcal{P}_{CB}^{cb} V_0^{\pi_0}(B) \right) \\
+&=& \frac{1}{2} \times (8 + 0 + 0) + \frac{1}{2} \times (0 + 0) \\
+&=& 4
+$$
 
 ### 2.4
 
