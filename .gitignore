@@ -123,4 +123,5 @@ _minted/
 !ML2025_HW*.pdf
 
 .vscode/
+__pycache__/
 
