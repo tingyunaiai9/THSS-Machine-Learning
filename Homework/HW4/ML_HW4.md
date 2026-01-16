@@ -64,7 +64,33 @@ $$
 
 <img src="./pic/2_4.png" style="zoom:50%;" />
 
+由贝尔曼公式
+$$
+Q^{\pi}(s, a) = \mathcal{R}_s^a + \gamma \sum_{s' \in \mathcal{S}} \mathcal{P}_{ss'}^a V^{\pi}(s)
+$$
 
+$$
+Q^{\pi_1}(B, ba) 
+= \mathcal{R}_B^{ba} + \gamma \mathcal{P}_{BA}^{ba} V_1^{\pi_0}(A)
+= 1 + \frac{1}{2} \times (-4) = -1 \\
+Q^{\pi_1}(B, bc) 
+= \mathcal{R}_B^{bc} + \gamma \mathcal{P}_{BC}^{bc} V_1^{\pi_0}(C)
+= 2 + \frac{1}{2} \times 4 = 4 \\
+Q^{\pi_1}(C, ca) 
+= \mathcal{R}_C^{ca} + \gamma \mathcal{P}_{CA}^{ca} V_1^{\pi_0}(A) + \gamma \mathcal{P}_{CC}^{ca} V_1^{\pi_0}(C)
+= 8 + \frac{1}{2} \times \frac{3}{4} \times (-4) + \frac{1}{2} \times \frac{1}{4} \times (4)
+= 7 \\
+Q^{\pi_1}(C, cb) 
+= \mathcal{R}_C^{cb} + \gamma \mathcal{P}_{CB}^{cb} V_1^{\pi_0}(B) 
+= 0 + \frac{1}{2} \times 1.5 = 0.75
+$$
+
+得
+$$
+\pi_1(A) = ab \\
+\pi_1(B) = bc \\
+\pi_1(C) = ca
+$$
 
 ## 3 Model-Free Prediction
 
