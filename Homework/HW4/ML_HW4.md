@@ -100,7 +100,32 @@ $$
 
 <img src="./pic/3_1.png" style="zoom:50%;" />
 
+首次访问的蒙特卡洛方法的更新公式如下
 
+* 在每条轨迹中第一次遇到状态 $s$ 时
+
+$$
+N(s) \leftarrow N(s) + 1 \\
+G(s) \leftarrow G(s) + G_t \\
+$$
+
+* 最终有 $V(s) = \frac{G(s)}{N(s)}$
+
+轨迹 1：路径 $B \xrightarrow{-2} A \xrightarrow{+3} B \xrightarrow{-3} \text{Terminate}$
+
+* $t=0$ 时，状态 $B$ 第一次出现，有 $G_0 = -2 + 3 - 3 = -2$
+* $t=1$ 时，状态 $A$ 第一次出现，有 $G_1 = 3 - 3 = 0$
+
+轨迹 1：路径 $A \xrightarrow{+3} A \xrightarrow{+2} B \xrightarrow{-4} A \xrightarrow{+4} B \xrightarrow{-3} \text{Terminate}$
+
+* $t=0$ 时，状态 $A$ 第一次出现，有 $G_0 = 3 + 2 - 4 + 4 - 3 = 2$
+* $t=2$ 时，状态 $B$ 第一次出现，有 $G_2 = -4 + 4 - 3 = -3$
+
+综上，得
+$$
+V(A) = \frac{0+2}{2} = 1 \\
+V(B) = \frac{-2-3}{2} = -2.5 \\
+$$
 
 ### 3.2
 
