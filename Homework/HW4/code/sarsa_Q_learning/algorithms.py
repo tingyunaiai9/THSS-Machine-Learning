@@ -90,4 +90,41 @@ def Sarsa(
     ############################
     # YOUR IMPLEMENTATION HERE #
     ############################
-    pass
+    Q = np.zeros((env.observation_space.n, env.action_space.n))
+    episode_reward = np.zeros((num_episodes,))
+
+    for i in range(num_episodes):
+        tmp_episode_reward = 0
+        s, info = env.reset()
+
+        if np.random.rand() > e:
+            a = int(np.argmax(Q[s]))
+        else:
+            a = int(np.random.randint(env.action_space.n))
+
+        while True:
+            nexts, reward, terminated, turcated, info = env.step(a)
+            done = terminated or turcated
+
+            if done:
+                Q[s][a] += lr * (reward - Q[s][a])
+                tmp_episode_reward += reward
+                break
+
+            if np.random.rand() > e:
+                nexta = int(np.argmax(Q[nexts]))
+            else:
+                nexta = int(np.random.randint(env.action_space.n))
+
+            Q[s][a] += lr * (reward + gamma * Q[nexts][nexta] - Q[s][a])
+
+            tmp_episode_reward += reward
+            s, a = nexts, nexta
+
+        episode_reward[i] = tmp_episode_reward
+        print("Total reward until episode", i + 1, ":", tmp_episode_reward)
+        sys.stdout.flush()
+        if i % 10 == 0:
+            e = e * decay_rate
+
+    return Q, episode_reward
