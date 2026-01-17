@@ -404,8 +404,36 @@ def learn(self):
 
 <img src="./pic/5_3.png" style="zoom:50%;" />
 
+选取种子为0、21和42进行训练，得以下结果
 
+REINFORCE 算法的训练损失曲线
+
+![](pic/5_3_REINFORCE_loss_seeds.png)
+
+REINFORCE 算法的测试平均总奖励曲线
+
+![](pic/5_3_REINFORCE_reward_seeds.png)
+
+TDActorCritic 算法的训练损失曲线
+
+![](pic/5_3_TDActorCritic_loss_seeds.png)
+
+TDActorCritic 算法的测试平均总奖励曲线
+
+![](pic/5_3_TDActorCritic_reward_seeds.png)
+
+从loss曲线图可以看出
+
+* REINFORCE 算法的loss震荡剧烈，下降趋势不明显 
+* TD Actor-critic 算法的loss能够迅速收敛至 0 附近，且震荡幅度较小
+* 两者对比，蒙特卡洛方法方差较高，时序差分方法方差较低
+
+从测试平均总奖励曲线可以看出
+
+* 两种方法都可以达到最大奖励
+* REINFORCE 的曲线容易出现大幅度的震荡，算法的稳定性略差
+* TD Actor-critic 算法后期震荡幅度相对更小，且前期学习速度快，总体表现更好
 
 ## 6 声明
 
-* 使用了 Gemini 辅助理解相关概念
+* 使用了 Gemini 与 Copilot 辅助理解相关概念

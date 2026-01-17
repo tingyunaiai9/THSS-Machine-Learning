@@ -6,6 +6,7 @@ from torch.distributions import Categorical
 import torch.nn as nn
 import numpy as np
 import random
+from pathlib import Path
 
 # see https://gymnasium.farama.org/environments/classic_control/cart_pole/
 # understand environment, state, action and other definitions first before your dive in.
@@ -207,57 +208,118 @@ class TDActorCritic(REINFORCE):
 
 
 def main():
-    # initialize OpenAI Gym env and PG agent
-    SEED = 0
-    torch.manual_seed(SEED)
-    np.random.seed(SEED)
-    random.seed(SEED)
-    
-    train_env = gym.make(ENV_NAME)
-    render_env = gym.make(ENV_NAME, render_mode="human")
-    RENDER = False
-    
-    # You may uncomment the line below to enable rendering for visualization.
-    # RENDER = True
-    
-    # uncomment to switch between methods
-    agent = REINFORCE(train_env)
-    # agent = TDActorCritic(env)
+    seeds = [0, 21, 42]
 
-    for episode in range(EPISODE):
-        # initialize task
-        env = train_env
-        state, _ = env.reset(seed=random.randint(0,1e10))
-        agent.last_state = state
-        # Train
-        for step in range(STEP):
-            action, probs = agent.predict(state)
-            next_state, reward, terminated, turcated, _ = env.step(action.item())
-            done = terminated or turcated
-            agent.store_transition(state, action, probs, reward)
-            state = next_state
-            if done:
-                loss = agent.learn()
-                break
+    # Save plots under Homework/HW4/pic/policy_gradient
+    hw4_dir = Path(__file__).resolve().parents[2]
+    out_dir = hw4_dir / "pic" / "policy_gradient"
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-        # Test
-        env = render_env if RENDER else train_env
-        if episode % EVAL_EVERY == 0:
-            total_reward = 0
-            for i in range(TEST_NUM):
-                state, _ = env.reset(seed=random.randint(0,1e10))
-                for j in range(STEP):
-                    action, _ = agent.predict(state, deterministic=True)
-                    next_state, reward, terminated, turcated, _ = env.step(action.item())
-                    done = terminated or turcated
-                    total_reward += reward
-                    state = next_state
-                    if done:
-                        break
-            avg_reward = total_reward / TEST_NUM
+    def set_global_seed(seed: int) -> None:
+        torch.manual_seed(seed)
+        np.random.seed(seed)
+        random.seed(seed)
 
-            # Your avg_reward should reach 200(cartpole-v0)/500(cartpole-v1) after a number of episodes.
-            print('episode: ', episode, 'Evaluation Average Reward:', avg_reward)
+    def train_one(agent_cls, seed: int, model_name: str):
+        set_global_seed(seed)
+        rng = np.random.default_rng(seed)
+
+        train_env = gym.make(ENV_NAME)
+        eval_env = gym.make(ENV_NAME)
+        agent = agent_cls(train_env)
+
+        losses = []
+        eval_episodes = []
+        eval_rewards = []
+
+        for episode in range(EPISODE):
+            state, _ = train_env.reset(seed=int(rng.integers(0, 2**31 - 1)))
+            agent.last_state = state
+
+            done = False
+            for _ in range(STEP):
+                action, probs = agent.predict(state)
+                next_state, reward, terminated, truncated, _ = train_env.step(action.item())
+                done = terminated or truncated
+                agent.store_transition(state, action, probs, reward)
+                state = next_state
+                if done:
+                    break
+
+            # If STEP limit is reached, still perform one update with collected trajectory
+            loss = agent.learn()
+            losses.append(loss)
+
+            if episode % EVAL_EVERY == 0:
+                total_reward = 0.0
+                for _ in range(TEST_NUM):
+                    state, _ = eval_env.reset(seed=int(rng.integers(0, 2**31 - 1)))
+                    for _ in range(STEP):
+                        action, _ = agent.predict(state, deterministic=True)
+                        next_state, reward, terminated, truncated, _ = eval_env.step(action.item())
+                        total_reward += float(reward)
+                        state = next_state
+                        if terminated or truncated:
+                            break
+
+                avg_reward = total_reward / TEST_NUM
+                eval_episodes.append(episode)
+                eval_rewards.append(avg_reward)
+                print(f"[{model_name}] seed={seed} episode={episode} eval_avg_reward={avg_reward:.1f}")
+
+        train_env.close()
+        eval_env.close()
+        return losses, eval_episodes, eval_rewards
+
+    def plot_three_seeds(model_name: str, ylabel: str, series_by_seed: dict, x_by_seed: dict, filename: str):
+        plt.figure(figsize=(9, 5))
+        for seed in seeds:
+            x = x_by_seed[seed]
+            y = series_by_seed[seed]
+            plt.plot(x, y, label=f"seed={seed}")
+        plt.title(f"{model_name} - {ylabel}")
+        plt.xlabel("episode")
+        plt.ylabel(ylabel)
+        plt.grid(True, alpha=0.3)
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig(out_dir / filename, dpi=200)
+        plt.close()
+
+    experiments = [
+        ("REINFORCE", REINFORCE),
+        ("TDActorCritic", TDActorCritic),
+    ]
+
+    for model_name, agent_cls in experiments:
+        loss_by_seed = {}
+        eval_reward_by_seed = {}
+        loss_x_by_seed = {}
+        eval_x_by_seed = {}
+
+        for seed in seeds:
+            losses, eval_episodes, eval_rewards = train_one(agent_cls, seed, model_name)
+            loss_by_seed[seed] = losses
+            loss_x_by_seed[seed] = list(range(len(losses)))
+            eval_reward_by_seed[seed] = eval_rewards
+            eval_x_by_seed[seed] = eval_episodes
+
+        plot_three_seeds(
+            model_name=model_name,
+            ylabel="loss",
+            series_by_seed=loss_by_seed,
+            x_by_seed=loss_x_by_seed,
+            filename=f"{model_name}_loss_seeds.png",
+        )
+        plot_three_seeds(
+            model_name=model_name,
+            ylabel="avg_eval_reward",
+            series_by_seed=eval_reward_by_seed,
+            x_by_seed=eval_x_by_seed,
+            filename=f"{model_name}_reward_seeds.png",
+        )
+
+    print(f"Saved 4 plots to: {out_dir}")
 
 
 if __name__ == '__main__':
