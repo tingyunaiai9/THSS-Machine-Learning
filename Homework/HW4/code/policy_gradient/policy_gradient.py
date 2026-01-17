@@ -100,11 +100,39 @@ class REINFORCE:
         # Your code goes here
         # TODO Calculate the loss of each step of the episode and store them in '''loss'''
 
+        # Compute discounted returns G_t
+        G = 0.0
+        returns = []
+        for r in reversed(self.rewards):
+            G = float(r) + GAMMA * G
+            returns.append(G)
+        returns.reverse()
+        returns = torch.tensor(returns, dtype=torch.float32)
+
+        # normalize returns within this episode
+        if returns.numel() > 1:
+            returns = (returns - returns.mean()) / (returns.std(unbiased=False) + 1e-8)
+
+        # Get log pi(a_t|s_t) from stored action probabilities
+        # action_probs: list of (1, action_dim) tensors -> (T, action_dim)
+        action_probs = torch.cat(self.action_probs, dim=0)
+
+        # actions: list of (1,) tensors -> (T, 1)
+        actions = torch.cat(self.actions, dim=0).long().view(-1, 1)
+
+        chosen_probs = action_probs.gather(1, actions).squeeze(1)  # (T,)
+        log_probs = torch.log(chosen_probs + 1e-10)
+
+        # REINFORCE loss:  - E[ log pi(a_t|s_t) * G_t ]
+        # Store per-step loss scalars in the provided list.
+        for t in range(log_probs.shape[0]):
+            loss.append(-(log_probs[t] * returns[t]))
+
         # -------------------------------
 
         # code for autograd and back propagation
         self.optim.zero_grad()
-        loss = torch.cat(loss).sum()
+        loss = torch.stack(loss).sum()
         loss.backward()
         self.optim.step()
 
