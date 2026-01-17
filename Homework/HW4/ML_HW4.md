@@ -350,13 +350,55 @@ def learn(self):
     return loss.item()
 ```
 
-
-
 ### 5.2
 
 <img src="./pic/5_2.png" style="zoom:50%;" />
 
+```python
+def learn(self):
+    # Please make sure all variables are of type torch.Tensor, or autograd may not work properly.
+    # You only need to calculate the policy loss.
+    # The variables you should use are: self.rewards, self.action_probs, self.actions, self.states_prime, self.states.
+    # self.states=[S_0, S_1, ...,S_(T-1)], self.states_prime=[S_1, S_2, ...,S_T], self.done=[1, 1, ..., 1, 0]
+    # Invoking self.ac.v(self.states) gives you [v(S_0), v(S_1), ..., v(S_(T-1))]
+    # For the final timestep T, delta_T = R_T - v(S_(T-1)), v(S_T) = 0
+    # You need to use .detach() to stop delta's gradient in calculating policy_loss, see value_loss for an example
 
+    policy_loss = None
+    td_target = None
+    delta = None
+    self.make_batch()
+    # -------------------------------
+    # Your code goes here
+    # TODO Calculate policy_loss
+
+    # Critic: compute TD target and TD error (advantage estimate)
+    v_s = self.ac.v(self.states)  # (T, 1)
+    v_sp = self.ac.v(self.states_prime)  # (T, 1)
+    td_target = self.rewards + GAMMA * v_sp * self.done
+    delta = td_target - v_s
+
+    # Actor: maximize log pi(a|s) weighted by advantage (stop grad through delta)
+    chosen_probs = self.action_probs.gather(1, self.actions)  # (T, 1)
+    log_probs = torch.log(chosen_probs + 1e-10)
+    policy_loss = -(log_probs * delta.detach())
+
+    # -------------------------------
+
+    # compute value loss and total loss
+    # td_target is used as a scalar here, and is detached to stop gradient
+    value_loss = F.smooth_l1_loss(self.ac.v(self.states), td_target.detach())
+    loss = policy_loss + value_loss
+
+    # code for autograd and back propagation
+    self.optim.zero_grad()
+    loss = loss.mean()
+    loss.backward()
+    self.optim.step()
+
+    self.states, self.actions, self.action_probs, self.rewards = [], [], [], []
+    return loss.item()
+```
 
 ### 5.3
 

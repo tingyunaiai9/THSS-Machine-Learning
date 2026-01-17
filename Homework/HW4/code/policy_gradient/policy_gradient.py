@@ -176,6 +176,17 @@ class TDActorCritic(REINFORCE):
         # -------------------------------
         # Your code goes here
         # TODO Calculate policy_loss
+
+        # Critic: compute TD target and TD error (advantage estimate)
+        v_s = self.ac.v(self.states)  # (T, 1)
+        v_sp = self.ac.v(self.states_prime)  # (T, 1)
+        td_target = self.rewards + GAMMA * v_sp * self.done
+        delta = td_target - v_s
+
+        # Actor: maximize log pi(a|s) weighted by advantage (stop grad through delta)
+        chosen_probs = self.action_probs.gather(1, self.actions)  # (T, 1)
+        log_probs = torch.log(chosen_probs + 1e-10)
+        policy_loss = -(log_probs * delta.detach())
         
         # -------------------------------
 
