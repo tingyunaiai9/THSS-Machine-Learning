@@ -125,3 +125,5 @@ _minted/
 .vscode/
 __pycache__/
 
+!Machine Learning.pdf
+!cheatsheet.pdf

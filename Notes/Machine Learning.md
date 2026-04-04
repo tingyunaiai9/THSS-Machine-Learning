@@ -1,6 +1,6 @@
 # Machine Learning
 
-> 李天笑  软件33  litianxiao05@163.com  2025秋
+> [李天笑](https://tingyunaiai9.github.io/)  软件33  litianxiao05@163.com  2025秋
 
 ## 1 Introduction
 
